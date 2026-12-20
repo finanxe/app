@@ -1,6 +1,7 @@
+// Finanxe · Copyright (C) 2026 Marcos Bucarey · SPDX-License-Identifier: AGPL-3.0-or-later (see LICENSE)
 "use strict";
 window.FX_STARTED = true;  // check.js: this file was understood by the browser
-const VERSION = "1.0.0";
+const VERSION = "2026.12.20.1";  // written by .githooks/pre-commit: YEAR.MONTH.DAY.N (same as sw.js)
 const MONTHS = MONTH_NAMES[LANG];  // i18n.js
 const MONTHS3 = MONTHS.map(m => m.slice(0, 3));
 const $ = (s, el = document) => el.querySelector(s);
@@ -1133,7 +1134,7 @@ function viewMore() {
   <div class="card"><h2>${svg("lock")} ${T`Privacidad`}</h2><p style="margin:0">${T`Finanxe no tiene cuentas de usuario ni servidor: lo que anotas queda <b>solo en este equipo</b> y nunca se envía a internet. Por eso es importante guardar copias.`}</p></div>
   <div class="card"><h2>${T`Tu nombre`}</h2><div style="display:flex;gap:10px"><input id="name" type="text" value="${esc(D.owner_name)}" placeholder="${T`Opcional`}"><button class="btn" id="savename">${T`Guardar`}</button></div></div>
   <div class="card" style="background:#ffe3e3"><h2>${T`Borrar todo`}</h2><p class="sub">${T`Elimina todos los datos de esta tablet. Guarda una copia antes.`}</p><button class="btn danger" id="reset">${T`Borrar todos mis datos`}</button></div>
-  <p class="muted" style="text-align:center;font-size:14px">Finanxe ${VERSION}</p>`;
+  <p class="muted" style="text-align:center;font-size:14px">Finanxe ${VERSION}<br>${T`Software libre (AGPL-3.0)`} · <a href="https://github.com/bucarey/finanxe" target="_blank" rel="noopener">${T`Código fuente`}</a></p>`;
   setHtml($("#app"), h);
   $("#save").onclick = saveBackup;
   paintPersist();

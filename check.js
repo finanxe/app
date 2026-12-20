@@ -1,3 +1,4 @@
+// Finanxe · Copyright (C) 2026 Marcos Bucarey · SPDX-License-Identifier: AGPL-3.0-or-later (see LICENSE)
 // Runs before the app. Written in old JavaScript on purpose (no arrow functions, no let/const), so even a browser that
 // can't run Finanxe can run this and say so, instead of showing a blank page.
 // Finanxe needs Chrome or Edge 92, Firefox 98 or Safari 15.4 (iOS/iPadOS 15.4) or newer: JavaScript from 2022

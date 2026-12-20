@@ -1,0 +1,45 @@
+#!/bin/sh
+# Every commit that changes the app gets a new version: YEAR.MONTH.DAY.N (CalVer; N counts the day's versions).
+# It's written into app.js (shown in More) and sw.js (the offline cache's name, so installed apps always update).
+# Turn it on once per clone:  git config core.hooksPath .githooks
+VERSION_FILES="app.js sw.js"
+# Files that aren't published (see .assetsignore) don't change the app.
+is_app_file() {
+  case "$1" in
+    *.md|LICENSE|docs/*|tests/*|.githooks/*|.gitignore|.assetsignore|wrangler.jsonc) return 1 ;;
+  esac
+  return 0
+}
+set -e
+
+# Is this commit changing the app? Files that aren't part of it don't bump the version.
+bump=0
+for f in $(git diff --cached --name-only); do
+  if is_app_file "$f"; then bump=1; break; fi
+done
+[ "$bump" = 1 ] || exit 0
+
+pattern='^\(const \)\{0,1\}VERSION = "[0-9.]*"'
+first=$(echo $VERSION_FILES | cut -d' ' -f1)
+prev=$(git show "HEAD:$first" 2>/dev/null | sed -n 's/^\(const \)\{0,1\}VERSION = "\([0-9.]*\)".*/\2/p' | head -n 1)
+
+y=$(date +%Y); m=$(expr "$(date +%m)" + 0); d=$(expr "$(date +%d)" + 0); n=1
+if [ -n "$prev" ]; then
+  py=$(echo "$prev" | cut -d. -f1); pm=$(echo "$prev" | cut -d. -f2); pd=$(echo "$prev" | cut -d. -f3); pn=$(echo "$prev" | cut -d. -f4)
+  if [ -n "$pn" ] && [ -n "$pd" ]; then
+    today=$(expr "$y" \* 10000 + "$m" \* 100 + "$d"); last=$(expr "$py" \* 10000 + "$pm" \* 100 + "$pd")
+    # Same day: next number. A clock behind the last version never makes the version go back.
+    if [ "$last" -ge "$today" ]; then y=$py; m=$pm; d=$pd; n=$(expr "$pn" + 1); fi
+  fi
+fi
+v="$y.$m.$d.$n"
+
+for f in $VERSION_FILES; do
+  # Write it into the staged copy (only the version line changes, nothing else unstaged gets in) and the working copy.
+  mode=$(git ls-files -s -- "$f" | cut -d' ' -f1)
+  blob=$(git show ":$f" | sed "s/$pattern/\\1VERSION = \"$v\"/" | git hash-object -w --stdin)
+  git update-index --cacheinfo "$mode,$blob,$f"
+  sed -i.versiontmp "s/$pattern/\\1VERSION = \"$v\"/" "$f" && rm -f "$f.versiontmp"
+  if ! git show ":$f" | grep -q "VERSION = \"$v\""; then echo "pre-commit: couldn't write the version into $f" >&2; exit 1; fi
+done
+echo "Version $v" >&2

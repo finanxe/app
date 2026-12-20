@@ -17,6 +17,7 @@ Las cuentas que pagas cada mes, simple y privado. Una app web instalable que gua
 - [Privacidad y seguridad](#privacidad-y-seguridad)
 - [Desarrollo](#desarrollo)
 - [Publicación](#publicación)
+- [Versiones](#versiones)
 - [Formato de los datos](#formato-de-los-datos)
 - [Cómo contribuir](#cómo-contribuir)
 - [Reportar un problema de seguridad](#reportar-un-problema-de-seguridad)
@@ -128,6 +129,7 @@ Sin compilación y sin dependencias: HTML, CSS y JavaScript simples.
 ```bash
 git clone https://github.com/bucarey/finanxe.git
 cd finanxe
+git config core.hooksPath .githooks   # una vez: activa el versionado automático (ver Versiones)
 python3 -m http.server 8770 --bind 127.0.0.1
 # abrir http://127.0.0.1:8770 (localhost permite el service worker y Web Crypto sin HTTPS)
 ```
@@ -155,6 +157,8 @@ npx wrangler dev --port 8770
 | `wrangler.jsonc`, `.assetsignore` | Publicación en Cloudflare Workers (solo archivos estáticos) y qué archivos no se publican. |
 | `docs/data-format.md` | El formato de los datos y de las copias, y las reglas detrás de cada número. |
 | `tests/` | Una copia de ejemplo con datos inventados, sus resultados esperados y la prueba que los compara. |
+| `.githooks/pre-commit` | Escribe la versión nueva en `app.js` y `sw.js` en cada commit que cambia la app. |
+| `LICENSE` | La Licencia Pública General Affero de GNU, versión 3. |
 
 ### Pruebas
 
@@ -184,8 +188,19 @@ en `go.finanxe.app`: solo archivos, sin código de servidor. Cada push a `main` 
 usando [`wrangler.jsonc`](wrangler.jsonc). [`.assetsignore`](.assetsignore) evita que se publiquen este README,
 `docs/`, `tests/` y los archivos del repositorio.
 
-Cuando cambies cualquier archivo que usa la app, sube `CACHE` en `sw.js` (por ejemplo `finanxe-v16` → `finanxe-v17`),
-para que las apps instaladas tomen la versión nueva la próxima vez que abran con internet.
+Cada publicación lleva una versión nueva (ver [Versiones](#versiones)). Ese número es también el nombre de la caché
+del service worker, así que las apps instaladas toman la versión nueva la próxima vez que abren con internet.
+
+## Versiones
+
+Finanxe usa [versiones por fecha](https://calver.org/) (CalVer), `AÑO.MES.DÍA.N`: `2026.12.20.3` es la tercera versión
+del 20 de diciembre de 2026. La app no tiene una interfaz de programación de la que otros dependan, así que sirve más un
+número que dice qué tan reciente es que uno que dice qué "rompe". El formato de las copias tiene su propio número
+(`format` en [docs/data-format.md](docs/data-format.md)), y es ese el que mantiene funcionando las copias antiguas.
+
+La versión la escribe [`.githooks/pre-commit`](.githooks/pre-commit) en cada commit que cambia la app, en `app.js` (se
+muestra en **Más**) y en `sw.js` (el nombre de la caché sin internet). La documentación y las pruebas no la cambian. No
+hay nada que hacer a mano, una vez configurado `git config core.hooksPath .githooks` en el repositorio clonado.
 
 ## Formato de los datos
 
@@ -198,16 +213,21 @@ Los reportes de errores y las sugerencias son bienvenidos en
 [GitHub Issues](https://github.com/bucarey/finanxe/issues). Nunca adjuntes una copia real ni capturas con montos
 reales: usa el ejemplo inventado de `tests/sample-backup.json`.
 
-Antes de abrir un pull request, corre `node tests/check-sample.mjs`, agrega el inglés de cada texto nuevo en `i18n.js`
-y sube `CACHE` en `sw.js`.
+Antes de abrir un pull request, corre `node tests/check-sample.mjs` y agrega el inglés de cada texto nuevo en
+`i18n.js`. Las contribuciones se aceptan bajo la licencia del proyecto (AGPL-3.0 o posterior).
 
 ## Reportar un problema de seguridad
 
-Por favor no abras un issue público para un problema de seguridad. Contacta en privado a quien mantiene el proyecto a
-través de [GitHub](https://github.com/bucarey).
+Por favor no abras un issue público para un problema de seguridad. Repórtalo en privado con el
+[reporte privado de vulnerabilidades de GitHub](https://github.com/bucarey/finanxe/security/advisories/new).
 
 ## Licencia
 
-Todavía no se ha elegido una licencia, así que todos los derechos están reservados: el código se puede leer aquí, pero
-no reutilizar ni redistribuir
-([qué significa en GitHub](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository)).
+Copyright (C) 2026 Marcos Bucarey. Finanxe es software libre bajo la
+[Licencia Pública General Affero de GNU, versión 3 o posterior](LICENSE) (AGPL-3.0-or-later): puedes usarlo,
+estudiarlo, compartirlo y modificarlo. Si publicas una versión modificada, incluso como sitio web, debes ofrecer a sus
+usuarios el código fuente de esa versión bajo la misma licencia. El texto que vale es el original en inglés.
+
+**Marca.** La licencia cubre el código, no el nombre. "Finanxe" y su logo identifican a este proyecto: una versión
+modificada debe usar otro nombre y otro logo, para que la gente la distinga del original (AGPL-3.0, sección 7e). Decir
+que tu versión se basa en Finanxe está bien.

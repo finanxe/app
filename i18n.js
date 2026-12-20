@@ -1,3 +1,4 @@
+// Finanxe · Copyright (C) 2026 Marcos Bucarey · SPDX-License-Identifier: AGPL-3.0-or-later (see LICENSE)
 "use strict";
 // Languages: the UI is written in Spanish inside app.js, each text wrapped as T`…`. In Spanish it shows as is;
 // in English it is looked up in EN below, where {0}, {1}… stand for the ${…} values in their order.
@@ -288,6 +289,8 @@ const EN = {
 
   // ---- install
   "Instalar Finanxe": "Install Finanxe",
+  "Software libre (AGPL-3.0)": "Free software (AGPL-3.0)",
+  "Código fuente": "Source code",
   "¡Listo! Desde ahora abre Finanxe con su ícono.": "Done! From now on, open Finanxe from its icon.",
   "<li>Toca el botón <b>Compartir</b>: el cuadrado con una flecha hacia arriba ⬆️. Si no lo ves, toca primero <b>···</b></li><li>Busca y toca <b>\"Agregar a inicio\"</b>. Si aparece <b>\"Abrir como app web\"</b>, déjalo activado.</li><li>Toca <b>Agregar</b>.</li><li>Cierra esta página y abre Finanxe con su ícono.</li>": "<li>Tap the <b>Share</b> button: the square with an arrow pointing up ⬆️. If you don't see it, tap <b>···</b> first.</li><li>Find and tap <b>\"Add to Home Screen\"</b>. If you see <b>\"Open as Web App\"</b>, leave it on.</li><li>Tap <b>Add</b>.</li><li>Close this page and open Finanxe from its icon.</li>",
   "<li>En la barra de arriba, abre el menú <b>Archivo</b>.</li><li>Elige <b>\"Agregar al Dock\"</b> y confirma.</li><li>Abre Finanxe desde su ícono en el Dock.</li>": "<li>In the bar at the top, open the <b>File</b> menu.</li><li>Choose <b>\"Add to Dock\"</b> and confirm.</li><li>Open Finanxe from its icon in the Dock.</li>",
