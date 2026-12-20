@@ -1,8 +1,10 @@
-# Finanxe
+<p align="center"><img src="icon.svg" alt="Finanxe logo" width="112"></p>
 
-The bills you pay every month, simple and private. An installable web app that keeps your data only on your device.
+<h1 align="center">Finanxe</h1>
 
-**English** · [Español](README.es.md)
+<p align="center">The bills you pay every month, simple and private.<br>An installable web app that keeps your data only on your device.</p>
+
+<p align="center"><b>English</b> · <a href="README.es.md">Español</a></p>
 
 **Open the app: [go.finanxe.app](https://go.finanxe.app/)**. It installs to the home screen and works offline.
 

@@ -1,8 +1,10 @@
-# Finanxe
+<p align="center"><img src="icon.svg" alt="Logo de Finanxe" width="112"></p>
 
-Las cuentas que pagas cada mes, simple y privado. Una app web instalable que guarda tus datos solo en tu equipo.
+<h1 align="center">Finanxe</h1>
 
-[English](README.md) · **Español**
+<p align="center">Las cuentas que pagas cada mes, simple y privado.<br>Una app web instalable que guarda tus datos solo en tu equipo.</p>
+
+<p align="center"><a href="README.md">English</a> · <b>Español</b></p>
 
 **Abre la app: [go.finanxe.app](https://go.finanxe.app/)**. Se instala en la pantalla de inicio y funciona sin internet.
 
