@@ -141,6 +141,12 @@ button.sbox { cursor: pointer; }
 
 /* bienvenida */
 .welcome { max-width: 760px; margin: 0 auto; }
+.install-why { list-style: none; padding: 0; margin: 14px 0; display: grid; gap: 10px; font-size: 19px; }
+.install-why li { display: flex; gap: 12px; align-items: center; background: var(--page); border: 2px solid #000; border-radius: var(--r); padding: 10px 12px; }
+.install-why .si { font-size: 26px; flex: none; }
+.install-steps { font-size: 19px; line-height: 1.6; padding-left: 26px; margin: 14px 0; }
+.install-steps li { margin-bottom: 6px; }
+.install-note { background: var(--yellow); border: 2px solid #000; border-radius: var(--r); padding: 10px 12px; font-size: 17px; }
 
 .chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
 .chip { display: flex; align-items: center; gap: 10px; border: var(--bw) solid #000; border-radius: var(--r); background: #fff; padding: 10px 14px;

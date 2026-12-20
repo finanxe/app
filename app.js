@@ -338,9 +338,16 @@ const monthOptions = (sel, from = -12, to = 14) => [...new Set([...Array.from({ 
 // ================================================================ UI state
 const state = { view: "month", ym: thisYm, step: 1, picked: new Set([T`Luz`, T`Agua`, T`Internet`, T`Celular`, T`Supermercado`]) };
 let installEvt = null;
-addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; if (state.view === "more") render(); });
+const UA = navigator.userAgent;
+// iPadOS reports itself as a Mac: a Mac with a touch screen is an iPad
+const isIPad = /iPad/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
+const isIOS = isIPad || /iPhone|iPod/.test(UA);
+const isMacSafari = !isIOS && /Macintosh/.test(UA) && /Safari\//.test(UA) && !/Chrome|Chromium|Edg|Firefox|OPR/.test(UA);
 const standalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
-const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+// Firefox on a computer can't install web apps; everywhere else there is a way (a prompt, or a menu)
+const canInstall = () => !standalone() && !(/Firefox\//.test(UA) && !/Android/.test(UA));
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; if (state.view === "more" || !D) render(); });
+addEventListener("appinstalled", () => { installEvt = null; });
 // iPhone/iPad keep Safari's data and the installed app's apart: data entered in Safari has to move with a backup
 const iosMove = () => isIOS && !standalone() && !!D?.accounts?.length;
 
@@ -404,6 +411,7 @@ function viewLangPick() {
 }
 function viewWelcome() {
   if (!LANG_CHOSEN && !state.langPicked) return viewLangPick();
+  if (!state.installSeen && canInstall()) return viewInstallFirst();
   const p = state.step, steps = `<div class="steps">${[1, 2, 3].map(i => `<i class="${i <= p ? "on" : ""}"></i>`).join("")}</div>`;
   let h = `<div class="welcome">${steps}`;
   if (p === 1) {
@@ -1187,13 +1195,49 @@ function accountForm(a, startYm = thisYm) {
     if ($("#del", sh)) $("#del", sh).onclick = () => { if (!confirm(T`¿Borrar "${a.name}"?`)) return; D.payments = D.payments.filter(p => p.account_id !== a.id); D.accounts = D.accounts.filter(x => x !== a); D.banks.forEach(b => { if (b.fee_account_id === a.id) { b.fee_account_id = null; b.fee = 0; } }); save(); closeSheet(); render(); };
   });
 }
-function howToInstall() {
-  if (installEvt) { installEvt.prompt(); installEvt.userChoice.finally(() => { installEvt = null; render(); }); return; }
-  openSheet(T`Instalar Finanxe`, isIOS
-    ? `<ol style="font-size:19px;line-height:1.6;padding-left:22px">${T`<li>Abre esta página en <b>Safari</b>.</li><li>Toca el botón <b>Compartir</b> (el cuadrado con la flecha hacia arriba ⬆️).</li><li>Baja y toca <b>"Agregar a inicio"</b>.</li><li>Toca <b>Agregar</b>. Desde ahora abre Finanxe con su ícono.</li>`}</ol>
-       <p class="sub">${T`Importante en iPad: usa siempre el ícono de la pantalla de inicio. Si solo la usas desde Safari, el iPad podría borrar los datos si pasan semanas sin abrirla.`}</p>
-       ${iosMove() ? `<div class="banner" style="margin:0"><span class="t">${T`<b>Antes de instalar, guarda una copia.</b> La app instalada empieza vacía: ahí toca "Ya tengo una copia guardada" y ábrela.`}</span><button class="btn small" id="backup3">${T`Guardar copia`}</button></div>` : ""}`
-    : `<ol style="font-size:19px;line-height:1.6;padding-left:22px">${T`<li>Abre esta página en <b>Chrome</b>.</li><li>Toca el menú <b>⋮</b> (arriba a la derecha).</li><li>Toca <b>"Instalar app"</b> o <b>"Agregar a pantalla principal"</b>.</li><li>Confirma. Desde ahora abre Finanxe con su ícono.</li>`}</ol>`,
+// ---- install. Chrome/Edge/Samsung offer a prompt (beforeinstallprompt; navigator.install in newer Chrome);
+// iPhone/iPad and Safari on the Mac only have a menu, so there the steps are shown.
+let installApiFailed = false;  // navigator.install exists but refused (not installable here, or the person said no)
+const promptAvailable = () => !!installEvt || (!!navigator.install && !installApiFailed);
+async function promptInstall() {
+  if (installEvt) {
+    const e = installEvt; installEvt = null;
+    try { await e.prompt(); return (await e.userChoice).outcome === "accepted"; } catch { return false; }
+  }
+  try { await navigator.install(); return true; } catch { installApiFailed = true; return false; }
+}
+const installedToast = () => toast(T`¡Listo! Desde ahora abre Finanxe con su ícono.`);
+function installSteps() {
+  const ol = x => `<ol class="install-steps">${x}</ol>`;
+  if (isIOS) return ol(T`<li>Toca el botón <b>Compartir</b>: el cuadrado con una flecha hacia arriba ⬆️. Si no lo ves, toca primero <b>···</b></li><li>Busca y toca <b>"Agregar a inicio"</b>. Si aparece <b>"Abrir como app web"</b>, déjalo activado.</li><li>Toca <b>Agregar</b>.</li><li>Cierra esta página y abre Finanxe con su ícono.</li>`);
+  if (isMacSafari) return ol(T`<li>En la barra de arriba, abre el menú <b>Archivo</b>.</li><li>Elige <b>"Agregar al Dock"</b> y confirma.</li><li>Abre Finanxe desde su ícono en el Dock.</li>`);
+  return ol(T`<li>Toca el menú <b>⋮</b> del navegador (arriba a la derecha).</li><li>Toca <b>"Instalar app"</b> o <b>"Agregar a pantalla principal"</b>.</li><li>Confirma. Desde ahora abre Finanxe con su ícono.</li>`);
+}
+// Why, in a few words. On iPhone/iPad it also has to happen first: the installed app doesn't see what was written in Safari.
+function installWhy() {
+  return `<ul class="install-why">
+    <li>${svg("install")}<span>${T`Se abre con su ícono, como cualquier app.`}</span></li>
+    <li>${svg("calendar")}<span>${T`Funciona sin internet.`}</span></li>
+    <li>${svg("lock")}<span>${isIOS ? (isIPad ? T`Tus datos quedan a salvo: si solo usas el navegador, el iPad puede borrarlos cuando pasan días sin abrirla.` : T`Tus datos quedan a salvo: si solo usas el navegador, el iPhone puede borrarlos cuando pasan días sin abrirla.`) : T`Tus datos quedan más protegidos.`}</span></li></ul>`;
+}
+function viewInstallFirst() {
+  const prompt = promptAvailable();
+  $("#app").innerHTML = `<div class="welcome"><div class="card"><div style="display:flex;justify-content:flex-end">${langSwitch()}</div>
+    <div class="hero"><img src="icon.svg" alt="" width="84" height="84"></div>
+    <h1 style="text-align:center">${T`Primero, ponla en tu pantalla de inicio`}</h1>
+    ${installWhy()}
+    ${isIOS ? `<p class="install-note">${T`<b>Hazlo antes de empezar:</b> lo que anotes aquí en el navegador no aparece en la app instalada.`}</p>` : ""}
+    ${prompt ? `<button class="btn primary big" id="doinstall">${T`Instalar`}</button>` : installSteps()}
+    <p style="text-align:center;margin:18px 0 0"><button class="btn small" id="later">${T`Ahora no, seguir aquí`}</button></p></div></div>`;
+  wireLang();
+  const next = () => { state.installSeen = true; render(); };
+  $("#later").onclick = next;
+  if ($("#doinstall")) $("#doinstall").onclick = async () => { if (await promptInstall()) { installedToast(); next(); } else render(); };
+}
+async function howToInstall() {
+  if (promptAvailable()) { if (await promptInstall()) installedToast(); render(); return; }
+  openSheet(T`Instalar Finanxe`, `${installWhy()}${installSteps()}
+    ${iosMove() ? `<div class="banner" style="margin:0"><span class="t">${T`<b>Antes de instalar, guarda una copia.</b> La app instalada empieza vacía: ahí toca "Ya tengo una copia guardada" y ábrela.`}</span><button class="btn small" id="backup3">${T`Guardar copia`}</button></div>` : ""}`,
     sh => { if ($("#backup3", sh)) $("#backup3", sh).onclick = saveBackup; });
 }
 

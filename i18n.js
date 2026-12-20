@@ -288,9 +288,19 @@ const EN = {
 
   // ---- install
   "Instalar Finanxe": "Install Finanxe",
-  "<li>Abre esta página en <b>Safari</b>.</li><li>Toca el botón <b>Compartir</b> (el cuadrado con la flecha hacia arriba ⬆️).</li><li>Baja y toca <b>\"Agregar a inicio\"</b>.</li><li>Toca <b>Agregar</b>. Desde ahora abre Finanxe con su ícono.</li>": "<li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button (the square with the up arrow ⬆️).</li><li>Scroll down and tap <b>\"Add to Home Screen\"</b>.</li><li>Tap <b>Add</b>. From now on, open Finanxe with its icon.</li>",
-  "Importante en iPad: usa siempre el ícono de la pantalla de inicio. Si solo la usas desde Safari, el iPad podría borrar los datos si pasan semanas sin abrirla.": "Important on iPad: always use the home screen icon. If you only use it from Safari, the iPad may erase the data after weeks without opening it.",
-  "<li>Abre esta página en <b>Chrome</b>.</li><li>Toca el menú <b>⋮</b> (arriba a la derecha).</li><li>Toca <b>\"Instalar app\"</b> o <b>\"Agregar a pantalla principal\"</b>.</li><li>Confirma. Desde ahora abre Finanxe con su ícono.</li>": "<li>Open this page in <b>Chrome</b>.</li><li>Tap the <b>⋮</b> menu (top right).</li><li>Tap <b>\"Install app\"</b> or <b>\"Add to Home screen\"</b>.</li><li>Confirm. From now on, open Finanxe with its icon.</li>",
+  "¡Listo! Desde ahora abre Finanxe con su ícono.": "Done! From now on, open Finanxe from its icon.",
+  "<li>Toca el botón <b>Compartir</b>: el cuadrado con una flecha hacia arriba ⬆️. Si no lo ves, toca primero <b>···</b></li><li>Busca y toca <b>\"Agregar a inicio\"</b>. Si aparece <b>\"Abrir como app web\"</b>, déjalo activado.</li><li>Toca <b>Agregar</b>.</li><li>Cierra esta página y abre Finanxe con su ícono.</li>": "<li>Tap the <b>Share</b> button: the square with an arrow pointing up ⬆️. If you don't see it, tap <b>···</b> first.</li><li>Find and tap <b>\"Add to Home Screen\"</b>. If you see <b>\"Open as Web App\"</b>, leave it on.</li><li>Tap <b>Add</b>.</li><li>Close this page and open Finanxe from its icon.</li>",
+  "<li>En la barra de arriba, abre el menú <b>Archivo</b>.</li><li>Elige <b>\"Agregar al Dock\"</b> y confirma.</li><li>Abre Finanxe desde su ícono en el Dock.</li>": "<li>In the bar at the top, open the <b>File</b> menu.</li><li>Choose <b>\"Add to Dock\"</b> and confirm.</li><li>Open Finanxe from its icon in the Dock.</li>",
+  "<li>Toca el menú <b>⋮</b> del navegador (arriba a la derecha).</li><li>Toca <b>\"Instalar app\"</b> o <b>\"Agregar a pantalla principal\"</b>.</li><li>Confirma. Desde ahora abre Finanxe con su ícono.</li>": "<li>Tap the browser's <b>⋮</b> menu (top right).</li><li>Tap <b>\"Install app\"</b> or <b>\"Add to Home screen\"</b>.</li><li>Confirm. From now on, open Finanxe from its icon.</li>",
+  "Se abre con su ícono, como cualquier app.": "It opens from its icon, like any other app.",
+  "Funciona sin internet.": "It works without internet.",
+  "Tus datos quedan a salvo: si solo usas el navegador, el iPad puede borrarlos cuando pasan días sin abrirla.": "Your data stays safe: if you only use the browser, the iPad may erase it after some days without opening it.",
+  "Tus datos quedan a salvo: si solo usas el navegador, el iPhone puede borrarlos cuando pasan días sin abrirla.": "Your data stays safe: if you only use the browser, the iPhone may erase it after some days without opening it.",
+  "Tus datos quedan más protegidos.": "Your data is better protected.",
+  "Primero, ponla en tu pantalla de inicio": "First, put it on your home screen",
+  "<b>Hazlo antes de empezar:</b> lo que anotes aquí en el navegador no aparece en la app instalada.": "<b>Do it before you start:</b> what you write down here in the browser doesn't show up in the installed app.",
+  "Instalar": "Install",
+  "Ahora no, seguir aquí": "Not now, continue here",
 
   // ---- spreadsheet
   "Ingreso del mes": "Monthly income", "(ingreso)": "(income)", "Cuenta": "Bill", "Categoría": "Category",
