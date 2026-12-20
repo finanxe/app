@@ -168,14 +168,15 @@ nav.tabs button + button { border-left: 2px solid #000; }
 nav.tabs button.on { background: #000; color: #fff; }
 nav.tabs .dot { display: inline-block; min-width: 20px; padding: 0 5px; border-radius: 10px; background: #ff5c5c; color: #000; font-size: 12px; border: 2px solid #000; margin-left: 2px; }
 
-/* hoja (ventana desde abajo) */
-.sheet-bg { position: fixed; inset: 0; z-index: 20; background: #0008; display: flex; align-items: flex-end; justify-content: center; }
-.sheet { position: relative; background: var(--page); border: var(--bw) solid #000; border-bottom: 0; border-radius: 18px 18px 0 0; width: 100%; max-width: 640px;
-  max-height: 92vh; overflow: auto; padding: 18px 18px calc(20px + env(safe-area-inset-bottom)); }
+/* window (native <dialog>): a sheet from the bottom on phones, centered on wider screens */
+dialog.sheet { padding: 0; margin: auto auto 0; background: var(--page); color: inherit; border: var(--bw) solid #000; border-bottom: 0;
+  border-radius: 18px 18px 0 0; width: 100%; max-width: 640px; max-height: 92vh; max-height: 92dvh; overflow: auto; }
+dialog.sheet::backdrop { background: #0008; }
+.sheet-in { position: relative; padding: 18px 18px calc(20px + env(safe-area-inset-bottom)); }
 .sheet h2 { padding-right: 56px; margin-bottom: 14px; }
 .sheet .x { position: absolute; top: 12px; right: 12px; width: 48px; height: 48px; font-size: 24px; border: var(--bw) solid #000; border-radius: 10px;
   background: #fff; font-weight: 900; cursor: pointer; color: #000; }
-@media (min-width: 700px) { .sheet-bg { align-items: center; } .sheet { border-radius: 18px; border-bottom: var(--bw) solid #000; box-shadow: var(--sh); } }
+@media (min-width: 700px) { dialog.sheet { margin: auto; border-radius: 18px; border-bottom: var(--bw) solid #000; box-shadow: var(--sh); } }
 
 .toast { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 30; background: var(--mint);
   border: var(--bw) solid #000; box-shadow: var(--sh); border-radius: var(--r); padding: 10px 16px; font-weight: 800; opacity: 0; transition: opacity .15s;

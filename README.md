@@ -1,15 +1,28 @@
 # Finanxe
 
-**The bills you pay every month, simple and private.** A small app for tablets and phones that helps you write down
-your monthly payments, see where your money goes, and save a little more, without accounts, banks or the cloud.
+The bills you pay every month, simple and private. An installable web app that keeps your data only on your device.
 
 **English** · [Español](README.es.md)
 
-**Open it:** https://go.finanxe.app/ (installs to the home screen and works offline)
+**Open the app: [go.finanxe.app](https://go.finanxe.app/)**. It installs to the home screen and works offline.
 
 <p align="center"><img src="docs/screenshots/month-en.png" alt="The month view: income, spending and what's left at the top, then one card per bill with its amount, due date and a Pay button" width="480"></p>
 
-## Why Finanxe
+## Contents
+
+- [Background](#background)
+- [Features](#features)
+- [Supported browsers](#supported-browsers)
+- [Getting started](#getting-started)
+- [Privacy and security](#privacy-and-security)
+- [Development](#development)
+- [Deployment](#deployment)
+- [Data format](#data-format)
+- [Contributing](#contributing)
+- [Reporting a security issue](#reporting-a-security-issue)
+- [License](#license)
+
+## Background
 
 Many people keep track of their money in a spreadsheet, or not at all. Spreadsheets work, but they're fiddly on a
 tablet, easy to break, and they don't remind you of anything. Budgeting apps go the other way: they ask you to log
@@ -19,7 +32,7 @@ Finanxe sits in between. It's built around one idea: **most of what you spend ea
 (rent, electricity, water, phone, the credit card, groceries). If you write those down once a month, you already know
 almost everything you need: how much you spend, whether it's going up, and how much is left to save.
 
-### What we're aiming for
+**Goals**
 
 - **Simple enough for anyone.** Made for people who aren't into technology and don't keep records: big buttons, few
   screens, plain words. If it needs explaining, it's too complicated.
@@ -28,17 +41,16 @@ almost everything you need: how much you spend, whether it's going up, and how m
   what's coming due.
 - **Better habits, not more work.** Small nudges instead of rules: a savings goal with a date, a short monthly review
   that suggests saving a bit more, and an optional 50/30/20 guide.
-- **Light and lasting.** Plain web files that open fast, work offline and will still run years from now.
+- **Light and lasting.** Plain web files with no dependencies, which open fast, work offline and will still run years
+  from now.
 
-### What it isn't
-
-Finanxe doesn't track daily expenses, connect to banks, sync between devices or give financial advice. Those are
-deliberate choices to keep it small and private.
+**Non-goals.** Finanxe doesn't track daily expenses, connect to banks, sync between devices or give financial advice.
+Those are deliberate choices to keep it small and private.
 
 ## Features
 
-- **Month:** one card per bill with last month's amount as a hint; income, spending and what's left over;
-  one-off expenses kept apart so they don't distort normal months.
+- **Month:** one card per bill with last month's amount as a hint; income, spending and what's left over; one-off
+  expenses kept apart so they don't distort normal months.
 - **Due dates:** "due in 3 days" and "overdue" reminders, autopay bills, and an option for people who pay a month's
   bills early the next month.
 - **Savings:** savings accounts with a monthly target or a goal with a date ("set aside $74,000 a month until June").
@@ -55,33 +67,54 @@ deliberate choices to keep it small and private.
   with a password.
 - **Spanish and English**, chosen on first launch and changeable any time; a short tour for first-time users.
 
+## Supported browsers
+
+| Browser | Minimum version |
+|---|---|
+| Chrome, Edge (Android, Windows, macOS, Linux) | 92 |
+| Samsung Internet | 16 |
+| Firefox | 98 |
+| Safari (iPhone, iPad, Mac) | 15.4 (iOS/iPadOS 15.4) |
+
+These come from what the app uses: JavaScript from 2022 (`Array.prototype.at`, `??=`), the `<dialog>` element,
+IndexedDB and Web Crypto ([MDN browser compatibility data](https://github.com/mdn/browser-compat-data)). On an older
+browser the page says so and explains how to update, instead of showing a broken app ([`check.js`](check.js)).
+
+Installing to the home screen works in Chrome, Edge and Samsung Internet (Android and computers), and in Safari on
+iPhone, iPad and Mac. Firefox for computers can't install web apps, but the app works in a tab.
+
 ## Getting started
 
-1. Open **https://go.finanxe.app/** on the tablet or phone.
-2. Install it on the home screen:
-   - **iPad / iPhone:** Safari → Share (⬆️) → "Add to Home Screen". Always open it from that icon: on iOS, a site
-     that isn't installed may lose its data after weeks without being opened. The installed app doesn't see what was
-     entered in Safari: if you started there, save a backup first and open it in the installed app.
-   - **Android:** Chrome → ⋮ menu → "Install app".
-3. Choose the language, tap the bills you pay, and (optionally) enter your monthly income.
+1. Open **[go.finanxe.app](https://go.finanxe.app/)** on the tablet or phone.
+2. Choose the language. The next screen offers to install it on the home screen, with the steps for that device.
+3. Tap the bills you pay and, optionally, enter your monthly income.
 4. Each month, type what you paid and tap **Pay**.
 5. Now and then, **More → Save backup**. Your data exists only on that device: the backup is what brings it back if
    the tablet is lost or replaced.
 
-## Privacy
+> [!IMPORTANT]
+> On iPhone and iPad, install it before you start. The installed app and Safari keep separate data, and Safari may
+> erase a site's data after days without opening it. If you already started in Safari, save a backup there and open
+> it in the installed app.
 
-- Data is stored only in the browser on the device (IndexedDB). Nothing is sent anywhere. The app asks the browser
-  to keep it even when space runs low, and **More** shows whether the browser agreed.
-- A backup can be locked with a password: it's encrypted on the device (AES-GCM, key from PBKDF2-SHA256 with 600,000
-  iterations, Web Crypto), so a copy left in email or the cloud can't be read. Without the password nobody can open
-  it, the author included.
-- The page's security policy (CSP) blocks connections to any other site and any inline code, so even a crafted
-  backup file can't send data out or run code.
-- Trusted Types: the browser only lets HTML into the page through one function of the app, which refuses any tag that
-  can run code. Data always goes in escaped, and any other way of injecting HTML is blocked by the browser itself.
-- Each save is written to disk before it counts as done (IndexedDB with `durability: "strict"`), so a power cut right
-  after saving loses nothing.
-- Publishing the app's code exposes no one's data: there is no server that holds any.
+## Privacy and security
+
+- **On the device only.** Data is stored in the browser's IndexedDB. Nothing is sent anywhere, and there is no server
+  that could hold it. The app asks the browser to keep it even when space runs low, and **More** shows whether the
+  browser agreed.
+- **Encrypted backups.** A backup can be locked with a password: it's encrypted on the device (AES-GCM, with a key
+  from PBKDF2-SHA256 at 600,000 iterations, the
+  [OWASP recommendation](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html)), so a copy
+  left in email or the cloud can't be read. Without the password nobody can open it, the author included.
+- **Content Security Policy.** Only the app's own files may load. No connections to other sites, no inline code, and
+  no other site may show the app inside a frame. Even a crafted backup file can't send data out or run code.
+- **Trusted Types.** The browser only lets HTML into the page through one function of the app, which refuses any tag
+  that can run code. Data always goes in escaped, and any other way of injecting HTML is blocked by the browser.
+- **Durable saves.** Each save is written to disk before it counts as done (IndexedDB with `durability: "strict"`), so
+  a power cut right after saving loses nothing.
+- **No dependencies.** No npm packages, frameworks or third-party scripts, so there's no supply chain to compromise.
+- **What the host sees.** Like any website, the server that delivers the files sees the visitor's IP address. It never
+  sees anything typed into the app.
 
 ## Development
 
@@ -91,20 +124,30 @@ No build step and no dependencies: plain HTML, CSS and JavaScript.
 git clone https://github.com/bucarey/finanxe.git
 cd finanxe
 python3 -m http.server 8770 --bind 127.0.0.1
-# open http://127.0.0.1:8770 (localhost allows the service worker without HTTPS)
+# open http://127.0.0.1:8770 (localhost allows the service worker and Web Crypto without HTTPS)
 ```
+
+To also get the production response headers (CSP, Trusted Types and the rest of [`_headers`](_headers)), serve it with
+Wrangler, Cloudflare's CLI (it needs a recent Node.js):
+
+```bash
+npx wrangler dev --port 8770
+```
+
+### Project structure
 
 | File | What it is |
 |---|---|
 | `index.html` | The page shell and its security policy. |
-| `app.js` | The whole app: data, views, rules. |
+| `check.js` | Runs first, in old JavaScript: shows a message on browsers that can't run the app. |
 | `i18n.js` | Languages: the English dictionary and helpers. Loaded before `app.js`. |
+| `app.js` | The whole app: data, views, rules. |
 | `app.css` | Styles. |
 | `sw.js` | Service worker: offline use and updates. |
 | `manifest.webmanifest`, icons | What's needed to install it as an app. |
-| `screenshots/` | Images the install prompt shows (Android). Made with the made-up sample data. |
+| `screenshots/` | Images the install prompt shows on Android. Made with the made-up sample data. |
 | `_headers` | Response headers on the server: the security policy, plus what only works as a header. |
-| `wrangler.jsonc`, `.assetsignore` | Hosting on Cloudflare Workers (static files only) and which files are not published. |
+| `wrangler.jsonc`, `.assetsignore` | Hosting on Cloudflare Workers (static files only), and which files are not published. |
 | `docs/data-format.md` | The data and backup format, and the rules behind the numbers. |
 | `tests/` | A sample backup with made-up data, its expected results, and the check that compares them. |
 
@@ -122,18 +165,41 @@ No browser or dependencies needed. Any app that reads Finanxe backups can run th
 
 On-screen texts are written in Spanish inside `app.js`, each one as `` T`…` ``. In Spanish they show as is; in English
 they're looked up in the `EN` dictionary in `i18n.js`, where `{0}`, `{1}`… stand for the `${…}` values in order. A
-missing translation falls back to Spanish and is listed in `T_MISSING` (check it in the browser console). Texts typed by
-the person are never translated.
+missing translation falls back to Spanish and is listed in `T_MISSING` (check it in the browser console). Texts typed
+by the person are never translated. The only exception is `check.js`, which carries its own two texts because it must
+work where `i18n.js` can't run.
 
 To add a text: write it as `` T`…` `` in `app.js` and add its translation to `EN`.
 
-### Publishing a new version
+## Deployment
 
-The site is served by GitHub Pages from the `main` branch. When you change any file, bump `CACHE` in `sw.js`
-(e.g. `finanxe-v9` → `finanxe-v10`) so installed apps pick up the new version the next time they open online.
-HTTPS is required for installing and offline use (GitHub Pages provides it).
+The app is served by [Cloudflare Workers static assets](https://developers.cloudflare.com/workers/static-assets/)
+at `go.finanxe.app`: files only, no server code. Every push to `main` is deployed automatically by Workers Builds,
+using [`wrangler.jsonc`](wrangler.jsonc). [`.assetsignore`](.assetsignore) keeps this README, `docs/`, `tests/` and
+the repository files from being published.
 
-### Data format
+When you change any file the app uses, bump `CACHE` in `sw.js` (for example `finanxe-v16` → `finanxe-v17`), so
+installed apps pick up the new version the next time they open online.
+
+## Data format
 
 Backups are a JSON file. Its fields, how older backups are converted, and the rules behind each number (due dates,
 goals, loans, transfers) are in [docs/data-format.md](docs/data-format.md).
+
+## Contributing
+
+Bug reports and suggestions are welcome in [GitHub Issues](https://github.com/bucarey/finanxe/issues). Please never
+attach a real backup or screenshots with real amounts: use the made-up sample in `tests/sample-backup.json`.
+
+Before opening a pull request, run `node tests/check-sample.mjs`, add the English text of any new on-screen text to
+`i18n.js`, and bump `CACHE` in `sw.js`.
+
+## Reporting a security issue
+
+Please don't open a public issue for a security problem. Contact the maintainer privately through
+[GitHub](https://github.com/bucarey) instead.
+
+## License
+
+No license has been chosen yet, so all rights are reserved: the code can be read here, but not reused or redistributed
+([what that means on GitHub](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository)).

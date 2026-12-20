@@ -1,13 +1,26 @@
 # Finanxe
 
-**Las cuentas que pagas cada mes, simple y privado.** Una app pequeña para tablet y teléfono que te ayuda a anotar
-tus pagos del mes, ver en qué se te va la plata y ahorrar un poco más, sin cuentas de usuario, sin bancos y sin nube.
+Las cuentas que pagas cada mes, simple y privado. Una app web instalable que guarda tus datos solo en tu equipo.
 
 [English](README.md) · **Español**
 
-**Ábrela:** https://go.finanxe.app/ (se instala en la pantalla de inicio y funciona sin internet)
+**Abre la app: [go.finanxe.app](https://go.finanxe.app/)**. Se instala en la pantalla de inicio y funciona sin internet.
 
 <p align="center"><img src="docs/screenshots/month-es.png" alt="La vista del mes: arriba el ingreso, lo gastado y lo que queda; abajo una tarjeta por cuenta con su monto, su vencimiento y el botón Pagar" width="480"></p>
+
+## Contenido
+
+- [Por qué Finanxe](#por-qué-finanxe)
+- [Qué hace](#qué-hace)
+- [Navegadores compatibles](#navegadores-compatibles)
+- [Cómo empezar](#cómo-empezar)
+- [Privacidad y seguridad](#privacidad-y-seguridad)
+- [Desarrollo](#desarrollo)
+- [Publicación](#publicación)
+- [Formato de los datos](#formato-de-los-datos)
+- [Cómo contribuir](#cómo-contribuir)
+- [Reportar un problema de seguridad](#reportar-un-problema-de-seguridad)
+- [Licencia](#licencia)
 
 ## Por qué Finanxe
 
@@ -19,7 +32,7 @@ Finanxe queda en medio. Parte de una idea: **casi todo lo que gastas al mes son 
 agua, celular, la tarjeta, el supermercado). Si las anotas una vez al mes, ya sabes casi todo lo que importa: cuánto
 gastas, si va subiendo y cuánto te queda para ahorrar.
 
-### Lo que buscamos
+**Lo que buscamos**
 
 - **Simple para cualquiera.** Pensada para personas que no son de tecnología y no llevan registro: botones grandes,
   pocas pantallas, palabras de todos los días. Si hay que explicarla, es demasiado complicada.
@@ -29,13 +42,11 @@ gastas, si va subiendo y cuánto te queda para ahorrar.
   que está por vencer.
 - **Mejores hábitos, no más trabajo.** Pequeños empujones en vez de reglas: una meta de ahorro con fecha, un cierre de
   mes que sugiere ahorrar un poco más y una guía 50/30/20 opcional.
-- **Liviana y duradera.** Archivos web simples que abren rápido, funcionan sin internet y van a seguir funcionando en
-  años.
+- **Liviana y duradera.** Archivos web simples, sin dependencias, que abren rápido, funcionan sin internet y van a
+  seguir funcionando en años.
 
-### Lo que no es
-
-Finanxe no registra gastos del día a día, no se conecta a bancos, no sincroniza entre equipos ni da consejos
-financieros. Son decisiones a propósito, para que siga siendo pequeña y privada.
+**Lo que no es.** Finanxe no registra gastos del día a día, no se conecta a bancos, no sincroniza entre equipos ni da
+consejos financieros. Son decisiones a propósito, para que siga siendo pequeña y privada.
 
 ## Qué hace
 
@@ -57,34 +68,58 @@ financieros. Son decisiones a propósito, para que siga siendo pequeña y privad
   y contraseña opcional.
 - **Español e inglés**, se elige al abrirla la primera vez y se cambia cuando quieras; un recorrido corto para empezar.
 
+## Navegadores compatibles
+
+| Navegador | Versión mínima |
+|---|---|
+| Chrome, Edge (Android, Windows, macOS, Linux) | 92 |
+| Samsung Internet | 16 |
+| Firefox | 98 |
+| Safari (iPhone, iPad, Mac) | 15.4 (iOS/iPadOS 15.4) |
+
+Salen de lo que usa la app: JavaScript de 2022 (`Array.prototype.at`, `??=`), el elemento `<dialog>`, IndexedDB y Web
+Crypto ([datos de compatibilidad de MDN](https://github.com/mdn/browser-compat-data)). En un navegador más antiguo la
+página lo dice y explica cómo actualizar, en vez de mostrar una app rota ([`check.js`](check.js)).
+
+Instalarla en la pantalla de inicio funciona en Chrome, Edge y Samsung Internet (Android y computadores), y en Safari
+en iPhone, iPad y Mac. Firefox para computador no puede instalar apps web, pero la app funciona en una pestaña.
+
 ## Cómo empezar
 
-1. Abre **https://go.finanxe.app/** en la tablet o el teléfono.
-2. Instálala en la pantalla de inicio:
-   - **iPad / iPhone:** Safari → Compartir (⬆️) → "Agregar a inicio". Ábrela siempre desde ese ícono: en iOS, un sitio
-     que no está instalado puede perder sus datos si pasan semanas sin abrirlo. La app instalada no ve lo que se anotó
-     en Safari: si empezaste ahí, guarda una copia antes y ábrela en la app instalada.
-   - **Android:** Chrome → menú ⋮ → "Instalar app".
-3. Elige el idioma, toca las cuentas que pagas y, si quieres, anota tu ingreso mensual.
+1. Abre **[go.finanxe.app](https://go.finanxe.app/)** en la tablet o el teléfono.
+2. Elige el idioma. La pantalla siguiente ofrece instalarla en la pantalla de inicio, con los pasos para ese equipo.
+3. Toca las cuentas que pagas y, si quieres, anota tu ingreso mensual.
 4. Cada mes, escribe lo que pagaste y toca **Pagar**.
 5. De vez en cuando, **Más → Guardar copia**. Tus datos existen solo en ese equipo: la copia es lo que te los devuelve
    si pierdes o cambias la tablet.
 
-## Privacidad
+> [!IMPORTANT]
+> En iPhone y iPad, instálala antes de empezar. La app instalada y Safari guardan sus datos por separado, y Safari
+> puede borrar los datos de un sitio si pasan días sin abrirlo. Si ya empezaste en Safari, guarda una copia ahí y
+> ábrela en la app instalada.
 
-- Los datos se guardan solo en el navegador del equipo (IndexedDB). No se envían a ninguna parte. La app pide al
-  navegador conservarlos aunque falte espacio, y **Más** muestra si aceptó.
-- Una copia puede llevar contraseña: se cifra en el equipo (AES-GCM, clave derivada con PBKDF2-SHA256 y 600.000
-  iteraciones, Web Crypto), así que una copia olvidada en el correo o en la nube no se puede leer. Sin la contraseña
-  nadie puede abrirla, ni siquiera quien creó la app.
-- La política de seguridad de la página (CSP) bloquea conexiones a cualquier otro sitio y el código en línea, así que ni
-  siquiera un archivo de copia manipulado puede sacar datos o ejecutar código.
-- Trusted Types: el navegador solo deja entrar HTML a la página a través de una función de la app, que rechaza cualquier
-  etiqueta capaz de ejecutar código. Los datos siempre entran escapados, y cualquier otra forma de insertar HTML la
-  bloquea el propio navegador.
-- Cada vez que guardas, se escribe en el disco antes de darse por guardado (IndexedDB con `durability: "strict"`), así
-  que un corte de luz justo después no pierde nada.
-- Publicar el código de la app no expone datos de nadie: no existe un servidor que los guarde.
+## Privacidad y seguridad
+
+- **Solo en el equipo.** Los datos se guardan en IndexedDB, dentro del navegador. No se envían a ninguna parte y no
+  existe un servidor que pueda guardarlos. La app pide al navegador conservarlos aunque falte espacio, y **Más** muestra
+  si aceptó.
+- **Copias cifradas.** Una copia puede llevar contraseña: se cifra en el equipo (AES-GCM, con una clave derivada con
+  PBKDF2-SHA256 y 600.000 iteraciones, lo que
+  [recomienda OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html)), así que una
+  copia olvidada en el correo o en la nube no se puede leer. Sin la contraseña nadie puede abrirla, ni siquiera quien
+  creó la app.
+- **Política de seguridad (CSP).** Solo se cargan los archivos de la propia app. Sin conexiones a otros sitios, sin
+  código en línea, y ningún otro sitio puede mostrar la app dentro de un marco. Ni siquiera un archivo de copia
+  manipulado puede sacar datos o ejecutar código.
+- **Trusted Types.** El navegador solo deja entrar HTML a la página a través de una función de la app, que rechaza
+  cualquier etiqueta capaz de ejecutar código. Los datos siempre entran escapados, y cualquier otra forma de insertar
+  HTML la bloquea el propio navegador.
+- **Guardado seguro.** Cada vez que guardas, se escribe en el disco antes de darse por guardado (IndexedDB con
+  `durability: "strict"`), así que un corte de luz justo después no pierde nada.
+- **Sin dependencias.** Sin paquetes npm, frameworks ni scripts de terceros, así que no hay una cadena de suministro que
+  comprometer.
+- **Lo que ve el servidor.** Como en cualquier sitio web, el servidor que entrega los archivos ve la dirección IP de
+  quien entra. Nunca ve lo que se anota en la app.
 
 ## Desarrollo
 
@@ -94,21 +129,31 @@ Sin compilación y sin dependencias: HTML, CSS y JavaScript simples.
 git clone https://github.com/bucarey/finanxe.git
 cd finanxe
 python3 -m http.server 8770 --bind 127.0.0.1
-# abrir http://127.0.0.1:8770 (localhost permite el service worker sin HTTPS)
+# abrir http://127.0.0.1:8770 (localhost permite el service worker y Web Crypto sin HTTPS)
 ```
+
+Para tener también las cabeceras de producción (CSP, Trusted Types y el resto de [`_headers`](_headers)), sírvela con
+Wrangler, la herramienta de Cloudflare (necesita un Node.js reciente):
+
+```bash
+npx wrangler dev --port 8770
+```
+
+### Estructura
 
 | Archivo | Qué es |
 |---|---|
 | `index.html` | La página base y su política de seguridad. |
-| `app.js` | Toda la app: datos, pantallas, reglas. |
+| `check.js` | Se ejecuta primero, en JavaScript antiguo: muestra un mensaje en navegadores que no pueden ejecutar la app. |
 | `i18n.js` | Idiomas: el diccionario en inglés y sus funciones. Se carga antes de `app.js`. |
+| `app.js` | Toda la app: datos, pantallas, reglas. |
 | `app.css` | Estilos. |
 | `sw.js` | Service worker: uso sin internet y actualizaciones. |
 | `manifest.webmanifest`, íconos | Lo necesario para instalarla como app. |
-| `screenshots/` | Imágenes que muestra el aviso de instalación (Android). Hechas con los datos de ejemplo inventados. |
+| `screenshots/` | Imágenes que muestra el aviso de instalación en Android. Hechas con los datos de ejemplo inventados. |
 | `_headers` | Cabeceras que envía el servidor: la política de seguridad, más lo que solo funciona como cabecera. |
 | `wrangler.jsonc`, `.assetsignore` | Publicación en Cloudflare Workers (solo archivos estáticos) y qué archivos no se publican. |
-| `docs/data-format.md` | El formato de los datos y de la copia, y las reglas detrás de cada número (en inglés). |
+| `docs/data-format.md` | El formato de los datos y de las copias, y las reglas detrás de cada número. |
 | `tests/` | Una copia de ejemplo con datos inventados, sus resultados esperados y la prueba que los compara. |
 
 ### Pruebas
@@ -117,27 +162,52 @@ python3 -m http.server 8770 --bind 127.0.0.1
 node tests/check-sample.mjs
 ```
 
-Abre `tests/sample-backup.json` (datos inventados) con el propio código de la app, en una fecha fija, y compara los
-números con `tests/sample-expected.json`: cuentas vigentes, montos sugeridos, ingreso, metas de ahorro, préstamos y
+Abre `tests/sample-backup.json` (datos inventados) con el código de la propia app, en una fecha fija, y compara los
+números con `tests/sample-expected.json`: cuentas activas, montos sugeridos, ingreso, metas de ahorro, préstamos y
 transferencias. No necesita navegador ni dependencias. Cualquier app que lea copias de Finanxe puede correr la misma
-prueba con los mismos archivos.
+prueba sobre los mismos archivos.
 
 ### Traducciones
 
-Los textos de la pantalla están escritos en español dentro de `app.js`, cada uno como `` T`…` ``. En español se
-muestran tal cual; en inglés se buscan en el diccionario `EN` de `i18n.js`, donde `{0}`, `{1}`… son los valores `${…}`
-en orden. Si falta una traducción se muestra el español y queda anotada en `T_MISSING` (revísalo en la consola del
-navegador). Lo que escribe la persona nunca se traduce.
+Los textos de la pantalla están escritos en español dentro de `app.js`, cada uno como `` T`…` ``. En español se muestran
+tal cual; en inglés se buscan en el diccionario `EN` de `i18n.js`, donde `{0}`, `{1}`… son los valores `${…}` en orden.
+Si falta una traducción se muestra en español y queda en `T_MISSING` (revísalo en la consola del navegador). Lo que
+escribe la persona nunca se traduce. La única excepción es `check.js`, que lleva sus dos textos porque debe funcionar
+donde `i18n.js` no puede.
 
 Para agregar un texto: escríbelo como `` T`…` `` en `app.js` y agrega su traducción en `EN`.
 
-### Publicar una versión nueva
+## Publicación
 
-GitHub Pages publica el sitio desde la rama `main`. Al cambiar cualquier archivo, sube `CACHE` en `sw.js`
-(ej. `finanxe-v9` → `finanxe-v10`) para que las apps instaladas tomen la versión nueva la próxima vez que se abran
-con internet. Se necesita HTTPS para instalarla y usarla sin internet (GitHub Pages lo da).
+La app la sirve [Cloudflare Workers con archivos estáticos](https://developers.cloudflare.com/workers/static-assets/)
+en `go.finanxe.app`: solo archivos, sin código de servidor. Cada push a `main` se publica solo con Workers Builds,
+usando [`wrangler.jsonc`](wrangler.jsonc). [`.assetsignore`](.assetsignore) evita que se publiquen este README,
+`docs/`, `tests/` y los archivos del repositorio.
 
-### Formato de datos
+Cuando cambies cualquier archivo que usa la app, sube `CACHE` en `sw.js` (por ejemplo `finanxe-v16` → `finanxe-v17`),
+para que las apps instaladas tomen la versión nueva la próxima vez que abran con internet.
+
+## Formato de los datos
 
 Las copias son un archivo JSON. Sus campos, cómo se convierten las copias antiguas y las reglas detrás de cada número
-(vencimientos, metas, préstamos, transferencias) están en [docs/data-format.md](docs/data-format.md), en inglés.
+(vencimientos, metas, préstamos, transferencias) están en [docs/data-format.md](docs/data-format.md) (en inglés).
+
+## Cómo contribuir
+
+Los reportes de errores y las sugerencias son bienvenidos en
+[GitHub Issues](https://github.com/bucarey/finanxe/issues). Nunca adjuntes una copia real ni capturas con montos
+reales: usa el ejemplo inventado de `tests/sample-backup.json`.
+
+Antes de abrir un pull request, corre `node tests/check-sample.mjs`, agrega el inglés de cada texto nuevo en `i18n.js`
+y sube `CACHE` en `sw.js`.
+
+## Reportar un problema de seguridad
+
+Por favor no abras un issue público para un problema de seguridad. Contacta en privado a quien mantiene el proyecto a
+través de [GitHub](https://github.com/bucarey).
+
+## Licencia
+
+Todavía no se ha elegido una licencia, así que todos los derechos están reservados: el código se puede leer aquí, pero
+no reutilizar ni redistribuir
+([qué significa en GitHub](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository)).

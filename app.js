@@ -1,4 +1,5 @@
 "use strict";
+window.FX_STARTED = true;  // check.js: this file was understood by the browser
 const VERSION = "1.0.0";
 const MONTHS = MONTH_NAMES[LANG];  // i18n.js
 const MONTHS3 = MONTHS.map(m => m.slice(0, 3));
@@ -31,7 +32,8 @@ const pct = (a, b) => b ? (a - b) / b * 100 : null;
 const monIn = i => LANG === "es" ? MONTHS[i].toLowerCase() : MONTHS[i];
 const ymIn = ym => LANG === "es" ? ymLabel(ym).toLowerCase() : ymLabel(ym);
 
-function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), 2600); }
+// An open <dialog> sits in the browser's top layer, above any z-index: the message goes inside it to stay visible.
+function toast(msg) { const t = $("#toast"); ($("dialog.sheet[open]") || document.body).append(t); t.textContent = msg; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), 2600); }
 
 // ================================================================ storage (only on this device)
 const store = {
@@ -324,20 +326,25 @@ function newAccount({ name, icon = "other", cat = "Personal", yearly_month = 0, 
 }
 
 // ================================================================ sheets (bottom panels)
+// Windows are native modal <dialog>s: the browser makes the rest of the page inert, moves the focus inside and
+// closes them with Esc (or the back gesture). Tapping outside closes them too (closedby="any"; where that attribute
+// isn't supported yet, a tap on the backdrop reaches the <dialog> itself, never its inner box).
 function openSheet(title, html, mount) {
   closeSheet();
-  const bg = document.createElement("div");
-  bg.className = "sheet-bg";
-  setHtml(bg, `<div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(title)}"><button class="x" aria-label="${T`Cerrar`}">✕</button><h2>${esc(title)}</h2>${html}</div>`);
-  document.body.append(bg);
+  const dlg = document.createElement("dialog");
+  dlg.className = "sheet";
+  dlg.setAttribute("aria-label", title);
+  dlg.setAttribute("closedby", "any");
+  setHtml(dlg, `<div class="sheet-in"><button class="x" aria-label="${T`Cerrar`}">✕</button><h2>${esc(title)}</h2>${html}</div>`);
+  document.body.append(dlg);
+  dlg.addEventListener("click", e => { if (e.target === dlg || e.target.closest(".x")) dlg.close(); });
+  dlg.addEventListener("close", () => { if ($("#toast").parentNode === dlg) document.body.append($("#toast")); dlg.remove(); document.body.style.overflow = ""; });
   document.body.style.overflow = "hidden";
-  bg.onclick = e => { if (e.target === bg || e.target.closest(".x")) closeSheet(); };
-  const sh = $(".sheet", bg);
-  mount?.(sh);
-  return sh;
+  dlg.showModal();
+  mount?.(dlg);
+  return dlg;
 }
-function closeSheet() { $(".sheet-bg")?.remove(); document.body.style.overflow = ""; }
-document.addEventListener("keydown", e => { if (e.key === "Escape") closeSheet(); });
+function closeSheet() { $("dialog.sheet[open]")?.close(); }
 // Format amounts while typing: 45000 → $45.000
 document.addEventListener("input", e => {
   if (!e.target.matches("input.money")) return;
@@ -367,6 +374,7 @@ function go(view) { state.view = view; closeSheet(); render(); scrollTo(0, 0); }
 $$("#tabs button").forEach(b => b.onclick = () => go(b.dataset.v));
 
 function render() {
+  if (window.FX_UNSUPPORTED) return;  // check.js's message stays (an install prompt event must not draw over it)
   const onboarding = !D || state.view === "welcome";
   document.body.classList.toggle("no-nav", onboarding);
   $("#tabs").hidden = onboarding;
@@ -1531,6 +1539,7 @@ $("#filein").onchange = async e => {
 
 // ================================================================ startup
 (async () => {
+  if (window.FX_UNSUPPORTED) return;  // check.js already explained that this browser can't run the app
   document.documentElement.lang = LANG;
   $$("[data-t]").forEach(el => el.textContent = tr(el.dataset.t));
   D = await store.get();
