@@ -1,8 +1,9 @@
 # Response headers for every file (Cloudflare Workers static assets).
 # The CSP matches the <meta> one in index.html, plus what only works as a header:
-# frame-ancestors (no other site can show the app inside a frame).
+# frame-ancestors (no other site can show the app inside a frame). Trusted Types: HTML only through the
+# app's "finanxe" policy (see app.js).
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'; trusted-types finanxe
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()

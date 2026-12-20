@@ -77,6 +77,10 @@ deliberate choices to keep it small and private.
   it, the author included.
 - The page's security policy (CSP) blocks connections to any other site and any inline code, so even a crafted
   backup file can't send data out or run code.
+- Trusted Types: the browser only lets HTML into the page through one function of the app, which refuses any tag that
+  can run code. Data always goes in escaped, and any other way of injecting HTML is blocked by the browser itself.
+- Each save is written to disk before it counts as done (IndexedDB with `durability: "strict"`), so a power cut right
+  after saving loses nothing.
 - Publishing the app's code exposes no one's data: there is no server that holds any.
 
 ## Development
@@ -98,6 +102,9 @@ python3 -m http.server 8770 --bind 127.0.0.1
 | `app.css` | Styles. |
 | `sw.js` | Service worker: offline use and updates. |
 | `manifest.webmanifest`, icons | What's needed to install it as an app. |
+| `screenshots/` | Images the install prompt shows (Android). Made with the made-up sample data. |
+| `_headers` | Response headers on the server: the security policy, plus what only works as a header. |
+| `wrangler.jsonc`, `.assetsignore` | Hosting on Cloudflare Workers (static files only) and which files are not published. |
 | `docs/data-format.md` | The data and backup format, and the rules behind the numbers. |
 | `tests/` | A sample backup with made-up data, its expected results, and the check that compares them. |
 

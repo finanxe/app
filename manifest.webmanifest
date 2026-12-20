@@ -10,6 +10,11 @@
   "orientation": "any",
   "background_color": "#fff4d6",
   "theme_color": "#ffd23f",
+  "screenshots": [
+    { "src": "screenshots/month.png", "sizes": "1080x2340", "type": "image/png", "form_factor": "narrow", "label": "Mes: las cuentas que pagas y cómo te fue el mes pasado" },
+    { "src": "screenshots/summary.png", "sizes": "1080x2340", "type": "image/png", "form_factor": "narrow", "label": "Resumen: cuánto gastaste cada mes del año" },
+    { "src": "screenshots/month-wide.png", "sizes": "1280x800", "type": "image/png", "form_factor": "wide", "label": "Mes en una tablet: ingreso, gasto y lo que te queda" }
+  ],
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },

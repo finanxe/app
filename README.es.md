@@ -79,6 +79,11 @@ financieros. Son decisiones a propósito, para que siga siendo pequeña y privad
   nadie puede abrirla, ni siquiera quien creó la app.
 - La política de seguridad de la página (CSP) bloquea conexiones a cualquier otro sitio y el código en línea, así que ni
   siquiera un archivo de copia manipulado puede sacar datos o ejecutar código.
+- Trusted Types: el navegador solo deja entrar HTML a la página a través de una función de la app, que rechaza cualquier
+  etiqueta capaz de ejecutar código. Los datos siempre entran escapados, y cualquier otra forma de insertar HTML la
+  bloquea el propio navegador.
+- Cada vez que guardas, se escribe en el disco antes de darse por guardado (IndexedDB con `durability: "strict"`), así
+  que un corte de luz justo después no pierde nada.
 - Publicar el código de la app no expone datos de nadie: no existe un servidor que los guarde.
 
 ## Desarrollo
@@ -100,6 +105,9 @@ python3 -m http.server 8770 --bind 127.0.0.1
 | `app.css` | Estilos. |
 | `sw.js` | Service worker: uso sin internet y actualizaciones. |
 | `manifest.webmanifest`, íconos | Lo necesario para instalarla como app. |
+| `screenshots/` | Imágenes que muestra el aviso de instalación (Android). Hechas con los datos de ejemplo inventados. |
+| `_headers` | Cabeceras que envía el servidor: la política de seguridad, más lo que solo funciona como cabecera. |
+| `wrangler.jsonc`, `.assetsignore` | Publicación en Cloudflare Workers (solo archivos estáticos) y qué archivos no se publican. |
 | `docs/data-format.md` | El formato de los datos y de la copia, y las reglas detrás de cada número (en inglés). |
 | `tests/` | Una copia de ejemplo con datos inventados, sus resultados esperados y la prueba que los compara. |
 
