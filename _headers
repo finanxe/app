@@ -8,3 +8,8 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
   Cross-Origin-Opener-Policy: same-origin
   Strict-Transport-Security: max-age=63072000; includeSubDomains
+
+# The page itself: still revalidated on every visit, and "no-transform" so Cloudflare
+# never rewrites it (it would inject its bot-detection script otherwise).
+/
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
