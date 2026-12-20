@@ -290,6 +290,7 @@ const EN = {
   // ---- install
   "Instalar Finanxe": "Install Finanxe",
   "Software libre (AGPL-3.0)": "Free software (AGPL-3.0)",
+  "Privacidad y términos": "Privacy and terms",
   "Código fuente": "Source code",
   "¡Listo! Desde ahora abre Finanxe con su ícono.": "Done! From now on, open Finanxe from its icon.",
   "<li>Toca el botón <b>Compartir</b>: el cuadrado con una flecha hacia arriba ⬆️. Si no lo ves, toca primero <b>···</b></li><li>Busca y toca <b>\"Agregar a inicio\"</b>. Si aparece <b>\"Abrir como app web\"</b>, déjalo activado.</li><li>Toca <b>Agregar</b>.</li><li>Cierra esta página y abre Finanxe con su ícono.</li>": "<li>Tap the <b>Share</b> button: the square with an arrow pointing up ⬆️. If you don't see it, tap <b>···</b> first.</li><li>Find and tap <b>\"Add to Home Screen\"</b>. If you see <b>\"Open as Web App\"</b>, leave it on.</li><li>Tap <b>Add</b>.</li><li>Close this page and open Finanxe from its icon.</li>",

@@ -115,7 +115,11 @@ iPhone, iPad and Mac. Firefox for computers can't install web apps, but the app 
   a power cut right after saving loses nothing.
 - **No dependencies.** No npm packages, frameworks or third-party scripts, so there's no supply chain to compromise.
 - **What the host sees.** Like any website, the server that delivers the files sees the visitor's IP address. It never
-  sees anything typed into the app.
+  sees anything typed into the app. The host, Cloudflare, only shows the maintainer totals (requests, visitors,
+  countries).
+
+The full [privacy policy and terms of use](https://go.finanxe.app/legal/#en) are in the app, under **More**
+([source](legal/index.html)).
 
 ## Development
 
@@ -141,6 +145,7 @@ npx wrangler dev --port 8770
 | File | What it is |
 |---|---|
 | `index.html` | The page shell and its security policy. |
+| `legal/index.html` | Privacy policy and terms of use, in Spanish and English (`legal/#en`). |
 | `check.js` | Runs first, in old JavaScript: shows a message on browsers that can't run the app. |
 | `i18n.js` | Languages: the English dictionary and helpers. Loaded before `app.js`. |
 | `app.js` | The whole app: data, views, rules. |

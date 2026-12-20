@@ -120,7 +120,11 @@ en iPhone, iPad y Mac. Firefox para computador no puede instalar apps web, pero 
 - **Sin dependencias.** Sin paquetes npm, frameworks ni scripts de terceros, así que no hay una cadena de suministro que
   comprometer.
 - **Lo que ve el servidor.** Como en cualquier sitio web, el servidor que entrega los archivos ve la dirección IP de
-  quien entra. Nunca ve lo que se anota en la app.
+  quien entra. Nunca ve lo que se anota en la app. El servidor, Cloudflare, solo le muestra a quien mantiene el
+  proyecto totales (solicitudes, visitantes, países).
+
+La [política de privacidad y los términos de uso](https://go.finanxe.app/legal/) completos están en la app, en **Más**
+([fuente](legal/index.html)).
 
 ## Desarrollo
 
@@ -146,6 +150,7 @@ npx wrangler dev --port 8770
 | Archivo | Qué es |
 |---|---|
 | `index.html` | La página base y su política de seguridad. |
+| `legal/index.html` | Política de privacidad y términos de uso, en español e inglés (`legal/#en`). |
 | `check.js` | Se ejecuta primero, en JavaScript antiguo: muestra un mensaje en navegadores que no pueden ejecutar la app. |
 | `i18n.js` | Idiomas: el diccionario en inglés y sus funciones. Se carga antes de `app.js`. |
 | `app.js` | Toda la app: datos, pantallas, reglas. |
