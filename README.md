@@ -218,6 +218,8 @@ to `i18n.js`. Contributions are accepted under the project's license (AGPL-3.0-o
 
 Please don't open a public issue for a security problem. Report it privately through
 [GitHub's private vulnerability reporting](https://github.com/bucarey/finanxe/security/advisories/new) instead.
+The site says the same in [`/.well-known/security.txt`](https://go.finanxe.app/.well-known/security.txt)
+([RFC 9116](https://www.rfc-editor.org/rfc/rfc9116)); its `Expires` date must be renewed before it passes, once a year.
 
 ## License
 

@@ -225,6 +225,8 @@ Antes de abrir un pull request, corre `node tests/check-sample.mjs` y agrega el 
 
 Por favor no abras un issue público para un problema de seguridad. Repórtalo en privado con el
 [reporte privado de vulnerabilidades de GitHub](https://github.com/bucarey/finanxe/security/advisories/new).
+El sitio dice lo mismo en [`/.well-known/security.txt`](https://go.finanxe.app/.well-known/security.txt)
+([RFC 9116](https://www.rfc-editor.org/rfc/rfc9116)); su fecha `Expires` hay que renovarla antes de que venza, una vez al año.
 
 ## Licencia
 
