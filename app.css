@@ -223,3 +223,6 @@ nav.tabs .i { font-size: 30px; line-height: 1; }
 .tour-list { text-align: left; font-size: 17px; line-height: 1.45; margin: -6px 0 18px; padding: 12px 14px 12px 36px; background: #fff;
   border: 2px solid #000; border-radius: var(--r); }
 .tour-list li + li { margin-top: 6px; }
+/* GitHub mark (Primer Octicons mark-github), links to the source code in More */
+a.gh {display:inline-flex; vertical-align:middle; padding:6px; margin:-6px 0; color:inherit}
+a.gh svg {width:18px; height:18px; fill:currentColor}
