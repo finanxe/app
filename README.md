@@ -5,7 +5,7 @@ your monthly payments, see where your money goes, and save a little more, withou
 
 **English** · [Español](README.es.md)
 
-**Open it:** https://bucarey.github.io/finanxe/ (installs to the home screen and works offline)
+**Open it:** https://go.finanxe.app/ (installs to the home screen and works offline)
 
 <p align="center"><img src="docs/screenshots/month-en.png" alt="The month view: income, spending and what's left at the top, then one card per bill with its amount, due date and a Pay button" width="480"></p>
 
@@ -57,7 +57,7 @@ deliberate choices to keep it small and private.
 
 ## Getting started
 
-1. Open **https://bucarey.github.io/finanxe/** on the tablet or phone.
+1. Open **https://go.finanxe.app/** on the tablet or phone.
 2. Install it on the home screen:
    - **iPad / iPhone:** Safari → Share (⬆️) → "Add to Home Screen". Always open it from that icon: on iOS, a site
      that isn't installed may lose its data after weeks without being opened. The installed app doesn't see what was

@@ -1,0 +1,13 @@
+# Files in this repository that are not part of the app: Wrangler does not upload them.
+.git
+.DS_Store
+.gitignore
+.nojekyll
+.assetsignore
+.wrangler
+node_modules
+wrangler.jsonc
+README.md
+README.es.md
+docs
+tests

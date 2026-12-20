@@ -1,7 +1,7 @@
 // Finanxe works offline. It tries the network first (to get the latest version);
 // with no connection it uses the saved copy. The DATA never goes through here: it lives on the device (IndexedDB).
-const CACHE = "finanxe-v12";
-const FILES = ["./", "./index.html", "./app.css", "./i18n.js", "./app.js", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
+const CACHE = "finanxe-v13";
+const FILES = ["./", "./app.css", "./i18n.js", "./app.js", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
@@ -18,5 +18,5 @@ self.addEventListener("fetch", e => {
   });
   const slow = new Promise((_, rej) => setTimeout(() => rej(new Error("slow")), 4000));
   e.respondWith(Promise.race([network, slow]).catch(() =>
-    caches.match(req, { ignoreSearch: true }).then(r => r || caches.match("./index.html")).then(r => r || network)));
+    caches.match(req, { ignoreSearch: true }).then(r => r || caches.match("./")).then(r => r || network)));
 });

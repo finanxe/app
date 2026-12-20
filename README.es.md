@@ -5,7 +5,7 @@ tus pagos del mes, ver en qué se te va la plata y ahorrar un poco más, sin cue
 
 [English](README.md) · **Español**
 
-**Ábrela:** https://bucarey.github.io/finanxe/ (se instala en la pantalla de inicio y funciona sin internet)
+**Ábrela:** https://go.finanxe.app/ (se instala en la pantalla de inicio y funciona sin internet)
 
 <p align="center"><img src="docs/screenshots/month-es.png" alt="La vista del mes: arriba el ingreso, lo gastado y lo que queda; abajo una tarjeta por cuenta con su monto, su vencimiento y el botón Pagar" width="480"></p>
 
@@ -59,7 +59,7 @@ financieros. Son decisiones a propósito, para que siga siendo pequeña y privad
 
 ## Cómo empezar
 
-1. Abre **https://bucarey.github.io/finanxe/** en la tablet o el teléfono.
+1. Abre **https://go.finanxe.app/** en la tablet o el teléfono.
 2. Instálala en la pantalla de inicio:
    - **iPad / iPhone:** Safari → Compartir (⬆️) → "Agregar a inicio". Ábrela siempre desde ese ícono: en iOS, un sitio
      que no está instalado puede perder sus datos si pasan semanas sin abrirlo. La app instalada no ve lo que se anotó

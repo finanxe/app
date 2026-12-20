@@ -1,0 +1,14 @@
+// Cloudflare Workers (static assets only): serves the app at https://go.finanxe.app/
+// The files are served as they are; there is no build step and no Worker script.
+{
+  "name": "finanxe",
+  "compatibility_date": "2026-12-19",
+  "assets": {
+    "directory": "./"
+  },
+  "routes": [
+    { "pattern": "go.finanxe.app", "custom_domain": true }
+  ],
+  "workers_dev": false,
+  "send_metrics": false
+}
