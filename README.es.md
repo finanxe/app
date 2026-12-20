@@ -209,6 +209,13 @@ La versión la escribe [`.githooks/pre-commit`](.githooks/pre-commit) en cada co
 muestra en **Más**) y en `sw.js` (el nombre de la caché sin internet). La documentación y las pruebas no la cambian. No
 hay nada que hacer a mano, una vez configurado `git config core.hooksPath .githooks` en el repositorio clonado.
 
+No toda versión es un release. Cuando hay algo que contar (una función nueva, un arreglo importante), se publica un
+[release](https://github.com/bucarey/finanxe/releases) con la etiqueta de la versión publicada, sin "v":
+
+```sh
+gh release create 2026.12.20.4 --target <commit> --title "Finanxe 2026.12.20.4" --notes-file notas.md
+```
+
 ## Formato de los datos
 
 Las copias son un archivo JSON. Sus campos, cómo se convierten las copias antiguas y las reglas detrás de cada número

@@ -203,6 +203,13 @@ The version is written by [`.githooks/pre-commit`](.githooks/pre-commit) on ever
 `app.js` (shown in **More**) and `sw.js` (the offline cache's name). Docs and tests don't change it. Nothing to do by
 hand, once `git config core.hooksPath .githooks` is set in the clone.
 
+Not every version is a release. When there's something worth telling (a new feature, an important fix), publish a
+[release](https://github.com/bucarey/finanxe/releases) tagged with the deployed version, without a "v":
+
+```sh
+gh release create 2026.12.20.4 --target <commit> --title "Finanxe 2026.12.20.4" --notes-file notes.md
+```
+
 ## Data format
 
 Backups are a JSON file. Its fields, how older backups are converted, and the rules behind each number (due dates,
