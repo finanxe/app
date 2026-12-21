@@ -1,7 +1,7 @@
 // Finanxe · Copyright (C) 2026 Marcos Bucarey · SPDX-License-Identifier: AGPL-3.0-or-later (see LICENSE)
 "use strict";
 window.FX_STARTED = true;  // check.js: this file was understood by the browser
-const VERSION = "2026.12.21.4";  // written by .githooks/pre-commit: YEAR.MONTH.DAY.N (same as sw.js)
+const VERSION = "2026.12.21.5";  // written by .githooks/pre-commit: YEAR.MONTH.DAY.N (same as sw.js)
 const MONTHS = MONTH_NAMES[LANG];  // i18n.js
 const MONTHS3 = MONTHS.map(m => m.slice(0, 3));
 const $ = (s, el = document) => el.querySelector(s);
@@ -739,8 +739,8 @@ function paintSummary() {
       <button class="sbox" id="inc"><div class="k">${T`Ingreso`} ${svg("pencil")}</div><div class="v">${clp(inc.amount)}</div><div class="d">${inc.set ? "" : inc.amount ? T`igual que el mes pasado` : T`toca para anotarlo`}${collected ? `<br>${T`+ ${clp(collected)} que te pagaron`}` : ""}</div></button>
       <div class="sbox"><div class="k">${T`Gastaste`}</div><div class="v">${clp(total)}</div><div class="d">${unrecordedN ? T`faltan ${unrecordedN} por anotar` : d != null && total && prevTot ? T`${`<span class="${d > 0 ? "up" : "down"}">${d > 0 ? "▲" : "▼"} ${Math.abs(d).toFixed(0)}%</span>`} vs mes pasado` : T`este mes`}${saved ? `<br>${svg("savings")} ${T`guardaste ${clp(saved)}`}` : ""}</div></div>
       <div class="sbox"><div class="k">${T`Te queda`}</div><div class="v ${leftOver < 0 ? "neg" : ""}">${clp(leftOver)}</div><div class="d">${leftOver < 0 ? T`gastaste más que tu ingreso` : ""}</div></div>
-      <div class="paidbar"><div class="progress"><i style="width:${expected ? Math.min(100, paid_sum / expected * 100) : 0}%"></i></div>
-      <div class="progress-label"><span>${T`Pagado ${clp(paid_sum)} de ~${clp(expected)}`}</span><span>${left ? (left > 1 ? T`faltan ${left} cuentas` : T`falta 1 cuenta`) : T`¡todo pagado! ✓`}</span></div></div>
+      ${expected ? `<div class="paidbar"><div class="progress"><i style="width:${expected ? Math.min(100, paid_sum / expected * 100) : 0}%"></i></div>
+      <div class="progress-label"><span>${T`Pagado ${clp(paid_sum)} de ~${clp(expected)}`}</span><span>${left ? (left > 1 ? T`faltan ${left} cuentas` : T`falta 1 cuenta`) : T`¡todo pagado! ✓`}</span></div></div>` : ""}
     </div>`);
   paintBudget();
   paintTransfers();

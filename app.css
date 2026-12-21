@@ -78,6 +78,8 @@ input::placeholder { color: #777; font-style: italic; }
 .sbox .k { font-size: 14px; font-weight: 800; text-transform: uppercase; letter-spacing: .03em; }
 .sbox .v { font-size: clamp(22px, 3.6vw, 32px); font-weight: 900; letter-spacing: -.02em; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .sbox .d { font-size: 15px; font-weight: 600; }
+/* the income tile is a button: without this its text sits in the middle, lower than the other two */
+.sbox { display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; }
 button.sbox { cursor: pointer; }
 .neg { color: var(--bad); }
 .progress { height: 22px; border: var(--bw) solid #000; border-radius: 0; background: var(--paper); overflow: hidden; }
@@ -245,7 +247,7 @@ h2 .si { margin-right: 4px; }
 .iconpick button.on { border: var(--bw) solid #000; background: var(--paper); box-shadow: 2px 2px 0 #000; }
 nav.tabs .i { font-size: 30px; line-height: 1; }
 .empty .e { font-size: 56px; }
-.welcome .hero { text-align: center; }
+.welcome .hero { text-align: center; margin-top: 20px; }  /* clear of the language switch and its shadow */
 .welcome .hero img { border: var(--bw) solid #000; border-radius: 0; box-shadow: var(--sh); }
 .tag.bank { background: var(--paper); text-transform: none; font-size: 12px; }
 .item.transfer.done { background: var(--page); box-shadow: none; border-width: 2px; padding: 6px 12px; font-size: 16px; }  /* done: one quiet line */
