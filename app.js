@@ -1,7 +1,10 @@
 // Finanxe · Copyright (C) 2026 Marcos Bucarey · SPDX-License-Identifier: AGPL-3.0-or-later (see LICENSE)
 "use strict";
 window.FX_STARTED = true;  // check.js: this file was understood by the browser
-const VERSION = "2026.12.21.5";  // written by .githooks/pre-commit: YEAR.MONTH.DAY.N (same as sw.js)
+// Donations: a Mercado Pago payment link where the donor picks the amount. Empty = the card is not shown. Only a link:
+// the app sends nothing to Mercado Pago.
+const DONATE_URL = "https://link.mercadopago.cl/finanxe";
+const VERSION = "2026.12.21.6";  // written by .githooks/pre-commit: YEAR.MONTH.DAY.N (same as sw.js)
 const MONTHS = MONTH_NAMES[LANG];  // i18n.js
 const MONTHS3 = MONTHS.map(m => m.slice(0, 3));
 const $ = (s, el = document) => el.querySelector(s);
@@ -1180,6 +1183,8 @@ function viewMore() {
   <div class="card"><h2>${T`Idioma`}</h2>${langSwitch()}</div>
   <div class="card"><h2>${T`Ayuda`}</h2><p class="sub">${T`Un recorrido corto por lo principal.`}</p><button class="btn" id="tour">${T`Ver cómo se usa`}</button></div>
   <div class="card"><h2>${svg("lock")} ${T`Privacidad`}</h2><p style="margin:0">${T`Finanxe no tiene cuentas de usuario ni servidor: lo que anotas queda <b>solo en este equipo</b> y nunca se envía a internet. Por eso es importante guardar copias.`}</p></div>
+  ${DONATE_URL ? `<div class="card"><h2>${T`Apoyar Finanxe`}</h2><p class="sub">${T`Finanxe es gratis, sin publicidad y no vende tus datos. Si te sirve, puedes apoyarlo con lo que quieras. Es opcional y no cambia nada en la app.`}</p>
+    <a class="btn" href="${DONATE_URL}" target="_blank" rel="noopener noreferrer">${T`Donar con Mercado Pago`}</a></div>` : ""}
   <div class="card"><h2>${T`Tu nombre`}</h2><div style="display:flex;gap:10px"><input id="name" type="text" value="${esc(D.owner_name)}" placeholder="${T`Opcional`}"><button class="btn" id="savename">${T`Guardar`}</button></div></div>
   <div class="card" style="border-color:var(--bad)"><h2>${T`Borrar todo`}</h2><p class="sub">${T`Elimina todos los datos de esta tablet. Guarda una copia antes.`}</p><button class="btn danger" id="reset">${T`Borrar todos mis datos`}</button></div>
   <p class="muted" style="text-align:center;font-size:14px">Finanxe ${VERSION}<br><a href="legal/#${LANG}">${T`Privacidad y términos`}</a><br>${T`Software libre (AGPL-3.0)`} <a class="gh" href="https://github.com/finanxe/app" target="_blank" rel="noopener" aria-label="${T`Código fuente`} (GitHub)" title="${T`Código fuente`} (GitHub)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656"/></svg></a></p>`;

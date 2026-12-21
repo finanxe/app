@@ -22,6 +22,7 @@
 - [Versioning](#versioning)
 - [Data format](#data-format)
 - [Contributing](#contributing)
+- [Supporting Finanxe](#supporting-finanxe)
 - [Reporting a security issue](#reporting-a-security-issue)
 - [License](#license)
 
@@ -227,6 +228,12 @@ attach a real backup or screenshots with real amounts: use the made-up sample in
 
 Before opening a pull request, run `node tests/check-sample.mjs` and add the English text of any new on-screen text
 to `i18n.js`. Contributions are accepted under the project's license (AGPL-3.0-or-later).
+
+## Supporting Finanxe
+
+Finanxe is free and has no ads. If it helps you, you can support it with any amount through
+[Mercado Pago](https://link.mercadopago.cl/finanxe) (also under **More → Support Finanxe** in the app). It's optional and changes nothing in
+the app; the app itself never contacts Mercado Pago.
 
 ## Reporting a security issue
 

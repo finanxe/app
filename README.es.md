@@ -22,6 +22,7 @@
 - [Versiones](#versiones)
 - [Formato de los datos](#formato-de-los-datos)
 - [Cómo contribuir](#cómo-contribuir)
+- [Apoyar Finanxe](#apoyar-finanxe)
 - [Reportar un problema de seguridad](#reportar-un-problema-de-seguridad)
 - [Licencia](#licencia)
 
@@ -234,6 +235,12 @@ reales: usa el ejemplo inventado de `tests/sample-backup.json`.
 
 Antes de abrir un pull request, corre `node tests/check-sample.mjs` y agrega el inglés de cada texto nuevo en
 `i18n.js`. Las contribuciones se aceptan bajo la licencia del proyecto (AGPL-3.0 o posterior).
+
+## Apoyar Finanxe
+
+Finanxe es gratis y no tiene publicidad. Si te sirve, puedes apoyarlo con lo que quieras en
+[Mercado Pago](https://link.mercadopago.cl/finanxe) (también en **Más → Apoyar Finanxe** dentro de la app). Es opcional y no cambia nada en la
+app; la app nunca se conecta con Mercado Pago.
 
 ## Reportar un problema de seguridad
 
