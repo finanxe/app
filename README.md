@@ -128,7 +128,7 @@ The full [privacy policy and terms of use](https://go.finanxe.app/legal/#en) are
 No build step and no dependencies: plain HTML, CSS and JavaScript.
 
 ```bash
-git clone https://github.com/bucarey/finanxe.git
+git clone https://github.com/finanxe/app.git finanxe
 cd finanxe
 git config core.hooksPath .githooks   # once: turns on automatic versioning (see Versioning)
 python3 -m http.server 8770 --bind 127.0.0.1
@@ -204,7 +204,7 @@ The version is written by [`.githooks/pre-commit`](.githooks/pre-commit) on ever
 hand, once `git config core.hooksPath .githooks` is set in the clone.
 
 Not every version is a release. When there's something worth telling (a new feature, an important fix), publish a
-[release](https://github.com/bucarey/finanxe/releases) tagged with the deployed version, without a "v":
+[release](https://github.com/finanxe/app/releases) tagged with the deployed version, without a "v":
 
 ```sh
 gh release create 2026.12.20.4 --target <commit> --title "Finanxe 2026.12.20.4" --notes-file notes.md
@@ -217,7 +217,7 @@ goals, loans, transfers) are in [docs/data-format.md](docs/data-format.md).
 
 ## Contributing
 
-Bug reports and suggestions are welcome in [GitHub Issues](https://github.com/bucarey/finanxe/issues). Please never
+Bug reports and suggestions are welcome in [GitHub Issues](https://github.com/finanxe/app/issues). Please never
 attach a real backup or screenshots with real amounts: use the made-up sample in `tests/sample-backup.json`.
 
 Before opening a pull request, run `node tests/check-sample.mjs` and add the English text of any new on-screen text
@@ -226,7 +226,7 @@ to `i18n.js`. Contributions are accepted under the project's license (AGPL-3.0-o
 ## Reporting a security issue
 
 Please don't open a public issue for a security problem. Report it privately through
-[GitHub's private vulnerability reporting](https://github.com/bucarey/finanxe/security/advisories/new) instead.
+[GitHub's private vulnerability reporting](https://github.com/finanxe/app/security/advisories/new) instead.
 The site says the same in [`/.well-known/security.txt`](https://go.finanxe.app/.well-known/security.txt)
 ([RFC 9116](https://www.rfc-editor.org/rfc/rfc9116)); its `Expires` date must be renewed before it passes, once a year.
 

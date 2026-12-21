@@ -133,7 +133,7 @@ La [política de privacidad y los términos de uso](https://go.finanxe.app/legal
 Sin compilación y sin dependencias: HTML, CSS y JavaScript simples.
 
 ```bash
-git clone https://github.com/bucarey/finanxe.git
+git clone https://github.com/finanxe/app.git finanxe
 cd finanxe
 git config core.hooksPath .githooks   # una vez: activa el versionado automático (ver Versiones)
 python3 -m http.server 8770 --bind 127.0.0.1
@@ -210,7 +210,7 @@ muestra en **Más**) y en `sw.js` (el nombre de la caché sin internet). La docu
 hay nada que hacer a mano, una vez configurado `git config core.hooksPath .githooks` en el repositorio clonado.
 
 No toda versión es un release. Cuando hay algo que contar (una función nueva, un arreglo importante), se publica un
-[release](https://github.com/bucarey/finanxe/releases) con la etiqueta de la versión publicada, sin "v":
+[release](https://github.com/finanxe/app/releases) con la etiqueta de la versión publicada, sin "v":
 
 ```sh
 gh release create 2026.12.20.4 --target <commit> --title "Finanxe 2026.12.20.4" --notes-file notas.md
@@ -224,7 +224,7 @@ Las copias son un archivo JSON. Sus campos, cómo se convierten las copias antig
 ## Cómo contribuir
 
 Los reportes de errores y las sugerencias son bienvenidos en
-[GitHub Issues](https://github.com/bucarey/finanxe/issues). Nunca adjuntes una copia real ni capturas con montos
+[GitHub Issues](https://github.com/finanxe/app/issues). Nunca adjuntes una copia real ni capturas con montos
 reales: usa el ejemplo inventado de `tests/sample-backup.json`.
 
 Antes de abrir un pull request, corre `node tests/check-sample.mjs` y agrega el inglés de cada texto nuevo en
@@ -233,7 +233,7 @@ Antes de abrir un pull request, corre `node tests/check-sample.mjs` y agrega el 
 ## Reportar un problema de seguridad
 
 Por favor no abras un issue público para un problema de seguridad. Repórtalo en privado con el
-[reporte privado de vulnerabilidades de GitHub](https://github.com/bucarey/finanxe/security/advisories/new).
+[reporte privado de vulnerabilidades de GitHub](https://github.com/finanxe/app/security/advisories/new).
 El sitio dice lo mismo en [`/.well-known/security.txt`](https://go.finanxe.app/.well-known/security.txt)
 ([RFC 9116](https://www.rfc-editor.org/rfc/rfc9116)); su fecha `Expires` hay que renovarla antes de que venza, una vez al año.
 
