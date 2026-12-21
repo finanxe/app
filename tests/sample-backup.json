@@ -90,5 +90,8 @@
   ],
   "transfers": [
     { "ym": "2026-06", "bank_id": 3, "amount": 28000, "done_on": "2026-06-02" }
+  ],
+  "withdrawals": [
+    { "id": 1, "account_id": 6, "date": "2026-05-20", "amount": 20000, "note": "Dentista" }
   ]
 }

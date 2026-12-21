@@ -8,7 +8,7 @@
 
 **Open the app: [go.finanxe.app](https://go.finanxe.app/)**. It installs to the home screen and works offline.
 
-<p align="center"><img src="docs/screenshots/month-en.png" alt="The month view: income, spending and what's left at the top, then one card per bill with its amount, due date and a Pay button" width="480"></p>
+<p align="center"><img src="docs/screenshots/month-en.png" alt="The month view: income, spending and what's left at the top, then one card per bill with its amount, due date and a Paid button" width="480"></p>
 
 ## Contents
 
@@ -62,8 +62,13 @@ Those are deliberate choices to keep it small and private.
   once-a-year payments.
 - **Loans:** when someone buys with your card and pays you back in installments: who owes what, who's late, and a
   reminder message to share on WhatsApp.
+- **Savings withdrawals:** if you take money out of savings, record it with the amount, date and reason. What you have
+  goes down and the goal tells you how much to set aside now, so the numbers stay real.
 - **Banks (optional):** if you pay from several banks, how much to transfer to each one every month, with their fees
   counted as bills.
+- **Excel or CSV download:** everything you entered in an `.xlsx` file with a summary (a chart, by year and by category),
+  a sheet of months, one with every payment and one per year. The figures are formulas: change an amount in Excel and
+  everything recalculates. The CSV has the same data in plain rows, to take it to another app.
 - **Spreadsheet import:** download a template with your bills and months, fill it in Excel, Numbers or Google Sheets,
   and import it with a preview.
 - **Backups** to a file you keep (Drive, iCloud, WhatsApp, email), with a reminder every 30 days, optionally locked

@@ -1,15 +1,24 @@
 /* Finanxe · Copyright (C) 2026 Marcos Bucarey · SPDX-License-Identifier: AGPL-3.0-or-later (see LICENSE) */
-/* NEO-BRUTALISM en grande: bordes gruesos, sombras duras, colores planos, botones fáciles de tocar. */
+/* NEO-BRUTALISM en grande: bordes gruesos, esquinas rectas, sombras duras sin difuminar, colores planos, botones
+   fáciles de tocar, cambios de estado instantáneos (NN/g, "Neobrutalism: Definition and Best Practices", 2025).
+   Pocos colores y cada uno con un significado, siempre con su palabra o ícono: el color no decora, informa.
+   Los mismos de la versión de escritorio, medidos para daltonismo (rojo-verde ΔE ≥ 8, visión normal ΔE ≥ 15). */
 :root {
-  --page: #fff4d6; --yellow: #ffd23f; --pink: #ff90e8; --mint: #7df9c7; --lilac: #c4b5fd; --sky: #9bd3ff; --peach: #ffb38a;
-  --accent: #3d7dff; --bad: #d1001f; --good: #0a7d2c;
-  --bw: 3px; --sh: 5px 5px 0 #000; --sh-sm: 3px 3px 0 #000; --r: 12px;
+  --page: #fff4d6;          /* papel crema de la página, plano */
+  --paper: #faf7ef;         /* tarjetas, campos y botones: casi blanco, no blanco puro (cansa menos la vista) */
+  --yellow: #ffd23f;        /* la marca y los avisos ("vence pronto"); con ⚠ o una palabra */
+  --c-in: #9bd3ff;          /* plata que entra: el ingreso */
+  --c-out: #ffa898;         /* plata que sale: lo gastado, lo pagado */
+  --c-save: #7df9c7;        /* ahorro: cuentas de ahorro y metas */
+  --alarm: #ff5c5c;         /* atrasado o vencido */
+  --accent: #1f5fe0;        /* el botón principal: texto blanco a 5,6:1 (era #3d7dff, 3,8:1) */
+  --bad: #d1001f; --good: #0a7d2c;
+  --bw: 3px; --sh: 5px 5px 0 #000; --sh-sm: 3px 3px 0 #000; --r: 0;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--page); color: #000; font: 18px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  background-image: radial-gradient(#00000014 1px, transparent 1px); background-size: 20px 20px;
   padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
 body.no-nav { padding-bottom: 20px; }
 header.top { position: sticky; top: 0; z-index: 5; background: var(--yellow); border-bottom: var(--bw) solid #000;
@@ -22,19 +31,21 @@ h1 { font-size: 28px; font-weight: 900; text-transform: uppercase; letter-spacin
 h2 { font-size: 21px; font-weight: 900; text-transform: uppercase; letter-spacing: -.01em; margin: 0 0 4px; }
 .sub { font-size: 16px; color: #2b2b2b; margin: 0 0 14px; }
 .muted { color: #555; }
-.card { background: #fff; border: var(--bw) solid #000; border-radius: var(--r); box-shadow: var(--sh); padding: 18px; margin-bottom: 22px; }
-.section-title { display: flex; align-items: center; gap: 10px; margin: 26px 0 12px; }
+.card { background: var(--paper); border: var(--bw) solid #000; border-radius: var(--r); box-shadow: var(--sh); padding: 18px; margin-bottom: 22px; }
+.section-title { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 26px 0 12px; }
 .section-title h2 { margin: 0; }
 .section-title .spacer { flex: 1; }
 
 /* botones */
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 54px; padding: 10px 18px;
-  border: var(--bw) solid #000; border-radius: var(--r); background: #fff; color: #000; font: inherit; font-weight: 800;
+.btn { white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 54px; padding: 10px 18px;
+  border: var(--bw) solid #000; border-radius: var(--r); background: var(--paper); color: #000; font: inherit; font-weight: 800;
   box-shadow: var(--sh-sm); cursor: pointer; text-decoration: none; touch-action: manipulation; }
 .btn:active { transform: translate(3px, 3px); box-shadow: none; }
 .btn.primary { background: var(--accent); color: #fff; }
-.btn.green { background: var(--mint); }
-.btn.danger { background: #ff5c5c; }
+.btn.in { background: var(--c-in); }  /* "Me pagó": plata que entra */
+.btn.add { background: var(--yellow); }  /* crear o confirmar: + Cuenta, Agregar, Ya transferí */
+.btn.dark { background: #000; color: var(--yellow); }  /* sobre un aviso amarillo */
+.btn.danger { background: var(--alarm); }
 .btn.big { width: 100%; font-size: 20px; min-height: 62px; }
 .btn.small { min-height: 44px; padding: 6px 14px; font-size: 16px; border-width: 2px; box-shadow: 2px 2px 0 #000; }
 .btn[disabled] { opacity: .5; }
@@ -42,7 +53,7 @@ h2 { font-size: 21px; font-weight: 900; text-transform: uppercase; letter-spacin
 
 /* campos */
 input, select { font: inherit; font-size: 20px; color: #000; border: var(--bw) solid #000; border-radius: var(--r); padding: 10px 12px;
-  background: #fff; min-height: 54px; width: 100%; }
+  background: var(--paper); min-height: 54px; width: 100%; }
 input:focus, select:focus { outline: none; box-shadow: var(--sh-sm); background: #fffbe6; }
 input::placeholder { color: #777; font-style: italic; }
 .money { font-family: var(--mono); font-weight: 800; text-align: right; }
@@ -50,57 +61,73 @@ input::placeholder { color: #777; font-style: italic; }
 .field > span { font-weight: 800; font-size: 17px; }
 .field small { color: #444; font-size: 15px; }
 .seg { display: flex; border: var(--bw) solid #000; border-radius: var(--r); overflow: hidden; box-shadow: var(--sh-sm); }
-.seg button { flex: 1; border: 0; background: #fff; font: inherit; font-weight: 800; min-height: 54px; cursor: pointer; color: #000; }
+.seg button { flex: 1; border: 0; background: var(--paper); font: inherit; font-weight: 800; min-height: 54px; cursor: pointer; color: #000; }
 .seg button + button { border-left: var(--bw) solid #000; }
-.seg button.on { background: #000; color: #fff; }
+.seg button.on { background: #000; color: var(--paper); }
 
 /* mes */
 .monthnav { display: flex; align-items: center; justify-content: center; gap: 14px; margin-bottom: 18px; }
 .monthnav h1 { min-width: 260px; text-align: center; }
 .monthnav .btn { min-width: 60px; font-size: 26px; padding: 4px 12px; }
-.summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 14px; }
-.sbox { border: var(--bw) solid #000; border-radius: var(--r); box-shadow: var(--sh); padding: 12px 14px; background: #fff; text-align: left; font: inherit; color: #000; }
-.sbox:nth-child(1) { background: var(--sky); } .sbox:nth-child(2) { background: var(--pink); } .sbox:nth-child(3) { background: var(--mint); }
+.summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 8px; }
+.summary .paidbar { grid-column: 1 / -1; margin-top: 4px; }
+.sbox { border: var(--bw) solid #000; border-radius: var(--r); box-shadow: var(--sh); padding: 12px 14px; background: var(--paper); text-align: left; font: inherit; color: #000; }
+/* ingreso: entra; gastaste: sale; te queda: el resultado, invertido en negro como en la versión de escritorio */
+.sbox:nth-child(1) { background: var(--c-in); } .sbox:nth-child(2) { background: var(--c-out); }
+.sbox:nth-child(3) { background: #000; color: var(--paper); } .sbox:nth-child(3) .neg { color: #ff8a8a; }
 .sbox .k { font-size: 14px; font-weight: 800; text-transform: uppercase; letter-spacing: .03em; }
 .sbox .v { font-size: clamp(22px, 3.6vw, 32px); font-weight: 900; letter-spacing: -.02em; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .sbox .d { font-size: 15px; font-weight: 600; }
 button.sbox { cursor: pointer; }
 .neg { color: var(--bad); }
-.progress { height: 22px; border: var(--bw) solid #000; border-radius: 999px; background: #fff; overflow: hidden; }
-.progress i { display: block; height: 100%; background: var(--mint); border-right: var(--bw) solid #000; }
+.progress { height: 22px; border: var(--bw) solid #000; border-radius: 0; background: var(--paper); overflow: hidden; }
+.progress i { display: block; height: 100%; background: var(--c-out); border-right: var(--bw) solid #000; }
 .bk { margin-top: 14px; }
+/* the bar's fill says what it measures: paid bills are money out (default), savings are savings, a loan paid back is money in */
 .goalbar { height: 14px; margin-top: 6px; border-width: 2px; } .goalbar i { border-right-width: 2px; }
-.review { background: var(--mint); } .review p { margin: 6px 0 0; font-size: 17px; }
+.goalbar i, .progress.save i { background: var(--c-save); } .progress.in i { background: var(--c-in); }
+.review { background: var(--paper); } .review p { margin: 6px 0 0; font-size: 17px; }
 .review .ask { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; } .review .ask input { width: 140px; }
 .bk-head { display: flex; justify-content: space-between; gap: 10px; font-weight: 800; font-size: 17px; margin-bottom: 6px; }
 .bk-head small { font-weight: 600; color: #444; }
-.bk-bar { position: relative; height: 20px; border: var(--bw) solid #000; border-radius: 999px; background: #fff; overflow: hidden; }
+.bk-bar { position: relative; height: 20px; border: var(--bw) solid #000; border-radius: 0; background: var(--paper); overflow: hidden; }
 .bk-bar span { display: block; height: 100%; }
 .bk-bar i { position: absolute; top: 0; bottom: 0; width: 4px; margin-left: -2px; background: #000; }
-.bk-need { background: var(--sky); } .bk-want { background: var(--peach); } .bk-save { background: var(--mint); }
+/* 50/30/20: necesidades y gustos son gasto (los gustos rayados, para distinguirlos sin otro color), y el ahorro es ahorro */
+.bk-need { background: var(--c-out); } .bk-want { background: repeating-linear-gradient(-45deg, var(--c-out) 0 5px, var(--paper) 5px 8px); } .bk-save { background: var(--c-save); }
 .bucketpick .item { flex-wrap: wrap; }
 .bucketpick .seg { flex: 1 1 100%; }
 .bucketpick .seg button { min-height: 46px; font-size: 15px; }
 .progress-label { display: flex; justify-content: space-between; font-weight: 700; font-size: 16px; margin-top: 6px; }
-.bills { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
-.bill { background: #fff; border: var(--bw) solid #000; border-radius: var(--r); box-shadow: var(--sh-sm); padding: 14px; display: grid; gap: 10px; }
-.bill.paid { background: #e3fff3; }
-.bill .top { display: flex; align-items: center; gap: 10px; }
-
-.bill .nm { font-weight: 900; font-size: 20px; flex: 1; line-height: 1.2; }
-.bill .line { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; }
-.bill .hint { font-size: 15px; color: #333; min-height: 1.2em; }
-.due { font-size: 13px; font-weight: 800; border: 2px solid #000; border-radius: 6px; padding: 1px 7px; white-space: nowrap; background: #fff; }
-.due-late { background: var(--bad); color: #fff; } .due-soon { background: var(--yellow); } .due-auto { background: var(--sky); } .due-later { font-weight: 700; }
-.tag { font-size: 12px; font-weight: 800; text-transform: uppercase; border: 2px solid #000; border-radius: 6px; padding: 1px 7px; background: var(--sky); white-space: nowrap; }
-.paybtn { min-width: 132px; min-height: 54px; border: var(--bw) solid #000; border-radius: var(--r); background: #fff; font: inherit;
+/* A bill is one row: icon | name, tags and hint | amount | button. On phones the amount and the button drop to a second
+   line. minmax(0, …) and min-width: 0 let the amount box shrink, so the button never spills out of the row. */
+.bills { display: grid; gap: 12px; }
+.bill { background: var(--paper); border: var(--bw) solid #000; border-radius: var(--r); box-shadow: var(--sh-sm); padding: 10px 12px;
+  display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 170px) auto; grid-template-areas: "ic who in btn"; gap: 8px 12px; align-items: center; }
+.bill.paid { background: var(--page); }  /* already paid: sinks to the page tone; the button says ✓ Pagado */
+.bill > .ic { grid-area: ic; }
+.bill .who { grid-area: who; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.bill .nm { font-weight: 900; font-size: 19px; line-height: 1.2; overflow-wrap: anywhere; }
+.bill .hint { flex-basis: 100%; font-size: 14px; color: #333; }
+.bill .hint:empty { display: none; }
+.bill input.money { grid-area: in; width: 100%; min-width: 0; }
+.bill .paybtn { grid-area: btn; }
+.bill .wd { min-height: 34px; padding: 2px 10px; font-size: 14px; box-shadow: none; }  /* secondary: next to the name, quiet */
+.wdline { display: block; margin-top: 4px; color: #444; }
+.due { font-size: 13px; font-weight: 800; border: 2px solid #000; border-radius: 0; padding: 1px 7px; white-space: nowrap; background: var(--paper); }
+.due-late { background: var(--bad); color: #fff; } .due-soon { background: var(--yellow); } .due-auto { background: var(--paper); } .due-later { font-weight: 700; }
+.tag { font-size: 12px; font-weight: 800; text-transform: uppercase; border: 2px solid #000; border-radius: 0; padding: 1px 7px; background: var(--paper); white-space: nowrap; }
+.paybtn { min-width: 112px; min-height: 52px; border: var(--bw) solid #000; border-radius: var(--r); background: var(--paper); font: inherit;
   font-weight: 900; cursor: pointer; box-shadow: var(--sh-sm); color: #000; touch-action: manipulation; }
 .paybtn:active { transform: translate(3px, 3px); box-shadow: none; }
-.paybtn.on { background: var(--mint); }
+.paybtn { background: var(--yellow); } .paybtn.save { background: var(--c-save); }  /* pagar es la acción principal (amarillo, no un tono rojizo que se lee como error); guardar = ahorro */
+.paybtn.on { background: #000; color: var(--yellow); }
 .list { display: grid; gap: 10px; }
-.item { display: flex; align-items: center; gap: 12px; background: #fff; border: var(--bw) solid #000; border-radius: var(--r); padding: 10px 14px; box-shadow: var(--sh-sm); }
+.item { display: flex; align-items: center; gap: 12px; background: var(--paper); border: var(--bw) solid #000; border-radius: var(--r); padding: 10px 14px; box-shadow: var(--sh-sm); }
 
-.item .nm { flex: 1; font-weight: 800; }
+.item { flex-wrap: wrap; }
+.item .nm { flex: 1 1 170px; min-width: 0; font-weight: 800; }
+.item .acts { display: flex; gap: 8px; margin-left: auto; }  /* buttons stay together and drop below the name when it's tight */
 .item .nm small { display: block; font-weight: 500; color: #444; font-size: 15px; }
 .item .v { font-family: var(--mono); font-weight: 800; white-space: nowrap; }
 .banner { border: var(--bw) solid #000; border-radius: var(--r); box-shadow: var(--sh-sm); padding: 12px 14px; margin-bottom: 18px; background: var(--yellow);
@@ -110,15 +137,16 @@ button.sbox { cursor: pointer; }
 
 
 /* préstamos */
-.person { border: var(--bw) solid #000; border-radius: var(--r); box-shadow: var(--sh); background: #fff; margin-bottom: 20px; overflow: hidden; }
+.person { border: var(--bw) solid #000; border-radius: var(--r); box-shadow: var(--sh); background: var(--paper); margin-bottom: 20px; overflow: hidden; }
 .person .ph { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 16px; background: var(--yellow); border-bottom: var(--bw) solid #000; }
 .person .pn { font-size: 22px; font-weight: 900; text-transform: uppercase; flex: 1; }
 .loan { padding: 14px 16px; border-bottom: 2px solid #000; }
 .loan:last-child { border-bottom: 0; }
 .loan .lt { display: flex; justify-content: space-between; gap: 10px; align-items: center; font-weight: 900; font-size: 19px; }
 .loan .lm { font-size: 16px; margin: 4px 0 8px; }
-.status { font-size: 13px; font-weight: 800; text-transform: uppercase; border: 2px solid #000; border-radius: 6px; padding: 2px 8px; background: #fff; white-space: nowrap; }
-.status.overdue { background: #ff5c5c; } .status.this_month { background: var(--yellow); } .status.up_to_date, .status.paid { background: var(--mint); }
+.status { font-size: 13px; font-weight: 800; text-transform: uppercase; border: 2px solid #000; border-radius: 0; padding: 2px 8px; background: var(--paper); white-space: nowrap; }
+.status.overdue { background: var(--alarm); } .status.overdue::before { content: "! "; } .status.this_month { background: var(--yellow); }
+.status.up_to_date, .status.paid { background: var(--paper); } .status.up_to_date::before { content: "✓ "; color: var(--good); }  /* paid ya dice ✓ en su texto */
 .repayments { margin-top: 10px; display: grid; gap: 6px; }
 .repayments div { display: flex; gap: 10px; align-items: center; font-size: 16px; }
 .repayments div span:first-child { flex: 1; }
@@ -128,10 +156,10 @@ button.sbox { cursor: pointer; }
 .chart svg { display: block; width: 100%; height: auto; }
 .chart text { font: 700 13px var(--mono); fill: #000; }
 .rank { display: grid; grid-template-columns: minmax(110px, 200px) 1fr auto; gap: 10px 12px; align-items: center; font-weight: 700; }
-.rank .b { height: 22px; border: 2px solid #000; border-radius: 0 6px 6px 0; background: var(--accent); min-width: 4px; }
+.rank .b { height: 22px; border: 2px solid #000; border-radius: 0; background: var(--c-out); min-width: 4px; }
 .rank .v { font-family: var(--mono); font-size: 16px; text-align: right; white-space: nowrap; }
 .cmp { display: grid; gap: 8px; margin-top: 12px; }
-.cmp div { display: flex; justify-content: space-between; gap: 10px; font-size: 17px; border-bottom: 2px solid #0002; padding-bottom: 6px; }
+.cmp div { display: flex; justify-content: space-between; gap: 10px; font-size: 17px; border-bottom: 2px solid #000; padding-bottom: 6px; }
 .up { color: var(--bad); font-weight: 800; } .down { color: var(--good); font-weight: 800; }
 
 /* más */
@@ -143,84 +171,94 @@ button.sbox { cursor: pointer; }
 /* bienvenida */
 .welcome { max-width: 760px; margin: 0 auto; }
 .install-why { list-style: none; padding: 0; margin: 14px 0; display: grid; gap: 10px; font-size: 19px; }
-.install-why li { display: flex; gap: 12px; align-items: center; background: var(--page); border: 2px solid #000; border-radius: var(--r); padding: 10px 12px; }
+.install-why li { display: flex; gap: 12px; align-items: center; background: var(--paper); border: 2px solid #000; border-radius: var(--r); padding: 10px 12px; }
 .install-why .si { font-size: 26px; flex: none; }
 .install-steps { font-size: 19px; line-height: 1.6; padding-left: 26px; margin: 14px 0; }
 .install-steps li { margin-bottom: 6px; }
 .install-note { background: var(--yellow); border: 2px solid #000; border-radius: var(--r); padding: 10px 12px; font-size: 17px; }
 
 .chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
-.chip { display: flex; align-items: center; gap: 10px; border: var(--bw) solid #000; border-radius: var(--r); background: #fff; padding: 10px 14px;
+.chip { display: flex; align-items: center; gap: 10px; border: var(--bw) solid #000; border-radius: var(--r); background: var(--paper); padding: 10px 14px;
   font: inherit; font-weight: 800; min-height: 58px; cursor: pointer; box-shadow: 2px 2px 0 #000; text-align: left; color: #000; }
 
-.chip.on { background: #000; color: #fff; }
-.chip.on::after { content: "✓"; margin-left: auto; color: var(--mint); font-size: 22px; }
+.chip.on { background: #000; color: var(--paper); }
+.chip.on::after { content: "✓"; margin-left: auto; color: var(--yellow); font-size: 22px; }
 .steps { display: flex; gap: 8px; justify-content: center; margin: 6px 0 18px; }
-.steps i { width: 40px; height: 8px; border: 2px solid #000; border-radius: 4px; background: #fff; }
+.steps i { width: 40px; height: 8px; border: 2px solid #000; border-radius: 0; background: var(--paper); }
 .steps i.on { background: #000; }
 
 /* barra inferior */
-nav.tabs { position: fixed; bottom: 0; left: 0; right: 0; z-index: 6; background: #fff; border-top: var(--bw) solid #000;
+nav.tabs { position: fixed; bottom: 0; left: 0; right: 0; z-index: 6; background: var(--paper); border-top: var(--bw) solid #000;
   display: grid; grid-template-columns: repeat(4, 1fr); padding-bottom: env(safe-area-inset-bottom); }
 nav.tabs button { border: 0; background: none; font: inherit; font-weight: 800; font-size: 15px; padding: 8px 4px 10px; display: grid;
   justify-items: center; gap: 2px; cursor: pointer; min-height: 72px; color: #000; touch-action: manipulation; }
 nav.tabs button + button { border-left: 2px solid #000; }
 
-nav.tabs button.on { background: #000; color: #fff; }
-nav.tabs .dot { display: inline-block; min-width: 20px; padding: 0 5px; border-radius: 10px; background: #ff5c5c; color: #000; font-size: 12px; border: 2px solid #000; margin-left: 2px; }
+nav.tabs button.on { background: #000; color: var(--yellow); }
+nav.tabs .dot { display: inline-block; min-width: 20px; padding: 0 5px; border-radius: 0; background: var(--alarm); color: #000; font-size: 12px; border: 2px solid #000; margin-left: 2px; }
 
 /* window (native <dialog>): a sheet from the bottom on phones, centered on wider screens */
 dialog.sheet { padding: 0; margin: auto auto 0; background: var(--page); color: inherit; border: var(--bw) solid #000; border-bottom: 0;
-  border-radius: 18px 18px 0 0; width: 100%; max-width: 640px; max-height: 92vh; max-height: 92dvh; overflow: auto; }
+  border-radius: 0; width: 100%; max-width: 640px; max-height: 92vh; max-height: 92dvh; overflow: auto; }
 dialog.sheet::backdrop { background: #0008; }
 .sheet-in { position: relative; padding: 18px 18px calc(20px + env(safe-area-inset-bottom)); }
 .sheet h2 { padding-right: 56px; margin-bottom: 14px; }
-.sheet .x { position: absolute; top: 12px; right: 12px; width: 48px; height: 48px; font-size: 24px; border: var(--bw) solid #000; border-radius: 10px;
-  background: #fff; font-weight: 900; cursor: pointer; color: #000; }
-@media (min-width: 700px) { dialog.sheet { margin: auto; border-radius: 18px; border-bottom: var(--bw) solid #000; box-shadow: var(--sh); } }
+.sheet .x { position: absolute; top: 12px; right: 12px; width: 48px; height: 48px; font-size: 24px; border: var(--bw) solid #000; border-radius: 0;
+  background: var(--paper); font-weight: 900; cursor: pointer; color: #000; }
+@media (min-width: 700px) { dialog.sheet { margin: auto; border-radius: 0; border-bottom: var(--bw) solid #000; box-shadow: var(--sh); } }
 
-.toast { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 30; background: var(--mint);
-  border: var(--bw) solid #000; box-shadow: var(--sh); border-radius: var(--r); padding: 10px 16px; font-weight: 800; opacity: 0; transition: opacity .15s;
+.toast { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 30; background: #000; color: var(--yellow);
+  border: var(--bw) solid #000; box-shadow: 5px 5px 0 var(--yellow); border-radius: var(--r); padding: 10px 16px; font-weight: 800; opacity: 0;
   pointer-events: none; max-width: calc(100vw - 30px); text-align: center; }
 .toast.on { opacity: 1; }
 [hidden] { display: none !important; }
 @media (max-width: 640px) {
-  .summary { grid-template-columns: 1fr 1fr; }
-  .summary .sbox:last-child { grid-column: 1 / -1; }
+  .summary { gap: 8px; }
+  .sbox { padding: 8px 7px; }
+  .sbox .k { font-size: 11px; }
+  .sbox .v { font-size: clamp(13px, 3.9vw, 22px); letter-spacing: -.03em; }  /* $12.345.678 fits a third of a 360px screen */
+  .sbox .d { font-size: 12px; line-height: 1.25; }
+  .bill { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "ic who who" "in in btn"; }
   .monthnav h1 { min-width: 0; font-size: 22px; }
   nav.tabs button { font-size: 13px; }
 }
 /* íconos */
 .si { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -.14em; flex: none; }
-.ic { display: inline-grid; place-items: center; flex: none; width: 46px; height: 46px; border: 2px solid #000; border-radius: 10px; background: #fff; color: #000; font-size: 26px; box-shadow: 2px 2px 0 #000; }
+.ic { display: inline-grid; place-items: center; flex: none; width: 46px; height: 46px; border: 2px solid #000; border-radius: 0; background: var(--paper); color: #000; font-size: 26px; box-shadow: 2px 2px 0 #000; }
 .ic .si { stroke-width: 1.9; }
-.ic.sm { width: 28px; height: 28px; font-size: 17px; border-radius: 7px; box-shadow: none; }
-.c-yellow { background: var(--yellow); } .c-pink { background: var(--pink); } .c-mint { background: var(--mint); }
-.c-lilac { background: var(--lilac); } .c-sky { background: var(--sky); } .c-peach { background: var(--peach); } .c-white { background: #fff; }
-.bill .ic { width: 52px; height: 52px; font-size: 30px; }
+.ic.sm { width: 28px; height: 28px; font-size: 17px; border-radius: 0; box-shadow: none; }
+/* Los íconos de cada cuenta van sin color: lo distingue el dibujo y el nombre. El color queda para lo que significa algo
+   (entra, sale, ahorro, aviso), así no compite con él. ICON_COLOR en app.js sigue listando los íconos. */
+.c-white { background: var(--paper); }
+/* Account icons: five hues checked with the palette validator (OKLab ΔE, every pair): worst pair 12.6 with red-green
+   color blindness and 22.8 with normal vision; the black icon on each is 5.1:1 or more (graphics need 3:1). Black with a
+   yellow icon marks the big commitments. The name beside the icon always says what it is: color only helps. */
+.c-blue { background: #3280dd; } .c-orange { background: #bb6802; } .c-teal { background: #19cdac; }
+.c-pink { background: #e5259a; } .c-amber { background: #fab72a; } .c-black { background: #000; color: var(--yellow); }
+.bill .ic { width: 44px; height: 44px; font-size: 26px; }
 .chip .ic { width: 38px; height: 38px; font-size: 22px; box-shadow: none; }
-.chip.on .ic { border-color: #fff; }
+.chip.on .ic { border-color: var(--paper); }
 .wi { display: inline-flex; align-items: center; gap: 8px; }
 h2 .si { margin-right: 4px; }
 .iconpick { grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); }
-.iconpick button { min-height: 64px; border: 2px solid transparent; border-radius: 12px; background: none; cursor: pointer; display: grid; place-items: center; padding: 4px; }
-.iconpick button.on { border: var(--bw) solid #000; background: #fff; box-shadow: 2px 2px 0 #000; }
+.iconpick button { min-height: 64px; border: 2px solid transparent; border-radius: 0; background: none; cursor: pointer; display: grid; place-items: center; padding: 4px; }
+.iconpick button.on { border: var(--bw) solid #000; background: var(--paper); box-shadow: 2px 2px 0 #000; }
 nav.tabs .i { font-size: 30px; line-height: 1; }
 .empty .e { font-size: 56px; }
 .welcome .hero { text-align: center; }
-.welcome .hero img { border: var(--bw) solid #000; border-radius: 20px; box-shadow: var(--sh); }
-.tag.bank { background: #fff; text-transform: none; font-size: 12px; }
-.item.transfer.done { background: #e3fff3; }
+.welcome .hero img { border: var(--bw) solid #000; border-radius: 0; box-shadow: var(--sh); }
+.tag.bank { background: var(--paper); text-transform: none; font-size: 12px; }
+.item.transfer.done { background: var(--page); box-shadow: none; border-width: 2px; padding: 6px 12px; font-size: 16px; }  /* done: one quiet line */
 .item.transfer .nm small { overflow-wrap: anywhere; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 /* tour */
 .tour { text-align: center; }
-.tour .hero { display: inline-grid; place-items: center; width: 84px; height: 84px; background: var(--yellow); border: var(--bw) solid #000; border-radius: 20px; box-shadow: var(--sh); }
+.tour .hero { display: inline-grid; place-items: center; width: 84px; height: 84px; background: var(--yellow); border: var(--bw) solid #000; border-radius: 0; box-shadow: var(--sh); }
 .tour .hero svg { width: 46px; height: 46px; }
 .tour h3 { font-size: 24px; margin: 16px 0 6px; }
 .tour p { font-size: 19px; line-height: 1.5; margin: 0 0 18px; }
 .tour .row-btns { text-align: left; }
-.tour-list { text-align: left; font-size: 17px; line-height: 1.45; margin: -6px 0 18px; padding: 12px 14px 12px 36px; background: #fff;
+.tour-list { text-align: left; font-size: 17px; line-height: 1.45; margin: -6px 0 18px; padding: 12px 14px 12px 36px; background: var(--paper);
   border: 2px solid #000; border-radius: var(--r); }
 .tour-list li + li { margin-top: 6px; }
 /* GitHub mark (Primer Octicons mark-github), links to the source code in More */

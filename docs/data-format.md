@@ -36,7 +36,7 @@ One JSON object, current format **2**. Names in the data are in English; texts t
   "review_done": "2026-12",
   "budget": { "on": true, "need": 50, "want": 30, "save": 20 },
   "categories": [], "accounts": [], "payments": [], "income": [],
-  "purchases": [], "repayments": [], "banks": [], "transfers": []
+  "purchases": [], "repayments": [], "banks": [], "transfers": [], "withdrawals": []
 }
 ```
 
@@ -112,6 +112,11 @@ The decrypted document is then validated like any other backup. Only `exported_a
   kept as the bill `fee_account_id`.
 - `transfers`: `{ ym, bank_id, amount, done_on }`: a row means that month's transfer to that bank was made.
 
+### `withdrawals`
+- `{ id, account_id, date, amount, note }`: money taken out of a savings account on `date` (`YYYY-MM-DD`), `amount`
+  positive, `note` why (may be empty). Added 2026-12-21 within format 2: a backup without the key has none.
+  A withdrawal is not spending; what the money paid for is recorded as its own expense.
+
 ## Rules
 
 ### Months and bills
@@ -128,7 +133,9 @@ The decrypted document is then validated like any other backup. Only `exported_a
   what's still unpaid from M. Amounts are still recorded in M.
 
 ### Savings goals
-- `saved` = `goal_base` + every payment to the account up to the month.
+- `saved` = `goal_base` + every payment to the account up to the month − its withdrawals dated up to the month.
+- What's left at month M = `goal_total` − `goal_base` − payments before M + withdrawals dated up to M (M included:
+  a withdrawal raises the need at once).
 - Monthly need from month M = what's left ÷ months until `goal_ym` (M included), rounded up to the next 1,000.
   After `goal_ym`, the whole remainder.
 
@@ -155,6 +162,11 @@ The decrypted document is then validated like any other backup. Only `exported_a
 `tests/sample-backup.json` is a complete backup with made-up data, and `tests/sample-expected.json` lists what an app
 must compute from it for one month (worked out by hand, with the reasoning in `_why`). `tests/check-sample.mjs` runs
 this app against them. Any other app that reads these backups should pass the same check.
+
+`tests/example-two-years.json` is a bigger made-up backup (January 2025 to December 2026: 15 bills, one-off expenses, a
+raise, a loan, months without savings, the current month half entered) for trying the app with plenty of data, such as
+the Excel download. Open it with More → Open a backup, in a browser whose data you don't mind replacing.
+`tests/make-example.py` builds it; its seed is fixed, so it always gives the same file. It is not part of the checks.
 
 ## Validation
 

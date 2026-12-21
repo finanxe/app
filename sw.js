@@ -1,9 +1,9 @@
 // Finanxe · Copyright (C) 2026 Marcos Bucarey · SPDX-License-Identifier: AGPL-3.0-or-later (see LICENSE)
 // Finanxe works offline. It tries the network first (to get the latest version);
 // with no connection it uses the saved copy. The DATA never goes through here: it lives on the device (IndexedDB).
-const VERSION = "2026.12.21.1";  // written by .githooks/pre-commit: YEAR.MONTH.DAY.N
+const VERSION = "2026.12.21.2";  // written by .githooks/pre-commit: YEAR.MONTH.DAY.N
 const CACHE = "finanxe-" + VERSION;
-const FILES = ["./", "./app.css", "./check.js", "./i18n.js", "./app.js", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./legal/"];
+const FILES = ["./", "./app.css", "./check.js", "./i18n.js", "./xlsx.js", "./app.js", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./legal/"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

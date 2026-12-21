@@ -8,7 +8,7 @@
 
 **Abre la app: [go.finanxe.app](https://go.finanxe.app/)**. Se instala en la pantalla de inicio y funciona sin internet.
 
-<p align="center"><img src="docs/screenshots/month-es.png" alt="La vista del mes: arriba el ingreso, lo gastado y lo que queda; abajo una tarjeta por cuenta con su monto, su vencimiento y el botón Pagar" width="480"></p>
+<p align="center"><img src="docs/screenshots/month-es.png" alt="La vista del mes: arriba el ingreso, lo gastado y lo que queda; abajo una tarjeta por cuenta con su monto, su vencimiento y el botón Pagado" width="480"></p>
 
 ## Contenido
 
@@ -63,8 +63,13 @@ consejos financieros. Son decisiones a propósito, para que siga siendo pequeña
   vez al año.
 - **Préstamos:** cuando alguien compra con tu tarjeta y te paga en cuotas: quién debe cuánto, quién está atrasado y un
   mensaje de recordatorio para compartir por WhatsApp.
+- **Retiros del ahorro:** si sacas dinero de un ahorro, lo anotas con monto, fecha y para qué. Lo que llevas baja y la
+  meta te dice cuánto apartar ahora, para que los números sigan siendo reales.
 - **Bancos (opcional):** si pagas desde varios bancos, cuánto transferir a cada uno al mes, con su mantención como una
   cuenta más.
+- **Descargar en Excel o CSV:** todo lo que anotaste en un archivo `.xlsx` con un resumen (gráfico, por año y por
+  categoría), una hoja con los meses, otra con cada pago y una por año. Las cifras son fórmulas: si cambias un monto en
+  Excel, todo se vuelve a calcular. El CSV trae los mismos datos en filas simples, para llevarlos a otra app.
 - **Importar desde una planilla:** descargas una plantilla con tus cuentas y meses, la llenas en Excel, Numbers o
   Google Sheets y la importas viendo antes qué cambia.
 - **Copias de seguridad** en un archivo que tú guardas (Drive, iCloud, WhatsApp, correo), con recordatorio cada 30 días
