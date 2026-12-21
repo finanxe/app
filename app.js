@@ -1,7 +1,7 @@
 // Finanxe · Copyright (C) 2026 Marcos Bucarey · SPDX-License-Identifier: AGPL-3.0-or-later (see LICENSE)
 "use strict";
 window.FX_STARTED = true;  // check.js: this file was understood by the browser
-const VERSION = "2026.12.21.3";  // written by .githooks/pre-commit: YEAR.MONTH.DAY.N (same as sw.js)
+const VERSION = "2026.12.21.4";  // written by .githooks/pre-commit: YEAR.MONTH.DAY.N (same as sw.js)
 const MONTHS = MONTH_NAMES[LANG];  // i18n.js
 const MONTHS3 = MONTHS.map(m => m.slice(0, 3));
 const $ = (s, el = document) => el.querySelector(s);
@@ -377,7 +377,7 @@ const standalone = () => matchMedia("(display-mode: standalone)").matches || nav
 const canInstall = () => !standalone() && !(/Firefox\//.test(UA) && !/Android/.test(UA));
 addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; if (state.view === "more" || !D) render(); });
 addEventListener("appinstalled", () => { installEvt = null; });
-// iPhone/iPad keep Safari's data and the installed app's apart: data entered in Safari has to move with a backup
+// iPhone/iPad keep each browser's data and the installed app's apart: what was entered in the browser moves with a backup
 const iosMove = () => isIOS && !standalone() && !!D?.accounts?.length;
 
 function go(view) { state.view = view; closeSheet(); render(); scrollTo(0, 0); }
@@ -451,7 +451,7 @@ function viewWelcome() {
       <div class="field"><span>${T`¿Cómo te llamas? (opcional)`}</span><input id="name" type="text" autocomplete="given-name" placeholder="${T`Ej: Carmen`}" value="${esc(state.owner_name || "")}"></div>
       <button class="btn primary big" id="next">${T`Empezar`}</button>
       <p style="text-align:center;margin:18px 0 0"><button class="btn small" id="open">${T`Ya tengo una copia guardada`}</button></p>
-      ${isIOS && standalone() ? `<p class="sub" style="text-align:center;margin:8px 0 0">${T`¿Ya usabas Finanxe en Safari? Abre aquí la copia que guardaste.`}</p>` : ""}</div>`;
+      ${isIOS && standalone() ? `<p class="sub" style="text-align:center;margin:8px 0 0">${T`¿Ya usabas Finanxe en el navegador? Abre aquí la copia que guardaste.`}</p>` : ""}</div>`;
   } else if (p === 2) {
     h += `<div class="card"><h1>${T`¿Qué cuentas pagas?`}</h1><p class="sub">${T`Toca las que pagas. Después puedes agregar o quitar las que quieras.`}</p>
       <div class="chips">${TEMPLATES.map(([n, ic]) => `<button class="chip ${state.picked.has(n) ? "on" : ""}" data-n="${esc(n)}">${accIcon(ic)}${esc(n)}</button>`).join("")}</div>
@@ -588,10 +588,11 @@ function viewMonth() {
   // One notice at a time, the most pressing first, so the bills stay near the top.
   const notes = {};
   const daysSinceBackup = D.last_backup ? Math.floor((Date.now() - Date.parse(D.last_backup)) / 864e5) : null;
-  if (D.payments.length >= 5 && (daysSinceBackup == null || daysSinceBackup >= 30) && !(iosMove() && !localStorage.getItem("fx-no-install")))
+  // backup and install reminders are about the device, not the month: only in the current month
+  if (ym === thisYm && D.payments.length >= 5 && (daysSinceBackup == null || daysSinceBackup >= 30) && !(iosMove() && !localStorage.getItem("fx-no-install")))
     notes.backup = `<div class="banner"><span class="ic c-white">${svg("save")}</span><span class="t">${daysSinceBackup == null ? T`Aún no guardas una copia de tus datos.` : T`Hace ${daysSinceBackup} días que no guardas una copia.`} ${T`Si se pierde o cambias la tablet, la copia te salva.`}</span><button class="btn small dark" id="backup">${T`Guardar copia`}</button></div>`;
-  if (!standalone() && !localStorage.getItem("fx-no-install"))
-    notes.install = `<div class="banner" style="background:var(--paper)"><span class="ic c-white">${svg("install")}</span><span class="t">${iosMove() ? T`En iPhone y iPad, la app instalada empieza vacía: no ve lo que anotaste aquí en Safari. Guarda una copia, instala Finanxe y abre la copia en la app.` : T`Instala Finanxe en tu pantalla de inicio para abrirla como una app y que tus datos queden seguros.`}</span>${iosMove() ? `<button class="btn small" id="backup2">${T`Guardar copia`}</button>` : ""}<button class="btn small primary" id="install">${T`Cómo instalar`}</button><button class="btn small" id="noinstall">${T`Ahora no`}</button></div>`;
+  if (ym === thisYm && !standalone() && !localStorage.getItem("fx-no-install"))
+    notes.install = `<div class="banner" style="background:var(--paper)"><span class="ic c-white">${svg("install")}</span><span class="t">${iosMove() ? T`En iPhone y iPad, la app instalada empieza vacía: no ve lo que anotaste aquí en el navegador. Guarda una copia, instala Finanxe y abre la copia en la app.` : T`Instala Finanxe en tu pantalla de inicio para abrirla como una app y que tus datos queden seguros.`}</span>${iosMove() ? `<button class="btn small" id="backup2">${T`Guardar copia`}</button>` : ""}<button class="btn small primary" id="install">${T`Cómo instalar`}</button><button class="btn small" id="noinstall">${T`Ahora no`}</button></div>`;
   const pym = ymAdd(ym, -1), skipped = (a, m) => { const p = pay(a.id, m); return p && !p.paid && p.amount === 0; };
   const prevLeft = D.due_next && pym >= firstMonth() ? activeAccounts(pym).filter(a => !a.is_savings && !a.one_off && !skipped(a, pym)).map(a => ({ a, di: dueInfo(a, pym), prev: true })).filter(x => x.di && x.di.cls !== "auto") : [];
   const urgent = prevLeft.concat(bills.filter(a => !skipped(a, ym)).map(a => ({ a, di: dueInfo(a, ym) })).filter(x => x.di && x.di.cls !== "auto" && x.di.diff <= 7)).sort((x, y) => x.di.diff - y.di.diff);
