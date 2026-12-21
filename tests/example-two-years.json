@@ -1,0 +1,3519 @@
+{
+ "app": "finanxe",
+ "format": 2,
+ "owner_name": "Ejemplo",
+ "lang": "es",
+ "created_at": "2025-01-01T12:00:00.000Z",
+ "modified_at": "2026-12-15T12:00:00.000Z",
+ "last_backup": null,
+ "due_next": 0,
+ "review_done": null,
+ "budget": {
+  "on": true,
+  "need": 50,
+  "want": 30,
+  "save": 20
+ },
+ "categories": [
+  {
+   "id": 1,
+   "name": "Casa",
+   "sort": 1,
+   "bucket": "need"
+  },
+  {
+   "id": 2,
+   "name": "Servicios",
+   "sort": 2,
+   "bucket": "need"
+  },
+  {
+   "id": 3,
+   "name": "Transporte",
+   "sort": 3,
+   "bucket": "need"
+  },
+  {
+   "id": 4,
+   "name": "Personal",
+   "sort": 4,
+   "bucket": "want"
+  },
+  {
+   "id": 5,
+   "name": "Ahorro",
+   "sort": 5,
+   "bucket": "save"
+  }
+ ],
+ "accounts": [
+  {
+   "id": 1,
+   "name": "Arriendo",
+   "category_id": 1,
+   "kind": "variable",
+   "default_amount": 0,
+   "start_ym": "2025-01",
+   "end_ym": null,
+   "sort": 1,
+   "note": "",
+   "frequency": "monthly",
+   "yearly_month": null,
+   "is_savings": 0,
+   "icon": "house",
+   "one_off": 0,
+   "bank_id": null,
+   "due_day": 5,
+   "autopay": 0,
+   "goal_total": null,
+   "goal_ym": null,
+   "goal_base": 0
+  },
+  {
+   "id": 2,
+   "name": "Gastos comunes",
+   "category_id": 1,
+   "kind": "variable",
+   "default_amount": 0,
+   "start_ym": "2025-01",
+   "end_ym": null,
+   "sort": 2,
+   "note": "",
+   "frequency": "monthly",
+   "yearly_month": null,
+   "is_savings": 0,
+   "icon": "building",
+   "one_off": 0,
+   "bank_id": null,
+   "due_day": 10,
+   "autopay": 0,
+   "goal_total": null,
+   "goal_ym": null,
+   "goal_base": 0
+  },
+  {
+   "id": 3,
+   "name": "Luz",
+   "category_id": 2,
+   "kind": "variable",
+   "default_amount": 0,
+   "start_ym": "2025-01",
+   "end_ym": null,
+   "sort": 3,
+   "note": "",
+   "frequency": "monthly",
+   "yearly_month": null,
+   "is_savings": 0,
+   "icon": "light",
+   "one_off": 0,
+   "bank_id": null,
+   "due_day": 20,
+   "autopay": 0,
+   "goal_total": null,
+   "goal_ym": null,
+   "goal_base": 0
+  },
+  {
+   "id": 4,
+   "name": "Agua",
+   "category_id": 2,
+   "kind": "variable",
+   "default_amount": 0,
+   "start_ym": "2025-01",
+   "end_ym": null,
+   "sort": 4,
+   "note": "",
+   "frequency": "monthly",
+   "yearly_month": null,
+   "is_savings": 0,
+   "icon": "water",
+   "one_off": 0,
+   "bank_id": null,
+   "due_day": 18,
+   "autopay": 0,
+   "goal_total": null,
+   "goal_ym": null,
+   "goal_base": 0
+  },
+  {
+   "id": 5,
+   "name": "Gas",
+   "category_id": 2,
+   "kind": "variable",
+   "default_amount": 0,
+   "start_ym": "2025-01",
+   "end_ym": null,
+   "sort": 5,
+   "note": "",
+   "frequency": "monthly",
+   "yearly_month": null,
+   "is_savings": 0,
+   "icon": "gas",
+   "one_off": 0,
+   "bank_id": null,
+   "due_day": 22,
+   "autopay": 0,
+   "goal_total": null,
+   "goal_ym": null,
+   "goal_base": 0
+  },
+  {
+   "id": 6,
+   "name": "Internet",
+   "category_id": 2,
+   "kind": "fixed",
+   "default_amount": 25990,
+   "start_ym": "2025-01",
+   "end_ym": null,
+   "sort": 6,
+   "note": "",
+   "frequency": "monthly",
+   "yearly_month": null,
+   "is_savings": 0,
+   "icon": "internet",
+   "one_off": 0,
+   "bank_id": null,
+   "due_day": 15,
+   "autopay": 0,
+   "goal_total": null,
+   "goal_ym": null,
+   "goal_base": 0
+  },
+  {
+   "id": 7,
+   "name": "Celular",
+   "category_id": 2,
+   "kind": "fixed",
+   "default_amount": 15990,
+   "start_ym": "2025-01",
+   "end_ym": null,
+   "sort": 7,
+   "note": "",
+   "frequency": "monthly",
+   "yearly_month": null,
+   "is_savings": 0,
+   "icon": "phone",
+   "one_off": 0,
+   "bank_id": null,
+   "due_day": 12,
+   "autopay": 0,
+   "goal_total": null,
+   "goal_ym": null,
+   "goal_base": 0
+  },
+  {
+   "id": 8,
+   "name": "Supermercado",
+   "category_id": 4,
+   "kind": "variable",
+   "default_amount": 0,
+   "start_ym": "2025-01",
+   "end_ym": null,
+   "sort": 8,
+   "note": "",
+   "frequency": "monthly",
+   "yearly_month": null,
+   "is_savings": 0,
+   "icon": "groceries",
+   "one_off": 0,
+   "bank_id": null,
+   "due_day": null,
+   "autopay": 0,
+   "goal_total": null,
+   "goal_ym": null,
+   "goal_base": 0
+  },
+  {
+   "id": 9,
+   "name": "Bencina",
+   "category_id": 3,
+   "kind": "variable",
+   "default_amount": 0,
+   "start_ym": "2025-01",
+   "end_ym": null,
+   "sort": 9,
+   "note": "",
+   "frequency": "monthly",
+   "yearly_month": null,
+   "is_savings": 0,
+   "icon": "fuel",
+   "one_off": 0,
+   "bank_id": null,
+   "due_day": null,
+   "autopay": 0,
+   "goal_total": null,
+   "goal_ym": null,
+   "goal_base": 0
+  },
+  {
+   "id": 10,
+   "name": "Seguro del auto",
+   "category_id": 3,
+   "kind": "fixed",
+   "default_amount": 22900,
+   "start_ym": "2025-01",
+   "end_ym": null,
+   "sort": 10,
+   "note": "",
+   "frequency": "monthly",
+   "yearly_month": null,
+   "is_savings": 0,
+   "icon": "insurance",
+   "one_off": 0,
+   "bank_id": null,
+   "due_day": 8,
+   "autopay": 0,
+   "goal_total": null,
+   "goal_ym": null,
+   "goal_base": 0
+  },
+  {
+   "id": 11,
+   "name": "Permiso de circulación",
+   "category_id": 3,
+   "kind": "variable",
+   "default_amount": 0,
+   "start_ym": "2025-01",
+   "end_ym": null,
+   "sort": 11,
+   "note": "",
+   "frequency": "yearly",
+   "yearly_month": 3,
+   "is_savings": 0,
+   "icon": "car",
+   "one_off": 0,
+   "bank_id": null,
+   "due_day": null,
+   "autopay": 0,
+   "goal_total": null,
+   "goal_ym": null,
+   "goal_base": 0
+  },
+  {
+   "id": 12,
+   "name": "Streaming",
+   "category_id": 4,
+   "kind": "fixed",
+   "default_amount": 7990,
+   "start_ym": "2025-01",
+   "end_ym": null,
+   "sort": 12,
+   "note": "",
+   "frequency": "monthly",
+   "yearly_month": null,
+   "is_savings": 0,
+   "icon": "tv",
+   "one_off": 0,
+   "bank_id": null,
+   "due_day": null,
+   "autopay": 0,
+   "goal_total": null,
+   "goal_ym": null,
+   "goal_base": 0
+  },
+  {
+   "id": 13,
+   "name": "Gimnasio",
+   "category_id": 4,
+   "kind": "fixed",
+   "default_amount": 24990,
+   "start_ym": "2025-04",
+   "end_ym": null,
+   "sort": 13,
+   "note": "",
+   "frequency": "monthly",
+   "yearly_month": null,
+   "is_savings": 0,
+   "icon": "gym",
+   "one_off": 0,
+   "bank_id": null,
+   "due_day": null,
+   "autopay": 0,
+   "goal_total": null,
+   "goal_ym": null,
+   "goal_base": 0
+  },
+  {
+   "id": 14,
+   "name": "Vacaciones",
+   "category_id": 5,
+   "kind": "variable",
+   "default_amount": 60000,
+   "start_ym": "2025-01",
+   "end_ym": null,
+   "sort": 14,
+   "note": "",
+   "frequency": "monthly",
+   "yearly_month": null,
+   "is_savings": 1,
+   "icon": "travel",
+   "one_off": 0,
+   "bank_id": null,
+   "due_day": null,
+   "autopay": 0,
+   "goal_total": 720000,
+   "goal_ym": "2026-12",
+   "goal_base": 0
+  },
+  {
+   "id": 15,
+   "name": "Fondo de emergencia",
+   "category_id": 5,
+   "kind": "variable",
+   "default_amount": 40000,
+   "start_ym": "2025-01",
+   "end_ym": null,
+   "sort": 15,
+   "note": "",
+   "frequency": "monthly",
+   "yearly_month": null,
+   "is_savings": 1,
+   "icon": "savings",
+   "one_off": 0,
+   "bank_id": null,
+   "due_day": null,
+   "autopay": 0,
+   "goal_total": null,
+   "goal_ym": null,
+   "goal_base": 0
+  },
+  {
+   "id": 100,
+   "name": "Arreglo lavadora",
+   "category_id": 4,
+   "kind": "variable",
+   "default_amount": 0,
+   "start_ym": "2025-08",
+   "end_ym": "2025-08",
+   "sort": 100,
+   "note": "",
+   "frequency": "monthly",
+   "yearly_month": null,
+   "is_savings": 0,
+   "icon": "other",
+   "one_off": 1,
+   "bank_id": null,
+   "due_day": null,
+   "autopay": 0,
+   "goal_total": null,
+   "goal_ym": null,
+   "goal_base": 0
+  },
+  {
+   "id": 101,
+   "name": "Regalos de Navidad",
+   "category_id": 4,
+   "kind": "variable",
+   "default_amount": 0,
+   "start_ym": "2025-12",
+   "end_ym": "2025-12",
+   "sort": 101,
+   "note": "",
+   "frequency": "monthly",
+   "yearly_month": null,
+   "is_savings": 0,
+   "icon": "gift",
+   "one_off": 1,
+   "bank_id": null,
+   "due_day": null,
+   "autopay": 0,
+   "goal_total": null,
+   "goal_ym": null,
+   "goal_base": 0
+  },
+  {
+   "id": 102,
+   "name": "Dentista",
+   "category_id": 4,
+   "kind": "variable",
+   "default_amount": 0,
+   "start_ym": "2026-06",
+   "end_ym": "2026-06",
+   "sort": 102,
+   "note": "",
+   "frequency": "monthly",
+   "yearly_month": null,
+   "is_savings": 0,
+   "icon": "health",
+   "one_off": 1,
+   "bank_id": null,
+   "due_day": null,
+   "autopay": 0,
+   "goal_total": null,
+   "goal_ym": null,
+   "goal_base": 0
+  }
+ ],
+ "payments": [
+  {
+   "account_id": 1,
+   "ym": "2025-01",
+   "amount": 450000,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 2,
+   "ym": "2025-01",
+   "amount": 54910,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 3,
+   "ym": "2025-01",
+   "amount": 28900,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 4,
+   "ym": "2025-01",
+   "amount": 16300,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 5,
+   "ym": "2025-01",
+   "amount": 14300,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 6,
+   "ym": "2025-01",
+   "amount": 25990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 7,
+   "ym": "2025-01",
+   "amount": 15990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 8,
+   "ym": "2025-01",
+   "amount": 212510,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 9,
+   "ym": "2025-01",
+   "amount": 57070,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 10,
+   "ym": "2025-01",
+   "amount": 22900,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 12,
+   "ym": "2025-01",
+   "amount": 7990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 14,
+   "ym": "2025-01",
+   "amount": 0,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 15,
+   "ym": "2025-01",
+   "amount": 40000,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 1,
+   "ym": "2025-02",
+   "amount": 450000,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 2,
+   "ym": "2025-02",
+   "amount": 52520,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 3,
+   "ym": "2025-02",
+   "amount": 31000,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 4,
+   "ym": "2025-02",
+   "amount": 13200,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 5,
+   "ym": "2025-02",
+   "amount": 15700,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 6,
+   "ym": "2025-02",
+   "amount": 25990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 7,
+   "ym": "2025-02",
+   "amount": 15990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 8,
+   "ym": "2025-02",
+   "amount": 179890,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 9,
+   "ym": "2025-02",
+   "amount": 47990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 10,
+   "ym": "2025-02",
+   "amount": 22900,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 12,
+   "ym": "2025-02",
+   "amount": 7990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 14,
+   "ym": "2025-02",
+   "amount": 0,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 15,
+   "ym": "2025-02",
+   "amount": 40000,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 1,
+   "ym": "2025-03",
+   "amount": 450000,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 2,
+   "ym": "2025-03",
+   "amount": 55820,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 3,
+   "ym": "2025-03",
+   "amount": 33000,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 4,
+   "ym": "2025-03",
+   "amount": 13600,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 5,
+   "ym": "2025-03",
+   "amount": 14900,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 6,
+   "ym": "2025-03",
+   "amount": 25990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 7,
+   "ym": "2025-03",
+   "amount": 15990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 8,
+   "ym": "2025-03",
+   "amount": 218920,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 9,
+   "ym": "2025-03",
+   "amount": 76270,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 10,
+   "ym": "2025-03",
+   "amount": 22900,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 12,
+   "ym": "2025-03",
+   "amount": 7990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 14,
+   "ym": "2025-03",
+   "amount": 0,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 15,
+   "ym": "2025-03",
+   "amount": 40000,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 11,
+   "ym": "2025-03",
+   "amount": 112000,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 1,
+   "ym": "2025-04",
+   "amount": 450000,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 2,
+   "ym": "2025-04",
+   "amount": 57190,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 3,
+   "ym": "2025-04",
+   "amount": 30400,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 4,
+   "ym": "2025-04",
+   "amount": 17900,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 5,
+   "ym": "2025-04",
+   "amount": 14200,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 6,
+   "ym": "2025-04",
+   "amount": 25990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 7,
+   "ym": "2025-04",
+   "amount": 15990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 8,
+   "ym": "2025-04",
+   "amount": 235090,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 9,
+   "ym": "2025-04",
+   "amount": 54560,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 10,
+   "ym": "2025-04",
+   "amount": 22900,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 12,
+   "ym": "2025-04",
+   "amount": 7990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 14,
+   "ym": "2025-04",
+   "amount": 0,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 15,
+   "ym": "2025-04",
+   "amount": 40000,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 13,
+   "ym": "2025-04",
+   "amount": 24990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 1,
+   "ym": "2025-05",
+   "amount": 450000,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 2,
+   "ym": "2025-05",
+   "amount": 53300,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 3,
+   "ym": "2025-05",
+   "amount": 37310,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 4,
+   "ym": "2025-05",
+   "amount": 14500,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 5,
+   "ym": "2025-05",
+   "amount": 22490,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 6,
+   "ym": "2025-05",
+   "amount": 25990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 7,
+   "ym": "2025-05",
+   "amount": 15990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 8,
+   "ym": "2025-05",
+   "amount": 187650,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 9,
+   "ym": "2025-05",
+   "amount": 64190,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 10,
+   "ym": "2025-05",
+   "amount": 22900,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 12,
+   "ym": "2025-05",
+   "amount": 7990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 14,
+   "ym": "2025-05",
+   "amount": 0,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 15,
+   "ym": "2025-05",
+   "amount": 40000,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 13,
+   "ym": "2025-05",
+   "amount": 24990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 1,
+   "ym": "2025-06",
+   "amount": 450000,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 2,
+   "ym": "2025-06",
+   "amount": 57750,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 3,
+   "ym": "2025-06",
+   "amount": 45300,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 4,
+   "ym": "2025-06",
+   "amount": 15700,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 5,
+   "ym": "2025-06",
+   "amount": 21450,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 6,
+   "ym": "2025-06",
+   "amount": 25990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 7,
+   "ym": "2025-06",
+   "amount": 15990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 8,
+   "ym": "2025-06",
+   "amount": 179170,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 9,
+   "ym": "2025-06",
+   "amount": 51800,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 10,
+   "ym": "2025-06",
+   "amount": 22900,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 12,
+   "ym": "2025-06",
+   "amount": 7990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 14,
+   "ym": "2025-06",
+   "amount": 0,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 15,
+   "ym": "2025-06",
+   "amount": 40000,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 13,
+   "ym": "2025-06",
+   "amount": 24990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 1,
+   "ym": "2025-07",
+   "amount": 450000,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 2,
+   "ym": "2025-07",
+   "amount": 58120,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 3,
+   "ym": "2025-07",
+   "amount": 48960,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 4,
+   "ym": "2025-07",
+   "amount": 14600,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 5,
+   "ym": "2025-07",
+   "amount": 26080,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 6,
+   "ym": "2025-07",
+   "amount": 25990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 7,
+   "ym": "2025-07",
+   "amount": 15990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 8,
+   "ym": "2025-07",
+   "amount": 206720,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 9,
+   "ym": "2025-07",
+   "amount": 54890,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 10,
+   "ym": "2025-07",
+   "amount": 22900,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 12,
+   "ym": "2025-07",
+   "amount": 7990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 14,
+   "ym": "2025-07",
+   "amount": 0,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 15,
+   "ym": "2025-07",
+   "amount": 0,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 13,
+   "ym": "2025-07",
+   "amount": 24990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 1,
+   "ym": "2025-08",
+   "amount": 450000,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 2,
+   "ym": "2025-08",
+   "amount": 59150,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 3,
+   "ym": "2025-08",
+   "amount": 45080,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 4,
+   "ym": "2025-08",
+   "amount": 14200,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 5,
+   "ym": "2025-08",
+   "amount": 22820,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 6,
+   "ym": "2025-08",
+   "amount": 25990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 7,
+   "ym": "2025-08",
+   "amount": 15990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 8,
+   "ym": "2025-08",
+   "amount": 211760,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 9,
+   "ym": "2025-08",
+   "amount": 73880,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 10,
+   "ym": "2025-08",
+   "amount": 22900,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 12,
+   "ym": "2025-08",
+   "amount": 7990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 14,
+   "ym": "2025-08",
+   "amount": 0,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 15,
+   "ym": "2025-08",
+   "amount": 40000,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 13,
+   "ym": "2025-08",
+   "amount": 24990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 1,
+   "ym": "2025-09",
+   "amount": 450000,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 2,
+   "ym": "2025-09",
+   "amount": 58570,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 3,
+   "ym": "2025-09",
+   "amount": 32670,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 4,
+   "ym": "2025-09",
+   "amount": 17900,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 5,
+   "ym": "2025-09",
+   "amount": 15950,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 6,
+   "ym": "2025-09",
+   "amount": 25990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 7,
+   "ym": "2025-09",
+   "amount": 15990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 8,
+   "ym": "2025-09",
+   "amount": 204270,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 9,
+   "ym": "2025-09",
+   "amount": 69990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 10,
+   "ym": "2025-09",
+   "amount": 22900,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 12,
+   "ym": "2025-09",
+   "amount": 7990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 14,
+   "ym": "2025-09",
+   "amount": 0,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 15,
+   "ym": "2025-09",
+   "amount": 40000,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 13,
+   "ym": "2025-09",
+   "amount": 24990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 1,
+   "ym": "2025-10",
+   "amount": 450000,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 2,
+   "ym": "2025-10",
+   "amount": 53370,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 3,
+   "ym": "2025-10",
+   "amount": 30900,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 4,
+   "ym": "2025-10",
+   "amount": 13200,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 5,
+   "ym": "2025-10",
+   "amount": 16700,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 6,
+   "ym": "2025-10",
+   "amount": 25990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 7,
+   "ym": "2025-10",
+   "amount": 15990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 8,
+   "ym": "2025-10",
+   "amount": 228520,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 9,
+   "ym": "2025-10",
+   "amount": 63910,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 10,
+   "ym": "2025-10",
+   "amount": 22900,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 12,
+   "ym": "2025-10",
+   "amount": 7990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 14,
+   "ym": "2025-10",
+   "amount": 0,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 15,
+   "ym": "2025-10",
+   "amount": 0,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 13,
+   "ym": "2025-10",
+   "amount": 24990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 1,
+   "ym": "2025-11",
+   "amount": 450000,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 2,
+   "ym": "2025-11",
+   "amount": 59880,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 3,
+   "ym": "2025-11",
+   "amount": 29900,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 4,
+   "ym": "2025-11",
+   "amount": 16500,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 5,
+   "ym": "2025-11",
+   "amount": 16400,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 6,
+   "ym": "2025-11",
+   "amount": 25990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 7,
+   "ym": "2025-11",
+   "amount": 15990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 8,
+   "ym": "2025-11",
+   "amount": 215590,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 9,
+   "ym": "2025-11",
+   "amount": 60050,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 10,
+   "ym": "2025-11",
+   "amount": 22900,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 12,
+   "ym": "2025-11",
+   "amount": 7990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 14,
+   "ym": "2025-11",
+   "amount": 0,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 15,
+   "ym": "2025-11",
+   "amount": 40000,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 13,
+   "ym": "2025-11",
+   "amount": 24990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 1,
+   "ym": "2025-12",
+   "amount": 450000,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 2,
+   "ym": "2025-12",
+   "amount": 59560,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 3,
+   "ym": "2025-12",
+   "amount": 33700,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 4,
+   "ym": "2025-12",
+   "amount": 15400,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 5,
+   "ym": "2025-12",
+   "amount": 16700,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 6,
+   "ym": "2025-12",
+   "amount": 25990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 7,
+   "ym": "2025-12",
+   "amount": 15990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 8,
+   "ym": "2025-12",
+   "amount": 239250,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 9,
+   "ym": "2025-12",
+   "amount": 68150,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 10,
+   "ym": "2025-12",
+   "amount": 22900,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 12,
+   "ym": "2025-12",
+   "amount": 7990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 14,
+   "ym": "2025-12",
+   "amount": 0,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 15,
+   "ym": "2025-12",
+   "amount": 40000,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 13,
+   "ym": "2025-12",
+   "amount": 24990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 1,
+   "ym": "2026-01",
+   "amount": 472000,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 2,
+   "ym": "2026-01",
+   "amount": 57820,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 3,
+   "ym": "2026-01",
+   "amount": 34000,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 4,
+   "ym": "2026-01",
+   "amount": 17100,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 5,
+   "ym": "2026-01",
+   "amount": 15100,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 6,
+   "ym": "2026-01",
+   "amount": 25990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 7,
+   "ym": "2026-01",
+   "amount": 15990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 8,
+   "ym": "2026-01",
+   "amount": 202010,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 9,
+   "ym": "2026-01",
+   "amount": 67070,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 10,
+   "ym": "2026-01",
+   "amount": 22900,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 12,
+   "ym": "2026-01",
+   "amount": 7990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 14,
+   "ym": "2026-01",
+   "amount": 60000,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 15,
+   "ym": "2026-01",
+   "amount": 55000,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 13,
+   "ym": "2026-01",
+   "amount": 24990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 1,
+   "ym": "2026-02",
+   "amount": 472000,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 2,
+   "ym": "2026-02",
+   "amount": 52200,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 3,
+   "ym": "2026-02",
+   "amount": 30800,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 4,
+   "ym": "2026-02",
+   "amount": 13800,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 5,
+   "ym": "2026-02",
+   "amount": 14500,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 6,
+   "ym": "2026-02",
+   "amount": 25990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 7,
+   "ym": "2026-02",
+   "amount": 15990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 8,
+   "ym": "2026-02",
+   "amount": 179130,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 9,
+   "ym": "2026-02",
+   "amount": 70350,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 10,
+   "ym": "2026-02",
+   "amount": 22900,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 12,
+   "ym": "2026-02",
+   "amount": 7990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 14,
+   "ym": "2026-02",
+   "amount": 60000,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 15,
+   "ym": "2026-02",
+   "amount": 0,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 13,
+   "ym": "2026-02",
+   "amount": 24990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 1,
+   "ym": "2026-03",
+   "amount": 472000,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 2,
+   "ym": "2026-03",
+   "amount": 53160,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 3,
+   "ym": "2026-03",
+   "amount": 29500,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 4,
+   "ym": "2026-03",
+   "amount": 15000,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 5,
+   "ym": "2026-03",
+   "amount": 17500,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 6,
+   "ym": "2026-03",
+   "amount": 25990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 7,
+   "ym": "2026-03",
+   "amount": 15990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 8,
+   "ym": "2026-03",
+   "amount": 180640,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 9,
+   "ym": "2026-03",
+   "amount": 59820,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 10,
+   "ym": "2026-03",
+   "amount": 22900,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 12,
+   "ym": "2026-03",
+   "amount": 7990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 14,
+   "ym": "2026-03",
+   "amount": 60000,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 15,
+   "ym": "2026-03",
+   "amount": 55000,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 13,
+   "ym": "2026-03",
+   "amount": 24990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 11,
+   "ym": "2026-03",
+   "amount": 121000,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 1,
+   "ym": "2026-04",
+   "amount": 472000,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 2,
+   "ym": "2026-04",
+   "amount": 56940,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 3,
+   "ym": "2026-04",
+   "amount": 33300,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 4,
+   "ym": "2026-04",
+   "amount": 17100,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 5,
+   "ym": "2026-04",
+   "amount": 17500,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 6,
+   "ym": "2026-04",
+   "amount": 25990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 7,
+   "ym": "2026-04",
+   "amount": 15990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 8,
+   "ym": "2026-04",
+   "amount": 194490,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 9,
+   "ym": "2026-04",
+   "amount": 58700,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 10,
+   "ym": "2026-04",
+   "amount": 22900,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 12,
+   "ym": "2026-04",
+   "amount": 7990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 14,
+   "ym": "2026-04",
+   "amount": 60000,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 15,
+   "ym": "2026-04",
+   "amount": 55000,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 13,
+   "ym": "2026-04",
+   "amount": 24990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 1,
+   "ym": "2026-05",
+   "amount": 472000,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 2,
+   "ym": "2026-05",
+   "amount": 55230,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 3,
+   "ym": "2026-05",
+   "amount": 43290,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 4,
+   "ym": "2026-05",
+   "amount": 17800,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 5,
+   "ym": "2026-05",
+   "amount": 18980,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 6,
+   "ym": "2026-05",
+   "amount": 25990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 7,
+   "ym": "2026-05",
+   "amount": 15990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 8,
+   "ym": "2026-05",
+   "amount": 187340,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 9,
+   "ym": "2026-05",
+   "amount": 52650,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 10,
+   "ym": "2026-05",
+   "amount": 22900,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 12,
+   "ym": "2026-05",
+   "amount": 7990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 14,
+   "ym": "2026-05",
+   "amount": 60000,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 15,
+   "ym": "2026-05",
+   "amount": 55000,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 13,
+   "ym": "2026-05",
+   "amount": 24990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 1,
+   "ym": "2026-06",
+   "amount": 472000,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 2,
+   "ym": "2026-06",
+   "amount": 54100,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 3,
+   "ym": "2026-06",
+   "amount": 46350,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 4,
+   "ym": "2026-06",
+   "amount": 15900,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 5,
+   "ym": "2026-06",
+   "amount": 22650,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 6,
+   "ym": "2026-06",
+   "amount": 25990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 7,
+   "ym": "2026-06",
+   "amount": 15990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 8,
+   "ym": "2026-06",
+   "amount": 175290,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 9,
+   "ym": "2026-06",
+   "amount": 58830,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 10,
+   "ym": "2026-06",
+   "amount": 22900,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 12,
+   "ym": "2026-06",
+   "amount": 7990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 14,
+   "ym": "2026-06",
+   "amount": 60000,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 15,
+   "ym": "2026-06",
+   "amount": 55000,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 13,
+   "ym": "2026-06",
+   "amount": 24990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 1,
+   "ym": "2026-07",
+   "amount": 472000,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 2,
+   "ym": "2026-07",
+   "amount": 55320,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 3,
+   "ym": "2026-07",
+   "amount": 50240,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 4,
+   "ym": "2026-07",
+   "amount": 17800,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 5,
+   "ym": "2026-07",
+   "amount": 26880,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 6,
+   "ym": "2026-07",
+   "amount": 25990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 7,
+   "ym": "2026-07",
+   "amount": 15990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 8,
+   "ym": "2026-07",
+   "amount": 211080,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 9,
+   "ym": "2026-07",
+   "amount": 65380,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 10,
+   "ym": "2026-07",
+   "amount": 22900,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 12,
+   "ym": "2026-07",
+   "amount": 7990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 14,
+   "ym": "2026-07",
+   "amount": 60000,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 15,
+   "ym": "2026-07",
+   "amount": 55000,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 13,
+   "ym": "2026-07",
+   "amount": 24990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 1,
+   "ym": "2026-08",
+   "amount": 472000,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 2,
+   "ym": "2026-08",
+   "amount": 58090,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 3,
+   "ym": "2026-08",
+   "amount": 39620,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 4,
+   "ym": "2026-08",
+   "amount": 17500,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 5,
+   "ym": "2026-08",
+   "amount": 23940,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 6,
+   "ym": "2026-08",
+   "amount": 25990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 7,
+   "ym": "2026-08",
+   "amount": 15990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 8,
+   "ym": "2026-08",
+   "amount": 236220,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 9,
+   "ym": "2026-08",
+   "amount": 71330,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 10,
+   "ym": "2026-08",
+   "amount": 22900,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 12,
+   "ym": "2026-08",
+   "amount": 7990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 14,
+   "ym": "2026-08",
+   "amount": 60000,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 15,
+   "ym": "2026-08",
+   "amount": 55000,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 13,
+   "ym": "2026-08",
+   "amount": 24990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 1,
+   "ym": "2026-09",
+   "amount": 472000,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 2,
+   "ym": "2026-09",
+   "amount": 55530,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 3,
+   "ym": "2026-09",
+   "amount": 33440,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 4,
+   "ym": "2026-09",
+   "amount": 13500,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 5,
+   "ym": "2026-09",
+   "amount": 18150,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 6,
+   "ym": "2026-09",
+   "amount": 25990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 7,
+   "ym": "2026-09",
+   "amount": 15990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 8,
+   "ym": "2026-09",
+   "amount": 179360,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 9,
+   "ym": "2026-09",
+   "amount": 47220,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 10,
+   "ym": "2026-09",
+   "amount": 22900,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 12,
+   "ym": "2026-09",
+   "amount": 7990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 14,
+   "ym": "2026-09",
+   "amount": 60000,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 15,
+   "ym": "2026-09",
+   "amount": 55000,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 13,
+   "ym": "2026-09",
+   "amount": 24990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 1,
+   "ym": "2026-10",
+   "amount": 472000,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 2,
+   "ym": "2026-10",
+   "amount": 53880,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 3,
+   "ym": "2026-10",
+   "amount": 29000,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 4,
+   "ym": "2026-10",
+   "amount": 14700,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 5,
+   "ym": "2026-10",
+   "amount": 14200,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 6,
+   "ym": "2026-10",
+   "amount": 25990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 7,
+   "ym": "2026-10",
+   "amount": 15990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 8,
+   "ym": "2026-10",
+   "amount": 175020,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 9,
+   "ym": "2026-10",
+   "amount": 49990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 10,
+   "ym": "2026-10",
+   "amount": 22900,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 12,
+   "ym": "2026-10",
+   "amount": 7990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 14,
+   "ym": "2026-10",
+   "amount": 60000,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 15,
+   "ym": "2026-10",
+   "amount": 55000,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 13,
+   "ym": "2026-10",
+   "amount": 24990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 1,
+   "ym": "2026-11",
+   "amount": 472000,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 2,
+   "ym": "2026-11",
+   "amount": 52910,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 3,
+   "ym": "2026-11",
+   "amount": 30200,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 4,
+   "ym": "2026-11",
+   "amount": 13100,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 5,
+   "ym": "2026-11",
+   "amount": 17500,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 6,
+   "ym": "2026-11",
+   "amount": 25990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 7,
+   "ym": "2026-11",
+   "amount": 15990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 8,
+   "ym": "2026-11",
+   "amount": 217980,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 9,
+   "ym": "2026-11",
+   "amount": 49900,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 10,
+   "ym": "2026-11",
+   "amount": 22900,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 12,
+   "ym": "2026-11",
+   "amount": 7990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 14,
+   "ym": "2026-11",
+   "amount": 60000,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 15,
+   "ym": "2026-11",
+   "amount": 55000,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 13,
+   "ym": "2026-11",
+   "amount": 24990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 1,
+   "ym": "2026-12",
+   "amount": 472000,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 2,
+   "ym": "2026-12",
+   "amount": 54270,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 6,
+   "ym": "2026-12",
+   "amount": 25990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 7,
+   "ym": "2026-12",
+   "amount": 15990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 10,
+   "ym": "2026-12",
+   "amount": 22900,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 12,
+   "ym": "2026-12",
+   "amount": 7990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 14,
+   "ym": "2026-12",
+   "amount": 60000,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 13,
+   "ym": "2026-12",
+   "amount": 24990,
+   "paid": 1,
+   "note": "",
+   "extra": 0,
+   "extra_note": ""
+  },
+  {
+   "account_id": 100,
+   "ym": "2025-08",
+   "amount": 85000,
+   "paid": 1,
+   "note": "",
+   "extra": 85000,
+   "extra_note": "Arreglo lavadora"
+  },
+  {
+   "account_id": 101,
+   "ym": "2025-12",
+   "amount": 140000,
+   "paid": 1,
+   "note": "",
+   "extra": 140000,
+   "extra_note": "Regalos de Navidad"
+  },
+  {
+   "account_id": 102,
+   "ym": "2026-06",
+   "amount": 95000,
+   "paid": 1,
+   "note": "",
+   "extra": 95000,
+   "extra_note": "Dentista"
+  }
+ ],
+ "income": [
+  {
+   "ym": "2025-01",
+   "amount": 1200000
+  },
+  {
+   "ym": "2026-03",
+   "amount": 1320000
+  },
+  {
+   "ym": "2025-12",
+   "amount": 1450000
+  },
+  {
+   "ym": "2026-01",
+   "amount": 1200000
+  }
+ ],
+ "purchases": [
+  {
+   "id": 1,
+   "account_id": null,
+   "person": "Ana",
+   "description": "Refrigerador",
+   "total": 360000,
+   "installments": 6,
+   "first_month": "2026-05",
+   "note": "",
+   "created_at": "2026-04-20"
+  }
+ ],
+ "repayments": [
+  {
+   "id": 1,
+   "purchase_id": 1,
+   "date": "2026-05-10",
+   "amount": 60000,
+   "note": ""
+  },
+  {
+   "id": 2,
+   "purchase_id": 1,
+   "date": "2026-06-10",
+   "amount": 60000,
+   "note": ""
+  },
+  {
+   "id": 3,
+   "purchase_id": 1,
+   "date": "2026-07-10",
+   "amount": 60000,
+   "note": ""
+  },
+  {
+   "id": 4,
+   "purchase_id": 1,
+   "date": "2026-08-10",
+   "amount": 60000,
+   "note": ""
+  },
+  {
+   "id": 5,
+   "purchase_id": 1,
+   "date": "2026-10-10",
+   "amount": 60000,
+   "note": ""
+  }
+ ],
+ "banks": [
+  {
+   "id": 1,
+   "name": "Banco Uno",
+   "is_main": 1,
+   "is_income": 1,
+   "fee": 0,
+   "fee_account_id": null,
+   "closed": 0,
+   "note": "",
+   "sort": 1
+  }
+ ],
+ "transfers": []
+}
