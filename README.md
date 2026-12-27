@@ -6,6 +6,16 @@
 
 <p align="center"><b>Español</b> · <a href="README.en.md">English</a></p>
 
+<p align="center">
+  <a href="https://go.finanxe.app/"><img src="docs/badges/app.svg" alt="app: go.finanxe.app"></a>
+  <img src="docs/badges/offline.svg" alt="funciona: sin internet">
+  <img src="docs/badges/privacy.svg" alt="tus datos: solo en tu equipo">
+  <img src="docs/badges/dependencies.svg" alt="dependencias: ninguna">
+  <img src="docs/badges/languages.svg" alt="idiomas: español · inglés">
+  <img src="docs/badges/version.svg" alt="versión: CalVer">
+  <a href="LICENSE"><img src="docs/badges/license.svg" alt="licencia: AGPL-3.0-or-later"></a>
+</p>
+
 **Abre la app: [go.finanxe.app](https://go.finanxe.app/)**. Se instala en la pantalla de inicio y funciona sin internet.
 
 <p align="center"><img src="docs/screenshots/month-es.png" alt="La vista del mes: arriba el ingreso, lo gastado y lo que queda; abajo una tarjeta por cuenta con su monto, su vencimiento y el botón Pagado" width="480"></p>
@@ -169,6 +179,7 @@ npx wrangler dev --port 8770
 | `_headers` | Cabeceras que envía el servidor: la política de seguridad, más lo que solo funciona como cabecera. |
 | `wrangler.jsonc`, `.assetsignore` | Publicación en Cloudflare Workers (solo archivos estáticos) y qué archivos no se publican. |
 | `docs/data-format.md` | El formato de los datos y de las copias, y las reglas detrás de cada número. |
+| `docs/badges/` | Los badges de los README, como SVG del repo (no consultan servicios externos); los genera `make.py`, en español y en `en/`. |
 | `tests/` | Una copia de ejemplo con datos inventados, sus resultados esperados y la prueba que los compara. |
 | `.githooks/pre-commit` | Escribe la versión nueva en `app.js` y `sw.js` en cada commit que cambia la app. |
 | `LICENSE` | La Licencia Pública General Affero de GNU, versión 3. |
