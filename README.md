@@ -1,254 +1,261 @@
-<p align="center"><img src="icon.svg" alt="Finanxe logo" width="112"></p>
+<p align="center"><img src="icon.svg" alt="Logo de Finanxe" width="112"></p>
 
 <h1 align="center">Finanxe</h1>
 
-<p align="center">The bills you pay every month, simple and private.<br>An installable web app that keeps your data only on your device.</p>
+<p align="center">Las cuentas que pagas cada mes, simple y privado.<br>Una app web instalable que guarda tus datos solo en tu equipo.</p>
 
-<p align="center"><b>English</b> · <a href="README.es.md">Español</a></p>
+<p align="center"><b>Español</b> · <a href="README.en.md">English</a></p>
 
-**Open the app: [go.finanxe.app](https://go.finanxe.app/)**. It installs to the home screen and works offline.
+**Abre la app: [go.finanxe.app](https://go.finanxe.app/)**. Se instala en la pantalla de inicio y funciona sin internet.
 
-<p align="center"><img src="docs/screenshots/month-en.png" alt="The month view: income, spending and what's left at the top, then one card per bill with its amount, due date and a Paid button" width="480"></p>
+<p align="center"><img src="docs/screenshots/month-es.png" alt="La vista del mes: arriba el ingreso, lo gastado y lo que queda; abajo una tarjeta por cuenta con su monto, su vencimiento y el botón Pagado" width="480"></p>
 
-## Contents
+## Contenido
 
-- [Background](#background)
-- [Features](#features)
-- [Supported browsers](#supported-browsers)
-- [Getting started](#getting-started)
-- [Privacy and security](#privacy-and-security)
-- [Development](#development)
-- [Deployment](#deployment)
-- [Versioning](#versioning)
-- [Data format](#data-format)
-- [Contributing](#contributing)
-- [Supporting Finanxe](#supporting-finanxe)
-- [Reporting a security issue](#reporting-a-security-issue)
-- [License](#license)
+- [Por qué Finanxe](#por-qué-finanxe)
+- [Qué hace](#qué-hace)
+- [Navegadores compatibles](#navegadores-compatibles)
+- [Cómo empezar](#cómo-empezar)
+- [Privacidad y seguridad](#privacidad-y-seguridad)
+- [Desarrollo](#desarrollo)
+- [Publicación](#publicación)
+- [Versiones](#versiones)
+- [Formato de los datos](#formato-de-los-datos)
+- [Cómo contribuir](#cómo-contribuir)
+- [Apoyar Finanxe](#apoyar-finanxe)
+- [Reportar un problema de seguridad](#reportar-un-problema-de-seguridad)
+- [Licencia](#licencia)
 
-## Background
+## Por qué Finanxe
 
-Many people keep track of their money in a spreadsheet, or not at all. Spreadsheets work, but they're fiddly on a
-tablet, easy to break, and they don't remind you of anything. Budgeting apps go the other way: they ask you to log
-every coffee, connect your bank, and create an account on someone else's server.
+Mucha gente lleva sus cuentas en una planilla Excel, o no las lleva. La planilla sirve, pero en una tablet es
+incómoda, se desarma fácil y no te avisa de nada. Las apps de presupuesto se van al otro extremo: te piden anotar cada
+café, conectar tu banco y crear una cuenta en el servidor de otra empresa.
 
-Finanxe sits in between. It's built around one idea: **most of what you spend each month is a handful of bills**
-(rent, electricity, water, phone, the credit card, groceries). If you write those down once a month, you already know
-almost everything you need: how much you spend, whether it's going up, and how much is left to save.
+Finanxe queda en medio. Parte de una idea: **casi todo lo que gastas al mes son unas pocas cuentas** (arriendo, luz,
+agua, celular, la tarjeta, el supermercado). Si las anotas una vez al mes, ya sabes casi todo lo que importa: cuánto
+gastas, si va subiendo y cuánto te queda para ahorrar.
 
-**Goals**
+**Lo que buscamos**
 
-- **Simple enough for anyone.** Made for people who aren't into technology and don't keep records: big buttons, few
-  screens, plain words. If it needs explaining, it's too complicated.
-- **Private by design.** Your finances stay on your device. No sign-up, no server, no tracking, no third parties.
-- **Useful from the first month.** Pick your bills, type what you paid, and you see spending, what's left over and
-  what's coming due.
-- **Better habits, not more work.** Small nudges instead of rules: a savings goal with a date, a short monthly review
-  that suggests saving a bit more, and an optional 50/30/20 guide.
-- **Light and lasting.** Plain web files with no dependencies, which open fast, work offline and will still run years
-  from now.
+- **Simple para cualquiera.** Pensada para personas que no son de tecnología y no llevan registro: botones grandes,
+  pocas pantallas, palabras de todos los días. Si hay que explicarla, es demasiado complicada.
+- **Privada desde el diseño.** Tus finanzas quedan en tu equipo. Sin registro, sin servidor, sin seguimiento y sin
+  terceros.
+- **Útil desde el primer mes.** Eliges tus cuentas, escribes lo que pagaste y ves lo gastado, lo que te queda y lo
+  que está por vencer.
+- **Mejores hábitos, no más trabajo.** Pequeños empujones en vez de reglas: una meta de ahorro con fecha, un cierre de
+  mes que sugiere ahorrar un poco más y una guía 50/30/20 opcional.
+- **Liviana y duradera.** Archivos web simples, sin dependencias, que abren rápido, funcionan sin internet y van a
+  seguir funcionando en años.
 
-**Non-goals.** Finanxe doesn't track daily expenses, connect to banks, sync between devices or give financial advice.
-Those are deliberate choices to keep it small and private.
+**Lo que no es.** Finanxe no registra gastos del día a día, no se conecta a bancos, no sincroniza entre equipos ni da
+consejos financieros. Son decisiones a propósito, para que siga siendo pequeña y privada.
 
-## Features
+## Qué hace
 
-- **Month:** one card per bill with last month's amount as a hint; income, spending and what's left over; one-off
-  expenses kept apart so they don't distort normal months.
-- **Due dates:** "due in 3 days" and "overdue" reminders, autopay bills, and an option for people who pay a month's
-  bills early the next month.
-- **Savings:** savings accounts with a monthly target or a goal with a date ("set aside $74,000 a month until June").
-- **Month review:** how last month went, with a one-tap offer to save a little more.
-- **Summary:** this month vs last, the year in bars, where most of the money goes, and how much to set aside for
-  once-a-year payments.
-- **Loans:** when someone buys with your card and pays you back in installments: who owes what, who's late, and a
-  reminder message to share on WhatsApp.
-- **Savings withdrawals:** if you take money out of savings, record it with the amount, date and reason. What you have
-  goes down and the goal tells you how much to set aside now, so the numbers stay real.
-- **Banks (optional):** if you pay from several banks, how much to transfer to each one every month, with their fees
-  counted as bills.
-- **Excel or CSV download:** everything you entered in an `.xlsx` file with a summary (a chart, by year and by category),
-  a sheet of months, one with every payment and one per year. The figures are formulas: change an amount in Excel and
-  everything recalculates. The CSV has the same data in plain rows, to take it to another app.
-- **Spreadsheet import:** download a template with your bills and months, fill it in Excel, Numbers or Google Sheets,
-  and import it with a preview.
-- **Backups** to a file you keep (Drive, iCloud, WhatsApp, email), with a reminder every 30 days, optionally locked
-  with a password.
-- **Spanish and English**, chosen on first launch and changeable any time; a short tour for first-time users.
+- **Mes:** una tarjeta por cuenta con el monto del mes pasado como referencia; ingreso, lo gastado y lo que te queda;
+  gastos puntuales aparte, para que no desordenen los meses normales.
+- **Vencimientos:** avisos de "vence en 3 días" y "venció", cuentas que se pagan solas (PAC) y una opción para quienes
+  pagan las cuentas de un mes a inicio del siguiente.
+- **Ahorro:** cuentas de ahorro con monto mensual o una meta con fecha ("aparta $74.000 al mes hasta junio").
+- **Cierre de mes:** cómo te fue el mes pasado, con la opción de ahorrar un poco más con un toque.
+- **Resumen:** este mes contra el anterior, el año en barras, en qué se va más y cuánto apartar para los pagos de una
+  vez al año.
+- **Préstamos:** cuando alguien compra con tu tarjeta y te paga en cuotas: quién debe cuánto, quién está atrasado y un
+  mensaje de recordatorio para compartir por WhatsApp.
+- **Retiros del ahorro:** si sacas dinero de un ahorro, lo anotas con monto, fecha y para qué. Lo que llevas baja y la
+  meta te dice cuánto apartar ahora, para que los números sigan siendo reales.
+- **Bancos (opcional):** si pagas desde varios bancos, cuánto transferir a cada uno al mes, con su mantención como una
+  cuenta más.
+- **Descargar en Excel o CSV:** todo lo que anotaste en un archivo `.xlsx` con un resumen (gráfico, por año y por
+  categoría), una hoja con los meses, otra con cada pago y una por año. Las cifras son fórmulas: si cambias un monto en
+  Excel, todo se vuelve a calcular. El CSV trae los mismos datos en filas simples, para llevarlos a otra app.
+- **Importar desde una planilla:** descargas una plantilla con tus cuentas y meses, la llenas en Excel, Numbers o
+  Google Sheets y la importas viendo antes qué cambia.
+- **Copias de seguridad** en un archivo que tú guardas (Drive, iCloud, WhatsApp, correo), con recordatorio cada 30 días
+  y contraseña opcional.
+- **Español e inglés**, se elige al abrirla la primera vez y se cambia cuando quieras; un recorrido corto para empezar.
 
-## Supported browsers
+## Navegadores compatibles
 
-| Browser | Minimum version |
+| Navegador | Versión mínima |
 |---|---|
 | Chrome, Edge (Android, Windows, macOS, Linux) | 92 |
 | Samsung Internet | 16 |
 | Firefox | 98 |
 | Safari (iPhone, iPad, Mac) | 15.4 (iOS/iPadOS 15.4) |
 
-These come from what the app uses: JavaScript from 2022 (`Array.prototype.at`, `??=`), the `<dialog>` element,
-IndexedDB and Web Crypto ([MDN browser compatibility data](https://github.com/mdn/browser-compat-data)). On an older
-browser the page says so and explains how to update, instead of showing a broken app ([`check.js`](check.js)).
+Salen de lo que usa la app: JavaScript de 2022 (`Array.prototype.at`, `??=`), el elemento `<dialog>`, IndexedDB y Web
+Crypto ([datos de compatibilidad de MDN](https://github.com/mdn/browser-compat-data)). En un navegador más antiguo la
+página lo dice y explica cómo actualizar, en vez de mostrar una app rota ([`check.js`](check.js)).
 
-Installing to the home screen works in Chrome, Edge and Samsung Internet (Android and computers), and in Safari on
-iPhone, iPad and Mac. Firefox for computers can't install web apps, but the app works in a tab.
+Instalarla en la pantalla de inicio funciona en Chrome, Edge y Samsung Internet (Android y computadores), y en Safari
+en iPhone, iPad y Mac. Firefox para computador no puede instalar apps web, pero la app funciona en una pestaña.
 
-## Getting started
+## Cómo empezar
 
-1. Open **[go.finanxe.app](https://go.finanxe.app/)** on the tablet or phone.
-2. Choose the language. The next screen offers to install it on the home screen, with the steps for that device.
-3. Tap the bills you pay and, optionally, enter your monthly income.
-4. Each month, type what you paid and tap **Pay**.
-5. Now and then, **More → Save backup**. Your data exists only on that device: the backup is what brings it back if
-   the tablet is lost or replaced.
+1. Abre **[go.finanxe.app](https://go.finanxe.app/)** en la tablet o el teléfono.
+2. Elige el idioma. La pantalla siguiente ofrece instalarla en la pantalla de inicio, con los pasos para ese equipo.
+3. Toca las cuentas que pagas y, si quieres, anota tu ingreso mensual.
+4. Cada mes, escribe lo que pagaste y toca **Pagar**.
+5. De vez en cuando, **Más → Guardar copia**. Tus datos existen solo en ese equipo: la copia es lo que te los devuelve
+   si pierdes o cambias la tablet.
 
 > [!IMPORTANT]
-> On iPhone and iPad, install it before you start. The installed app and Safari keep separate data, and Safari may
-> erase a site's data after days without opening it. If you already started in Safari, save a backup there and open
-> it in the installed app.
+> En iPhone y iPad, instálala antes de empezar. La app instalada y Safari guardan sus datos por separado, y Safari
+> puede borrar los datos de un sitio si pasan días sin abrirlo. Si ya empezaste en Safari, guarda una copia ahí y
+> ábrela en la app instalada.
 
-## Privacy and security
+## Privacidad y seguridad
 
-- **On the device only.** Data is stored in the browser's IndexedDB. Nothing is sent anywhere, and there is no server
-  that could hold it. The app asks the browser to keep it even when space runs low, and **More** shows whether the
-  browser agreed.
-- **Encrypted backups.** A backup can be locked with a password: it's encrypted on the device (AES-GCM, with a key
-  from PBKDF2-SHA256 at 600,000 iterations, the
-  [OWASP recommendation](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html)), so a copy
-  left in email or the cloud can't be read. Without the password nobody can open it, the author included.
-- **Content Security Policy.** Only the app's own files may load. No connections to other sites, no inline code, and
-  no other site may show the app inside a frame. Even a crafted backup file can't send data out or run code.
-- **Trusted Types.** The browser only lets HTML into the page through one function of the app, which refuses any tag
-  that can run code. Data always goes in escaped, and any other way of injecting HTML is blocked by the browser.
-- **Durable saves.** Each save is written to disk before it counts as done (IndexedDB with `durability: "strict"`), so
-  a power cut right after saving loses nothing.
-- **No dependencies.** No npm packages, frameworks or third-party scripts, so there's no supply chain to compromise.
-- **What the host sees.** Like any website, the server that delivers the files sees the visitor's IP address. It never
-  sees anything typed into the app. The host, Cloudflare, only shows the maintainer totals (requests, visitors,
-  countries).
+- **Solo en el equipo.** Los datos se guardan en IndexedDB, dentro del navegador. No se envían a ninguna parte y no
+  existe un servidor que pueda guardarlos. La app pide al navegador conservarlos aunque falte espacio, y **Más** muestra
+  si aceptó.
+- **Copias cifradas.** Una copia puede llevar contraseña: se cifra en el equipo (AES-GCM, con una clave derivada con
+  PBKDF2-SHA256 y 600.000 iteraciones, lo que
+  [recomienda OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html)), así que una
+  copia olvidada en el correo o en la nube no se puede leer. Sin la contraseña nadie puede abrirla, ni siquiera quien
+  creó la app.
+- **Política de seguridad (CSP).** Solo se cargan los archivos de la propia app. Sin conexiones a otros sitios, sin
+  código en línea, y ningún otro sitio puede mostrar la app dentro de un marco. Ni siquiera un archivo de copia
+  manipulado puede sacar datos o ejecutar código.
+- **Trusted Types.** El navegador solo deja entrar HTML a la página a través de una función de la app, que rechaza
+  cualquier etiqueta capaz de ejecutar código. Los datos siempre entran escapados, y cualquier otra forma de insertar
+  HTML la bloquea el propio navegador.
+- **Guardado seguro.** Cada vez que guardas, se escribe en el disco antes de darse por guardado (IndexedDB con
+  `durability: "strict"`), así que un corte de luz justo después no pierde nada.
+- **Sin dependencias.** Sin paquetes npm, frameworks ni scripts de terceros, así que no hay una cadena de suministro que
+  comprometer.
+- **Lo que ve el servidor.** Como en cualquier sitio web, el servidor que entrega los archivos ve la dirección IP de
+  quien entra. Nunca ve lo que se anota en la app. El servidor, Cloudflare, solo le muestra a quien mantiene el
+  proyecto totales (solicitudes, visitantes, países).
 
-The full [privacy policy and terms of use](https://go.finanxe.app/legal/#en) are in the app, under **More**
-([source](legal/index.html)).
+La [política de privacidad y los términos de uso](https://go.finanxe.app/legal/) completos están en la app, en **Más**
+([fuente](legal/index.html)).
 
-## Development
+## Desarrollo
 
-No build step and no dependencies: plain HTML, CSS and JavaScript.
+Sin compilación y sin dependencias: HTML, CSS y JavaScript simples.
 
 ```bash
 git clone https://github.com/finanxe/app.git finanxe
 cd finanxe
-git config core.hooksPath .githooks   # once: turns on automatic versioning (see Versioning)
+git config core.hooksPath .githooks   # una vez: activa el versionado automático (ver Versiones)
 python3 -m http.server 8770 --bind 127.0.0.1
-# open http://127.0.0.1:8770 (localhost allows the service worker and Web Crypto without HTTPS)
+# abrir http://127.0.0.1:8770 (localhost permite el service worker y Web Crypto sin HTTPS)
 ```
 
-To also get the production response headers (CSP, Trusted Types and the rest of [`_headers`](_headers)), serve it with
-Wrangler, Cloudflare's CLI (it needs a recent Node.js):
+Para tener también las cabeceras de producción (CSP, Trusted Types y el resto de [`_headers`](_headers)), sírvela con
+Wrangler, la herramienta de Cloudflare (necesita un Node.js reciente):
 
 ```bash
 npx wrangler dev --port 8770
 ```
 
-### Project structure
+### Estructura
 
-| File | What it is |
+| Archivo | Qué es |
 |---|---|
-| `index.html` | The page shell and its security policy. |
-| `legal/index.html` | Privacy policy and terms of use, in Spanish and English (`legal/#en`). |
-| `check.js` | Runs first, in old JavaScript: shows a message on browsers that can't run the app. |
-| `i18n.js` | Languages: the English dictionary and helpers. Loaded before `app.js`. |
-| `app.js` | The whole app: data, views, rules. |
-| `app.css` | Styles. |
-| `sw.js` | Service worker: offline use and updates. |
-| `manifest.webmanifest`, icons | What's needed to install it as an app. |
-| `screenshots/` | Images the install prompt shows on Android. Made with the made-up sample data. |
-| `_headers` | Response headers on the server: the security policy, plus what only works as a header. |
-| `wrangler.jsonc`, `.assetsignore` | Hosting on Cloudflare Workers (static files only), and which files are not published. |
-| `docs/data-format.md` | The data and backup format, and the rules behind the numbers. |
-| `tests/` | A sample backup with made-up data, its expected results, and the check that compares them. |
-| `.githooks/pre-commit` | Writes the new version into `app.js` and `sw.js` on every commit that changes the app. |
-| `LICENSE` | The GNU Affero General Public License, version 3. |
+| `index.html` | La página base y su política de seguridad. |
+| `legal/index.html` | Política de privacidad y términos de uso, en español e inglés (`legal/#en`). |
+| `check.js` | Se ejecuta primero, en JavaScript antiguo: muestra un mensaje en navegadores que no pueden ejecutar la app. |
+| `i18n.js` | Idiomas: el diccionario en inglés y sus funciones. Se carga antes de `app.js`. |
+| `app.js` | Toda la app: datos, pantallas, reglas. |
+| `app.css` | Estilos. |
+| `sw.js` | Service worker: uso sin internet y actualizaciones. |
+| `manifest.webmanifest`, íconos | Lo necesario para instalarla como app. |
+| `screenshots/` | Imágenes que muestra el aviso de instalación en Android. Hechas con los datos de ejemplo inventados. |
+| `_headers` | Cabeceras que envía el servidor: la política de seguridad, más lo que solo funciona como cabecera. |
+| `wrangler.jsonc`, `.assetsignore` | Publicación en Cloudflare Workers (solo archivos estáticos) y qué archivos no se publican. |
+| `docs/data-format.md` | El formato de los datos y de las copias, y las reglas detrás de cada número. |
+| `tests/` | Una copia de ejemplo con datos inventados, sus resultados esperados y la prueba que los compara. |
+| `.githooks/pre-commit` | Escribe la versión nueva en `app.js` y `sw.js` en cada commit que cambia la app. |
+| `LICENSE` | La Licencia Pública General Affero de GNU, versión 3. |
 
-### Tests
+### Pruebas
 
 ```bash
 node tests/check-sample.mjs
 ```
 
-Opens `tests/sample-backup.json` (made-up data) with the app's own code, on a fixed date, and checks the numbers
-against `tests/sample-expected.json`: active bills, suggested amounts, income, savings goals, loans and transfers.
-No browser or dependencies needed. Any app that reads Finanxe backups can run the same check against the same files.
+Abre `tests/sample-backup.json` (datos inventados) con el código de la propia app, en una fecha fija, y compara los
+números con `tests/sample-expected.json`: cuentas activas, montos sugeridos, ingreso, metas de ahorro, préstamos y
+transferencias. No necesita navegador ni dependencias. Cualquier app que lea copias de Finanxe puede correr la misma
+prueba sobre los mismos archivos.
 
-### Translations
+### Traducciones
 
-On-screen texts are written in Spanish inside `app.js`, each one as `` T`…` ``. In Spanish they show as is; in English
-they're looked up in the `EN` dictionary in `i18n.js`, where `{0}`, `{1}`… stand for the `${…}` values in order. A
-missing translation falls back to Spanish and is listed in `T_MISSING` (check it in the browser console). Texts typed
-by the person are never translated. The only exception is `check.js`, which carries its own two texts because it must
-work where `i18n.js` can't run.
+Los textos de la pantalla están escritos en español dentro de `app.js`, cada uno como `` T`…` ``. En español se muestran
+tal cual; en inglés se buscan en el diccionario `EN` de `i18n.js`, donde `{0}`, `{1}`… son los valores `${…}` en orden.
+Si falta una traducción se muestra en español y queda en `T_MISSING` (revísalo en la consola del navegador). Lo que
+escribe la persona nunca se traduce. La única excepción es `check.js`, que lleva sus dos textos porque debe funcionar
+donde `i18n.js` no puede.
 
-To add a text: write it as `` T`…` `` in `app.js` and add its translation to `EN`.
+Para agregar un texto: escríbelo como `` T`…` `` en `app.js` y agrega su traducción en `EN`.
 
-## Deployment
+## Publicación
 
-The app is served by [Cloudflare Workers static assets](https://developers.cloudflare.com/workers/static-assets/)
-at `go.finanxe.app`: files only, no server code. Every push to `main` is deployed automatically by Workers Builds,
-using [`wrangler.jsonc`](wrangler.jsonc). [`.assetsignore`](.assetsignore) keeps this README, `docs/`, `tests/` and
-the repository files from being published.
+La app la sirve [Cloudflare Workers con archivos estáticos](https://developers.cloudflare.com/workers/static-assets/)
+en `go.finanxe.app`: solo archivos, sin código de servidor. Cada push a `main` se publica solo con Workers Builds,
+usando [`wrangler.jsonc`](wrangler.jsonc). [`.assetsignore`](.assetsignore) evita que se publiquen este README,
+`docs/`, `tests/` y los archivos del repositorio.
 
-Each deploy carries a new version (see [Versioning](#versioning)). Its number is also the name of the service
-worker's cache, so installed apps pick up the new version the next time they open online.
+Cada publicación lleva una versión nueva (ver [Versiones](#versiones)). Ese número es también el nombre de la caché
+del service worker, así que las apps instaladas toman la versión nueva la próxima vez que abren con internet.
 
-## Versioning
+## Versiones
 
-Finanxe uses [calendar versioning](https://calver.org/), `YEAR.MONTH.DAY.N`: `2026.12.20.3` is the third version of
-20 December 2026. The app has no programming interface for others to depend on, so a number that says how recent it
-is helps more than one that says what "breaks". The backup format has its own number (`format` in
-[docs/data-format.md](docs/data-format.md)), and that is what keeps old backups working.
+Finanxe usa [versiones por fecha](https://calver.org/) (CalVer), `AÑO.MES.DÍA.N`: `2026.12.20.3` es la tercera versión
+del 20 de diciembre de 2026. La app no tiene una interfaz de programación de la que otros dependan, así que sirve más un
+número que dice qué tan reciente es que uno que dice qué "rompe". El formato de las copias tiene su propio número
+(`format` en [docs/data-format.md](docs/data-format.md)), y es ese el que mantiene funcionando las copias antiguas.
 
-The version is written by [`.githooks/pre-commit`](.githooks/pre-commit) on every commit that changes the app, into
-`app.js` (shown in **More**) and `sw.js` (the offline cache's name). Docs and tests don't change it. Nothing to do by
-hand, once `git config core.hooksPath .githooks` is set in the clone.
+La versión la escribe [`.githooks/pre-commit`](.githooks/pre-commit) en cada commit que cambia la app, en `app.js` (se
+muestra en **Más**) y en `sw.js` (el nombre de la caché sin internet). La documentación y las pruebas no la cambian. No
+hay nada que hacer a mano, una vez configurado `git config core.hooksPath .githooks` en el repositorio clonado.
 
-Not every version is a release. When there's something worth telling (a new feature, an important fix), publish a
-[release](https://github.com/finanxe/app/releases) tagged with the deployed version, without a "v":
+No toda versión es un release. Cuando hay algo que contar (una función nueva, un arreglo importante), se publica un
+[release](https://github.com/finanxe/app/releases) con la etiqueta de la versión publicada, sin "v":
 
 ```sh
-gh release create 2026.12.20.4 --target <commit> --title "Finanxe 2026.12.20.4" --notes-file notes.md
+gh release create 2026.12.20.4 --target <commit> --title "Finanxe 2026.12.20.4" --notes-file notas.md
 ```
 
-## Data format
+## Formato de los datos
 
-Backups are a JSON file. Its fields, how older backups are converted, and the rules behind each number (due dates,
-goals, loans, transfers) are in [docs/data-format.md](docs/data-format.md).
+Las copias son un archivo JSON. Sus campos, cómo se convierten las copias antiguas y las reglas detrás de cada número
+(vencimientos, metas, préstamos, transferencias) están en [docs/data-format.md](docs/data-format.md) (en inglés).
 
-## Contributing
+## Cómo contribuir
 
-Bug reports and suggestions are welcome in [GitHub Issues](https://github.com/finanxe/app/issues). Please never
-attach a real backup or screenshots with real amounts: use the made-up sample in `tests/sample-backup.json`.
+Los reportes de errores y las sugerencias son bienvenidos en
+[GitHub Issues](https://github.com/finanxe/app/issues). Nunca adjuntes una copia real ni capturas con montos
+reales: usa el ejemplo inventado de `tests/sample-backup.json`.
 
-Before opening a pull request, run `node tests/check-sample.mjs` and add the English text of any new on-screen text
-to `i18n.js`. Contributions are accepted under the project's license (AGPL-3.0-or-later).
+Antes de abrir un pull request, corre `node tests/check-sample.mjs` y agrega el inglés de cada texto nuevo en
+`i18n.js`. Las contribuciones se aceptan bajo la licencia del proyecto (AGPL-3.0 o posterior).
 
-## Supporting Finanxe
+## Apoyar Finanxe
 
-Finanxe is free and has no ads. If it helps you, you can support it with any amount through
-[Mercado Pago](https://link.mercadopago.cl/finanxe) (also under **More → Support Finanxe** in the app). It's optional and changes nothing in
-the app; the app itself never contacts Mercado Pago.
+Finanxe es gratis y no tiene publicidad. Si te sirve, puedes apoyarlo con lo que quieras en
+[Mercado Pago](https://link.mercadopago.cl/finanxe) (también en **Más → Apoyar Finanxe** dentro de la app). Es opcional y no cambia nada en la
+app; la app nunca se conecta con Mercado Pago.
 
-## Reporting a security issue
+## Reportar un problema de seguridad
 
-Please don't open a public issue for a security problem. Report it privately through
-[GitHub's private vulnerability reporting](https://github.com/finanxe/app/security/advisories/new) instead.
-The site says the same in [`/.well-known/security.txt`](https://go.finanxe.app/.well-known/security.txt)
-([RFC 9116](https://www.rfc-editor.org/rfc/rfc9116)); its `Expires` date must be renewed before it passes, once a year.
+Por favor no abras un issue público para un problema de seguridad. Repórtalo en privado con el
+[reporte privado de vulnerabilidades de GitHub](https://github.com/finanxe/app/security/advisories/new).
+El sitio dice lo mismo en [`/.well-known/security.txt`](https://go.finanxe.app/.well-known/security.txt)
+([RFC 9116](https://www.rfc-editor.org/rfc/rfc9116)); su fecha `Expires` hay que renovarla antes de que venza, una vez al año.
 
-## License
+## Licencia
 
-Copyright (C) 2026 Marcos Bucarey. Finanxe is free software under the
-[GNU Affero General Public License v3.0 or later](LICENSE) (AGPL-3.0-or-later): you may use, study, share and modify
-it. If you publish a modified version, including as a website, you must offer its users the source code of that
-version under the same license.
+Copyright (C) 2026 Marcos Bucarey. Finanxe es software libre bajo la
+[Licencia Pública General Affero de GNU, versión 3 o posterior](LICENSE) (AGPL-3.0-or-later): puedes usarlo,
+estudiarlo, compartirlo y modificarlo. Si publicas una versión modificada, incluso como sitio web, debes ofrecer a sus
+usuarios el código fuente de esa versión bajo la misma licencia. El texto que vale es el original en inglés.
 
-**Trademark.** The license covers the code, not the name. "Finanxe" and its logo identify this project: a modified
-version must use a different name and logo, so people can tell it apart from the original (AGPL-3.0, section 7e).
-Saying that your version is based on Finanxe is fine.
+**Marca.** La licencia cubre el código, no el nombre. "Finanxe" y su logo identifican a este proyecto: una versión
+modificada debe usar otro nombre y otro logo, para que la gente la distinga del original (AGPL-3.0, sección 7e). Decir
+que tu versión se basa en Finanxe está bien.

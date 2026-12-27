@@ -7,7 +7,7 @@
 node_modules
 wrangler.jsonc
 README.md
-README.es.md
+README.en.md
 docs
 tests
 .githooks
