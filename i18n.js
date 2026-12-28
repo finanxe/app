@@ -47,7 +47,8 @@ const catLocal = name => { const p = catPair(name); return p ? p[LANG === "es" ?
 const EN = {
   // ---- navigation and common
   "Mes": "Month", "Resumen": "Summary", "Préstamos": "Loans", "Demostración con datos inventados": "Demo with made-up data", "Usar Finanxe →": "Use Finanxe →",
-  "En la demostración los cambios no se guardan.": "In the demo, changes aren't saved.", "Más": "More",
+  "En la demostración los cambios no se guardan.": "In the demo, changes aren't saved.",
+  "En la demostración no se guardan ni se abren copias.": "In the demo, backups can't be saved or opened.", "Más": "More",
   "Cerrar": "Close", "Guardar": "Save", "Guardado": "Saved", "Borrar": "Delete", "Borrar {0}": "Delete {0}", "Editar": "Edit",
   "Agregar": "Add", "Atrás": "Back", "Sí": "Yes", "No": "No", "Listo": "Done", "Ahora no": "Not now", "Deshacer": "Undo",
   "Opcional": "Optional", "Nombre": "Name", "Ícono": "Icon", "Idioma": "Language", "a": "to",

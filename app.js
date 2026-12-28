@@ -4,7 +4,7 @@ window.FX_STARTED = true;  // check.js: this file was understood by the browser
 // Donations: a Mercado Pago payment link where the donor picks the amount. Empty = the card is not shown. Only a link:
 // the app sends nothing to Mercado Pago.
 const DONATE_URL = "https://link.mercadopago.cl/finanxe";
-const VERSION = "2026.12.28.2";  // written by .githooks/pre-commit: YEAR.MONTH.DAY.N (same as sw.js)
+const VERSION = "2026.12.28.3";  // written by .githooks/pre-commit: YEAR.MONTH.DAY.N (same as sw.js)
 const MONTHS = MONTH_NAMES[LANG];  // i18n.js
 const MONTHS3 = MONTHS.map(m => m.slice(0, 3));
 const $ = (s, el = document) => el.querySelector(s);
@@ -94,14 +94,16 @@ function save() {
 
 // The demo lets people open every screen and form, but a change is undone right away: the data goes back to the demo's,
 // once whatever was running finishes (so the code that saved never finds its data gone halfway through).
-function demoUndo() {
+function demoUndo(msg = T`En la demostración los cambios no se guardan.`) {
   clearTimeout(demoUndo.h);
   demoUndo.h = setTimeout(() => {
     D = normalizeData(demoData(LANG, thisYm));
     if ($("dialog.sheet[open]")) closeSheet();
-    render(); toast(T`En la demostración los cambios no se guardan.`);
+    render(); toast(msg);
   }, 0);
 }
+
+const demoNoBackups = () => T`En la demostración no se guardan ni se abren copias.`;
 
 // ---------------------------------------------------------------- queries
 const pay = (aid, ym) => D.payments.find(p => p.account_id === aid && p.ym === ym);
@@ -740,7 +742,7 @@ function billCard(a, ym) {
   return `<div class="bill ${paid ? "paid" : ""}" data-a="${a.id}">
     ${accIcon(a.icon)}<div class="who"><span class="nm">${esc(a.name)}</span>${dueTag(dueInfo(a, ym))}${a.frequency === "yearly" ? `<span class="tag">${T`1 vez al año`}</span>` : ""}${bankTag(a)}${a.is_savings ? `<button class="btn small wd" data-wd="${a.id}">${T`Retirar`}</button>` : ""}<div class="hint">${hintFor(a, ym)}</div></div>
     <input class="money" inputmode="numeric" aria-label="${T`Monto de ${esc(a.name)}`}" placeholder="${sug ? clp(sug) : "$0"}" value="${p && p.amount ? clp(p.amount) : ""}">
-      <button class="paybtn ${paid ? "on" : a.is_savings ? "save" : ""}" aria-pressed="${paid}">${paid ? (a.is_savings ? T`✓ Ahorrado` : T`✓ Pagado`) : a.is_savings ? T`Ahorrar` : T`Pagado`}</button></div>`;
+      <button class="paybtn ${paid ? "on" : a.is_savings ? "save" : ""}" aria-pressed="${paid}">${paid ? (a.is_savings ? T`✓ Ahorrado` : T`✓ Pagado`) : a.is_savings ? T`Ahorrar` : `<span class="tick" aria-hidden="true"></span>${T`Pagado`}`}</button></div>`;
 }
 function paintSummary() {
   const ym = state.ym, accs = activeAccounts(ym);
@@ -1210,7 +1212,7 @@ function viewMore() {
   $("#tpl").onclick = sheetTemplate;
   $("#xlsx").onclick = exportExcel;
   $("#csv").onclick = exportCsv;
-  $("#open").onclick = () => $("#filein").click();
+  $("#open").onclick = () => DEMO ? demoUndo(demoNoBackups()) : $("#filein").click();
   $("#add").onclick = () => accountForm();
   $("#addbank").onclick = () => bankForm();
   wireBudget();
@@ -1812,6 +1814,7 @@ async function unlockBackup(file, password) {  // the file is untrusted: check w
   return JSON.parse(new TextDecoder().decode(plain));
 }
 function saveBackup() {
+  if (DEMO) return demoUndo(demoNoBackups());
   const name = T`finanxe-copia-${todayISO}.json`;
   const done = async blob => {
     if (!await shareOrDownload(blob, name, T`Copia de Finanxe`, T`Copia guardada en Descargas`)) return;
@@ -1870,6 +1873,7 @@ function askPassword(file) {
 $("#filein").onchange = async e => {
   const f = e.target.files[0]; e.target.value = "";
   if (!f) return;
+  if (DEMO) return demoUndo(demoNoBackups());
   let data;
   try { data = JSON.parse(await f.text()); } catch { return toast(T`Ese archivo no es una copia de Finanxe`); }
   if (data?.app === "finanxe" && data.encrypted && !(data = await askPassword(data))) return;
