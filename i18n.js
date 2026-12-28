@@ -46,7 +46,17 @@ const catLocal = name => { const p = catPair(name); return p ? p[LANG === "es" ?
 
 const EN = {
   // ---- navigation and common
-  "Mes": "Month", "Resumen": "Summary", "Préstamos": "Loans", "Demostración con datos inventados": "Demo with made-up data", "Usar Finanxe →": "Use Finanxe →",
+  "Mes": "Month", "Resumen": "Summary", "Préstamos": "Loans",
+  "Hola, {0}.": "Hi {0},", "Gracias.": "Thank you.",
+  "Te escribo para recordarte el pago de \"{0}\" de {1}, que venció en {2}.": "this is a reminder about the {1} payment for \"{0}\", which was due in {2}.",
+  "Te escribo para recordarte el pago de \"{0}\" de {1}, que vence este mes.": "this is a reminder about the {1} payment for \"{0}\", due this month.",
+  "Te escribo para recordarte el pago de \"{0}\" de {1}, que vence en {2}.": "this is a reminder about the {1} payment for \"{0}\", due in {2}.",
+  "Te escribo para recordarte el pago de \"{0}\" de {1}, la cuota {2} de {3}.": "this is a reminder about the {1} payment for \"{0}\", installment {2} of {3}.",
+  "Te escribo para recordarte el pago de \"{0}\" de {1}: la cuota {2} de {3}, que está atrasada.": "this is a reminder about the {1} payment for \"{0}\": installment {2} of {3}, which is late.",
+  "Te escribo para recordarte el pago de \"{0}\" de {1}: las cuotas {2} de {3}, que están atrasadas.": "this is a reminder about the {1} payment for \"{0}\": installments {2} of {3}, which are late.",
+  "Te escribo para recordarte el pago de \"{0}\" de {1}: la cuota {2}, que está atrasada, y la cuota {3} de {4}, de este mes.": "this is a reminder about the {1} payment for \"{0}\": installment {2}, which is late, and installment {3} of {4}, due this month.",
+  "Te escribo para recordarte el pago de \"{0}\" de {1}: las cuotas {2}, que están atrasadas, y la cuota {3} de {4}, de este mes.": "this is a reminder about the {1} payment for \"{0}\": installments {2}, which are late, and installment {3} of {4}, due this month.",
+  "Te escribo para recordarte el pago de \"{0}\" de {1}, la cuota {2} de {3}, que vence en {4}.": "this is a reminder about the {1} payment for \"{0}\", installment {2} of {3}, due in {4}.",
   "En la demostración los cambios no se guardan.": "In the demo, changes aren't saved.",
   "En la demostración no se guardan ni se abren copias.": "In the demo, backups can't be saved or opened.", "Más": "More",
   "Cerrar": "Close", "Guardar": "Save", "Guardado": "Saved", "Borrar": "Delete", "Borrar {0}": "Delete {0}", "Editar": "Edit",
@@ -116,7 +126,7 @@ const EN = {
   "Instala Finanxe en tu pantalla de inicio para abrirla como una app y que tus datos queden seguros.": "Install Finanxe on your home screen to open it like an app and keep your data safe.",
   "Cómo instalar": "How to install",
   "Te tienen que pagar": "People who owe you", "atrasado {0}": "{0} overdue", "cuota {0} de {1}": "installment {0} of {1}",
-  "Registrar pago": "Record payment", "Recordar": "Remind",
+  "Registrar pago": "Record payment", "Compartir": "Share",
   "Cuentas del mes": "This month's bills", "+ Cuenta": "+ Bill",
   "No hay cuentas este mes.": "No bills this month.", "Agregar una cuenta": "Add a bill",
   "Otros gastos de este mes": "Other expenses this month",
@@ -184,12 +194,6 @@ const EN = {
 
   // ---- loans
   "Pagado ✓": "Paid ✓", "Atrasado": "Overdue", "Cuota del mes": "Installment due", "Al día": "Up to date",
-  "Hola, {0}. Te escribo para recordarte el pago de \"{1}\".": "Hi {0}, this is a reminder about the payment for \"{1}\".",
-  "Tienes {0} atrasado, más la cuota {1} de {2} de este mes: en total {3}.": "You have {0} overdue, plus installment {1} of {2} this month: {3} in total.",
-  "Tienes {0} atrasado: en total {1}.": "You have {0} overdue: {1} in total.",
-  "Este mes corresponde la cuota {0} de {1}: {2}.": "This month installment {0} of {1} is due: {2}.",
-  "La próxima cuota ({0} de {1}) es de {2} en {3}.": "The next installment ({0} of {1}) is {2} in {3}.",
-  "Llevas pagado {0} de {1}; quedan {2}. Gracias.": "You've paid {0} of {1}; {2} to go. Thank you.",
   "Mensaje copiado: pégalo en WhatsApp": "Message copied: paste it in WhatsApp", "Copia este mensaje:": "Copy this message:",
   "Anota lo que prestas, en cuotas o para pagar en una fecha, y cada pago que recibes. Así sabes quién está al día.": "Record what you lend, in installments or due on a set date, and each payment you receive. That way you know who's up to date.",
   "+ Nuevo préstamo": "+ New loan", "No tienes préstamos por cobrar.": "You have no loans to collect.",

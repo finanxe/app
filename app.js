@@ -4,7 +4,7 @@ window.FX_STARTED = true;  // check.js: this file was understood by the browser
 // Donations: a Mercado Pago payment link where the donor picks the amount. Empty = the card is not shown. Only a link:
 // the app sends nothing to Mercado Pago.
 const DONATE_URL = "https://link.mercadopago.cl/finanxe";
-const VERSION = "2026.12.28.3";  // written by .githooks/pre-commit: YEAR.MONTH.DAY.N (same as sw.js)
+const VERSION = "2026.12.28.4";  // written by .githooks/pre-commit: YEAR.MONTH.DAY.N (same as sw.js)
 const MONTHS = MONTH_NAMES[LANG];  // i18n.js
 const MONTHS3 = MONTHS.map(m => m.slice(0, 3));
 const $ = (s, el = document) => el.querySelector(s);
@@ -188,14 +188,32 @@ function loanStatus(c, ref = thisYm) {
   return { ...c, repayments: reps, plan: pl, paid_sum, balance, overdue, due_now, month_installment, next_installment, status: est };
 }
 const STATUS_LABEL = { paid: T`Pagado ✓`, overdue: T`Atrasado`, this_month: T`Cuota del mes`, up_to_date: T`Al día` };
+// The message to send someone who owes you: one sentence with the amount due and what it is: which installments (and which
+// of them are late), or, for a loan paid back all at once, when it's due or was due.
 function reminderText(c) {
-  const p = [T`Hola, ${c.person}. Te escribo para recordarte el pago de "${c.description}".`];
-  if (c.overdue > 0) p.push(c.month_installment ? T`Tienes ${clp(c.overdue)} atrasado, más la cuota ${c.month_installment.n} de ${c.installments} de este mes: en total ${clp(c.due_now)}.`
-    : T`Tienes ${clp(c.overdue)} atrasado: en total ${clp(c.due_now)}.`);
-  else if (c.due_now > 0 && c.month_installment) p.push(T`Este mes corresponde la cuota ${c.month_installment.n} de ${c.installments}: ${clp(c.due_now)}.`);
-  else if (c.next_installment) p.push(T`La próxima cuota (${c.next_installment.n} de ${c.installments}) es de ${clp(c.next_installment.amount)} en ${ymIn(c.next_installment.ym)}.`);
-  p.push(T`Llevas pagado ${clp(c.paid_sum)} de ${clp(c.total)}; quedan ${clp(c.balance)}. Gracias.`);
-  return p.join(" ");
+  const n = c.installments, what = c.description;
+  let cum = 0;
+  const open = c.plan.map(([ym, m], k) => ({ k: k + 1, ym, open: (cum += m) > c.paid_sum })).filter(x => x.open);
+  const late = open.filter(x => x.ym < thisYm).map(x => x.k), now = open.find(x => x.ym === thisYm)?.k;
+  const list = ks => new Intl.ListFormat(LOCALE, { type: "conjunction" }).format(ks.map(String));
+  let body = "";
+  if (n === 1) {
+    const ym = c.plan[0][0], amt = clp(c.balance);
+    body = ym < thisYm ? T`Te escribo para recordarte el pago de "${what}" de ${amt}, que venció en ${ymIn(ym)}.`
+      : ym === thisYm ? T`Te escribo para recordarte el pago de "${what}" de ${amt}, que vence este mes.`
+      : T`Te escribo para recordarte el pago de "${what}" de ${amt}, que vence en ${ymIn(ym)}.`;
+  } else if (c.due_now > 0) {
+    const amt = clp(c.due_now);
+    body = !late.length ? T`Te escribo para recordarte el pago de "${what}" de ${amt}, la cuota ${now} de ${n}.`
+      : !now ? (late.length === 1 ? T`Te escribo para recordarte el pago de "${what}" de ${amt}: la cuota ${late[0]} de ${n}, que está atrasada.`
+                                  : T`Te escribo para recordarte el pago de "${what}" de ${amt}: las cuotas ${list(late)} de ${n}, que están atrasadas.`)
+      : late.length === 1 ? T`Te escribo para recordarte el pago de "${what}" de ${amt}: la cuota ${late[0]}, que está atrasada, y la cuota ${now} de ${n}, de este mes.`
+      : T`Te escribo para recordarte el pago de "${what}" de ${amt}: las cuotas ${list(late)}, que están atrasadas, y la cuota ${now} de ${n}, de este mes.`;
+  } else if (c.next_installment) {
+    const x = c.next_installment;
+    body = T`Te escribo para recordarte el pago de "${what}" de ${clp(x.amount)}, la cuota ${x.n} de ${n}, que vence en ${ymIn(x.ym)}.`;
+  }
+  return [T`Hola, ${c.person}.`, body, T`Gracias.`].filter(Boolean).join(" ");
 }
 async function shareText(text) {
   if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) { if (e.name === "AbortError") return; } }
@@ -243,6 +261,8 @@ const ICON_PATHS = {
   pencil: '<path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/>',
   save: '<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/>',
   install: '<rect x="6" y="2.5" width="12" height="19" rx="2"/><path d="M12 7v7M9 11l3 3 3-3"/>',
+  share: '<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.5M8.2 13.2l7.6 4.5"/>',
+  "share-apple": '<path d="M12 15V3M8 7l4-4 4 4"/><path d="M8 10H6a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2"/>',
   lock: '<rect x="4.5" y="10.5" width="15" height="10.5" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/>',
 };
 // background color of each account icon (order = picker order)
@@ -390,6 +410,8 @@ const UA = navigator.userAgent;
 // iPadOS reports itself as a Mac: a Mac with a touch screen is an iPad
 const isIPad = /iPad/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
 const isIOS = isIPad || /iPhone|iPod/.test(UA);
+// the share icon each system uses: Apple's box with an arrow (iPhone, iPad, Mac), the three joined dots elsewhere
+const SHARE_ICON = isIOS || /Macintosh/.test(UA) ? "share-apple" : "share";
 const isMacSafari = !isIOS && /Macintosh/.test(UA) && /Safari\//.test(UA) && !/Chrome|Chromium|Edg|Firefox|OPR/.test(UA);
 const standalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 // Firefox on a computer can't install web apps; everywhere else there is a way (a prompt, or a menu)
@@ -636,7 +658,7 @@ function viewMonth() {
   if (loans.length) {
     h += `<div class="section-title"><h2>${svg("people")} ${T`Te tienen que pagar`}</h2></div><div class="list">` +
       loans.map(c => `<div class="item"><span class="ic c-pink">${svg("people")}</span><span class="nm">${esc(c.person)} · ${clp(c.due_now)}<small>${esc(c.description)}${c.overdue ? ` · <b class="neg">${T`atrasado ${clp(c.overdue)}`}</b>` : c.month_installment ? ` · ${T`cuota ${c.month_installment.n} de ${c.installments}`}` : ""}</small></span>
-        <span class="acts"><button class="btn small in" data-repay="${c.id}">${T`Registrar pago`}</button><button class="btn small" data-remind="${c.id}">${T`Recordar`}</button></span></div>`).join("") + `</div>`;
+        <span class="acts"><button class="btn small in" data-repay="${c.id}">${T`Registrar pago`}</button><button class="btn small" data-remind="${c.id}">${svg(SHARE_ICON)} ${T`Compartir`}</button></span></div>`).join("") + `</div>`;
   }
   h += `<div id="transfers"></div>`;
   setHtml($("#app"), h);
@@ -914,7 +936,7 @@ function loanHtml(c) {
     <div class="lm">${c.installments > 1 ? T`${c.installments} cuotas de ${clp(c.plan[0][1])} desde ${ymIn(c.first_month)}` : T`Un solo pago de ${clp(c.plan[0][1])} en ${ymIn(c.first_month)}`}</div>
     <div class="progress in"><i style="width:${Math.min(100, c.paid_sum / c.total * 100)}%"></i></div>
     <div class="lm" style="margin-top:6px">${T`Pagó <b>${clp(c.paid_sum)}</b> de ${clp(c.total)}`}${c.balance > 0 ? ` · ${T`faltan <b>${clp(c.balance)}</b>`}` : ""}<br>${line}</div>
-    <div class="row-btns">${c.balance > 0 ? `<button class="btn small in" data-repay="${c.id}">${T`Registrar pago`}</button><button class="btn small" data-remind="${c.id}">${T`Recordar`}</button>` : ""}<button class="btn small" data-edit="${c.id}">${T`Editar`}</button></div>
+    <div class="row-btns">${c.balance > 0 ? `<button class="btn small in" data-repay="${c.id}">${T`Registrar pago`}</button><button class="btn small" data-remind="${c.id}">${svg(SHARE_ICON)} ${T`Compartir`}</button>` : ""}<button class="btn small" data-edit="${c.id}">${T`Editar`}</button></div>
     ${c.repayments.length ? `<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">${T`Pagos anotados (${c.repayments.length})`}</summary><div class="repayments">${c.repayments.map(a => `<div><span>${dateCL(a.date)}${a.note ? " · " + esc(a.note) : ""}</span><b>${clp(a.amount)}</b><button class="btn small" data-delrep="${a.id}">${T`Borrar`}</button></div>`).join("")}</div></details>` : ""}
   </div>`;
 }
