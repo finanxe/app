@@ -17,6 +17,7 @@
 </p>
 
 **Abre la app: [go.finanxe.app](https://go.finanxe.app/)**. Se instala en la pantalla de inicio y, después de abrirla una vez, funciona sin internet.
+Para verla con datos de ejemplo, abre la [demostración](https://go.finanxe.app/?demo=es): no guarda nada en tu equipo.
 
 <p align="center"><img src="docs/screenshots/month-es.png" alt="La vista del mes: arriba el ingreso, lo gastado y lo que queda; abajo una tarjeta por cuenta con su monto, su vencimiento y el botón Pagado" width="480"></p>
 

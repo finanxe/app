@@ -5,11 +5,15 @@
 // Data (account names, categories you typed) is never translated.
 
 const LANGS = { es: "Español", en: "English" };
+// The demo (?demo, or ?demo=en): made-up data, and nothing is read from or written to this device, not even the language.
+const DEMO_ARG = (() => { try { const q = new URLSearchParams(location.search); return q.has("demo") ? q.get("demo") : null; } catch { return null; } })();
+const DEMO = DEMO_ARG !== null;
 const LANG = (() => {
+  if (DEMO) return LANGS[DEMO_ARG] ? DEMO_ARG : /^es\b/i.test(navigator.language || "") ? "es" : "en";
   try { const l = localStorage.getItem("fx-lang"); if (LANGS[l]) return l; } catch {}
   return /^es\b/i.test(navigator.language || "") ? "es" : "en";
 })();
-const LANG_CHOSEN = (() => { try { return !!LANGS[localStorage.getItem("fx-lang")]; } catch { return false; } })();
+const LANG_CHOSEN = DEMO || (() => { try { return !!LANGS[localStorage.getItem("fx-lang")]; } catch { return false; } })();
 const LOCALE = LANG === "es" ? "es-CL" : "en-US";
 const MONTH_NAMES = {
   es: ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"],
@@ -28,7 +32,7 @@ function T(strs, ...vals) {
   for (let i = 0; i < vals.length; i++) key += `{${i}}` + strs[i + 1];
   return tr(key).replace(/\{(\d+)\}/g, (m, i) => i < vals.length ? vals[+i] : m);
 }
-function rememberLang(l) { try { localStorage.setItem("fx-lang", l); } catch {} }
+function rememberLang(l) { if (DEMO) return; try { localStorage.setItem("fx-lang", l); } catch {} }
 const langSwitch = () => `<div class="seg" id="lang">${Object.entries(LANGS).map(([k, n]) => `<button data-v="${k}" lang="${k}" class="${k === LANG ? "on" : ""}">${n}</button>`).join("")}</div>`;
 
 // The default categories exist in both languages: "Ahorro" and "Savings" are the same one, so changing
@@ -42,7 +46,8 @@ const catLocal = name => { const p = catPair(name); return p ? p[LANG === "es" ?
 
 const EN = {
   // ---- navigation and common
-  "Mes": "Month", "Resumen": "Summary", "Préstamos": "Loans", "Más": "More",
+  "Mes": "Month", "Resumen": "Summary", "Préstamos": "Loans", "Demostración con datos inventados": "Demo with made-up data", "Usar Finanxe →": "Use Finanxe →",
+  "En la demostración los cambios no se guardan.": "In the demo, changes aren't saved.", "Más": "More",
   "Cerrar": "Close", "Guardar": "Save", "Guardado": "Saved", "Borrar": "Delete", "Borrar {0}": "Delete {0}", "Editar": "Edit",
   "Agregar": "Add", "Atrás": "Back", "Sí": "Yes", "No": "No", "Listo": "Done", "Ahora no": "Not now", "Deshacer": "Undo",
   "Opcional": "Optional", "Nombre": "Name", "Ícono": "Icon", "Idioma": "Language", "a": "to",
@@ -190,7 +195,7 @@ const EN = {
   "te debe <b>{0}</b>": "owes you <b>{0}</b>", "este mes {0}": "this month {0}", "al día": "up to date",
   "Ya pagados ({0})": "Paid off ({0})", "¿Borrar este pago anotado?": "Delete this payment?",
   "Atrasado {0}": "{0} overdue", "cuota {0} de {1} este mes": "installment {0} of {1} this month",
-  "Este mes le toca la cuota {0} de {1}: {2}": "Installment {0} of {1} is due this month: {2}",
+  "Este mes le toca la cuota {0} de {1}: {2}": "Installment {0} of {1} is due this month: {2}", "El pago es este mes: {0}": "The payment is due this month: {0}",
   "Próxima cuota: {0} ({1})": "Next installment: {0} ({1})",
   "{0} cuotas de {1} desde {2}": "{0} installments of {1} from {2}", "Un solo pago de {0} en {1}": "A single payment of {0} in {1}",
   "Pagó <b>{0}</b> de {1}": "Paid <b>{0}</b> of {1}", "faltan <b>{0}</b>": "<b>{0}</b> to go",

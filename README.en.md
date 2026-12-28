@@ -17,6 +17,7 @@
 </p>
 
 **Open the app: [go.finanxe.app](https://go.finanxe.app/)**. It installs to the home screen and, once opened, works offline.
+To see it with sample data, open the [demo](https://go.finanxe.app/?demo=en): it doesn't save anything on your device.
 
 <p align="center"><img src="docs/screenshots/month-en.png" alt="The month view: income, spending and what's left at the top, then one card per bill with its amount, due date and a Paid button" width="480"></p>
 

@@ -4,7 +4,7 @@ window.FX_STARTED = true;  // check.js: this file was understood by the browser
 // Donations: a Mercado Pago payment link where the donor picks the amount. Empty = the card is not shown. Only a link:
 // the app sends nothing to Mercado Pago.
 const DONATE_URL = "https://link.mercadopago.cl/finanxe";
-const VERSION = "2026.12.28.1";  // written by .githooks/pre-commit: YEAR.MONTH.DAY.N (same as sw.js)
+const VERSION = "2026.12.28.2";  // written by .githooks/pre-commit: YEAR.MONTH.DAY.N (same as sw.js)
 const MONTHS = MONTH_NAMES[LANG];  // i18n.js
 const MONTHS3 = MONTHS.map(m => m.slice(0, 3));
 const $ = (s, el = document) => el.querySelector(s);
@@ -50,11 +50,13 @@ const store = {
     return this.db;
   },
   async get() {
+    if (DEMO) return demoData(LANG, thisYm);
     const db = await this.open();
     if (!db) { const s = localStorage.getItem("finanxe"); return s ? JSON.parse(s) : null; }
     return new Promise(res => { const q = db.transaction("kv").objectStore("kv").get("data"); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); });
   },
   async put(v) {
+    if (DEMO) return;
     const db = await this.open();
     if (!db) { localStorage.setItem("finanxe", JSON.stringify(v)); return; }
     // "strict": written to disk before it counts as saved, so a power cut right after saving loses nothing
@@ -83,10 +85,22 @@ function catId(name) {
 }
 let saving = Promise.resolve();
 function save() {
+  if (DEMO) { demoUndo(); return Promise.resolve(); }
   D.modified_at = new Date().toISOString();
   saving = saving.then(() => store.put(D)).catch(e => toast(T`No se pudo guardar: ${e.message}`));
   if (!save.persist && navigator.storage?.persist) { save.persist = true; navigator.storage.persist().catch(() => {}); }
   return saving;
+}
+
+// The demo lets people open every screen and form, but a change is undone right away: the data goes back to the demo's,
+// once whatever was running finishes (so the code that saved never finds its data gone halfway through).
+function demoUndo() {
+  clearTimeout(demoUndo.h);
+  demoUndo.h = setTimeout(() => {
+    D = normalizeData(demoData(LANG, thisYm));
+    if ($("dialog.sheet[open]")) closeSheet();
+    render(); toast(T`En la demostración los cambios no se guardan.`);
+  }, 0);
 }
 
 // ---------------------------------------------------------------- queries
@@ -427,6 +441,7 @@ function tour(i = 0) {
 // language: chosen once (first screen) and kept on the device and in the data; switch any time in More
 async function chooseLang(l) {
   if (!LANGS[l]) return;
+  if (DEMO) { if (l !== LANG) location.search = "?demo=" + l; return; }
   rememberLang(l); state.langPicked = true;
   if (D && D.lang !== l) { D.lang = l; await save(); }
   if (l !== LANG) location.reload();
@@ -594,7 +609,7 @@ function viewMonth() {
   // backup and install reminders are about the device, not the month: only in the current month
   if (ym === thisYm && D.payments.length >= 5 && (daysSinceBackup == null || daysSinceBackup >= 30) && !(iosMove() && !localStorage.getItem("fx-no-install")))
     notes.backup = `<div class="banner"><span class="ic c-white">${svg("save")}</span><span class="t">${daysSinceBackup == null ? T`Aún no guardas una copia de tus datos.` : T`Hace ${daysSinceBackup} días que no guardas una copia.`} ${T`Si se pierde o cambias la tablet, la copia te salva.`}</span><button class="btn small dark" id="backup">${T`Guardar copia`}</button></div>`;
-  if (ym === thisYm && !standalone() && !localStorage.getItem("fx-no-install"))
+  if (ym === thisYm && !DEMO && !standalone() && !localStorage.getItem("fx-no-install"))
     notes.install = `<div class="banner" style="background:var(--paper)"><span class="ic c-white">${svg("install")}</span><span class="t">${iosMove() ? T`En iPhone y iPad, la app instalada empieza vacía: no ve lo que anotaste aquí en el navegador. Guarda una copia, instala Finanxe y abre la copia en la app.` : T`Instala Finanxe en tu pantalla de inicio para abrirla como una app y que tus datos queden seguros.`}</span>${iosMove() ? `<button class="btn small" id="backup2">${T`Guardar copia`}</button>` : ""}<button class="btn small primary" id="install">${T`Cómo instalar`}</button><button class="btn small" id="noinstall">${T`Ahora no`}</button></div>`;
   const pym = ymAdd(ym, -1), skipped = (a, m) => { const p = pay(a.id, m); return p && !p.paid && p.amount === 0; };
   const prevLeft = D.due_next && pym >= firstMonth() ? activeAccounts(pym).filter(a => !a.is_savings && !a.one_off && !skipped(a, pym)).map(a => ({ a, di: dueInfo(a, pym), prev: true })).filter(x => x.di && x.di.cls !== "auto") : [];
@@ -890,8 +905,9 @@ function viewLoans() {
   });
 }
 function loanHtml(c) {
-  const line = c.balance <= 0 ? T`Pagado ✓` : c.overdue ? `<b class="neg">${T`Atrasado ${clp(c.overdue)}`}</b>${c.month_installment ? ` · ${T`cuota ${c.month_installment.n} de ${c.installments} este mes`}` : ""}`
-    : c.due_now ? T`Este mes le toca la cuota ${c.month_installment?.n} de ${c.installments}: ${clp(c.due_now)}` : c.next_installment ? T`Próxima cuota: ${ymLabel(c.next_installment.ym)} (${clp(c.next_installment.amount)})` : "";
+  const line = c.balance <= 0 ? T`Pagado ✓` : c.overdue ? `<b class="neg">${T`Atrasado ${clp(c.overdue)}`}</b>${c.month_installment && c.installments > 1 ? ` · ${T`cuota ${c.month_installment.n} de ${c.installments} este mes`}` : ""}`
+    : c.due_now && c.installments === 1 ? T`El pago es este mes: ${clp(c.due_now)}`
+    : c.due_now ? T`Este mes le toca la cuota ${c.month_installment?.n} de ${c.installments}: ${clp(c.due_now)}` : c.next_installment && c.installments > 1 ? T`Próxima cuota: ${ymLabel(c.next_installment.ym)} (${clp(c.next_installment.amount)})` : "";
   return `<div class="loan"><div class="lt"><span>${esc(c.description)}</span><span class="status ${c.status}">${STATUS_LABEL[c.status]}</span></div>
     <div class="lm">${c.installments > 1 ? T`${c.installments} cuotas de ${clp(c.plan[0][1])} desde ${ymIn(c.first_month)}` : T`Un solo pago de ${clp(c.plan[0][1])} en ${ymIn(c.first_month)}`}</div>
     <div class="progress in"><i style="width:${Math.min(100, c.paid_sum / c.total * 100)}%"></i></div>
@@ -1206,6 +1222,7 @@ function viewMore() {
   if ($("#install")) $("#install").onclick = howToInstall;
   $("#savename").onclick = () => { D.owner_name = $("#name").value.trim(); save(); render(); toast(T`Guardado`); };
   $("#reset").onclick = async () => {
+    if (DEMO) return demoUndo();
     if (!confirm(T`¿Borrar TODOS tus datos de esta tablet? No se puede deshacer.`)) return;
     const word = T`BORRAR`;
     if (prompt(T`Para confirmar escribe ${word}`) !== word) return toast(T`No se borró nada`);
@@ -1871,6 +1888,7 @@ $("#filein").onchange = async e => {
   if (window.FX_UNSUPPORTED) return;  // check.js already explained that this browser can't run the app
   document.documentElement.lang = LANG;
   $$("[data-t]").forEach(el => el.textContent = tr(el.dataset.t));
+  if (DEMO) $("#demobar").hidden = false;
   D = await store.get();
   if (D) {
     migrateData(D);
