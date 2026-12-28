@@ -4,7 +4,7 @@ window.FX_STARTED = true;  // check.js: this file was understood by the browser
 // Donations: a Mercado Pago payment link where the donor picks the amount. Empty = the card is not shown. Only a link:
 // the app sends nothing to Mercado Pago.
 const DONATE_URL = "https://link.mercadopago.cl/finanxe";
-const VERSION = "2026.12.28.4";  // written by .githooks/pre-commit: YEAR.MONTH.DAY.N (same as sw.js)
+const VERSION = "2026.12.28.5";  // written by .githooks/pre-commit: YEAR.MONTH.DAY.N (same as sw.js)
 const MONTHS = MONTH_NAMES[LANG];  // i18n.js
 const MONTHS3 = MONTHS.map(m => m.slice(0, 3));
 const $ = (s, el = document) => el.querySelector(s);
@@ -188,8 +188,8 @@ function loanStatus(c, ref = thisYm) {
   return { ...c, repayments: reps, plan: pl, paid_sum, balance, overdue, due_now, month_installment, next_installment, status: est };
 }
 const STATUS_LABEL = { paid: T`Pagado ✓`, overdue: T`Atrasado`, this_month: T`Cuota del mes`, up_to_date: T`Al día` };
-// The message to send someone who owes you: one sentence with the amount due and what it is: which installments (and which
-// of them are late), or, for a loan paid back all at once, when it's due or was due.
+// The message to send someone who owes you: one sentence with the amount and what it's for, then which installments (and which
+// of them are late), or, for a loan paid back all at once, the month it was promised for (a past month says it's late, kindly).
 function reminderText(c) {
   const n = c.installments, what = c.description;
   let cum = 0;
@@ -199,19 +199,18 @@ function reminderText(c) {
   let body = "";
   if (n === 1) {
     const ym = c.plan[0][0], amt = clp(c.balance);
-    body = ym < thisYm ? T`Te escribo para recordarte el pago de "${what}" de ${amt}, que venció en ${ymIn(ym)}.`
-      : ym === thisYm ? T`Te escribo para recordarte el pago de "${what}" de ${amt}, que vence este mes.`
-      : T`Te escribo para recordarte el pago de "${what}" de ${amt}, que vence en ${ymIn(ym)}.`;
+    body = ym === thisYm ? T`Te recuerdo el pago de ${amt} por "${what}", comprometido para este mes.`
+      : T`Te recuerdo el pago de ${amt} por "${what}", comprometido para ${ymIn(ym)}.`;
   } else if (c.due_now > 0) {
     const amt = clp(c.due_now);
-    body = !late.length ? T`Te escribo para recordarte el pago de "${what}" de ${amt}, la cuota ${now} de ${n}.`
-      : !now ? (late.length === 1 ? T`Te escribo para recordarte el pago de "${what}" de ${amt}: la cuota ${late[0]} de ${n}, que está atrasada.`
-                                  : T`Te escribo para recordarte el pago de "${what}" de ${amt}: las cuotas ${list(late)} de ${n}, que están atrasadas.`)
-      : late.length === 1 ? T`Te escribo para recordarte el pago de "${what}" de ${amt}: la cuota ${late[0]}, que está atrasada, y la cuota ${now} de ${n}, de este mes.`
-      : T`Te escribo para recordarte el pago de "${what}" de ${amt}: las cuotas ${list(late)}, que están atrasadas, y la cuota ${now} de ${n}, de este mes.`;
+    body = !late.length ? T`Te recuerdo el pago de ${amt} por "${what}", la cuota ${now} de ${n}.`
+      : !now ? (late.length === 1 ? T`Te recuerdo el pago de ${amt} por "${what}": la cuota ${late[0]} de ${n}, que está atrasada.`
+                                  : T`Te recuerdo el pago de ${amt} por "${what}": las cuotas ${list(late)} de ${n}, que están atrasadas.`)
+      : late.length === 1 ? T`Te recuerdo el pago de ${amt} por "${what}": la cuota ${late[0]}, que está atrasada, y la cuota ${now} de ${n}, de este mes.`
+      : T`Te recuerdo el pago de ${amt} por "${what}": las cuotas ${list(late)}, que están atrasadas, y la cuota ${now} de ${n}, de este mes.`;
   } else if (c.next_installment) {
     const x = c.next_installment;
-    body = T`Te escribo para recordarte el pago de "${what}" de ${clp(x.amount)}, la cuota ${x.n} de ${n}, que vence en ${ymIn(x.ym)}.`;
+    body = T`Te recuerdo el pago de ${clp(x.amount)} por "${what}", la cuota ${x.n} de ${n}, comprometida para ${ymIn(x.ym)}.`;
   }
   return [T`Hola, ${c.person}.`, body, T`Gracias.`].filter(Boolean).join(" ");
 }
