@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="https://go.finanxe.app/"><img src="docs/badges/en/app.svg" alt="app: go.finanxe.app"></a>
-  <img src="docs/badges/en/offline.svg" alt="works: offline">
+  <img src="docs/badges/en/offline.svg" alt="offline: once opened">
   <img src="docs/badges/en/privacy.svg" alt="your data: only on your device">
   <img src="docs/badges/en/dependencies.svg" alt="dependencies: none">
   <img src="docs/badges/en/languages.svg" alt="languages: Spanish · English">
@@ -16,7 +16,7 @@
   <a href="LICENSE"><img src="docs/badges/en/license.svg" alt="license: AGPL-3.0-or-later"></a>
 </p>
 
-**Open the app: [go.finanxe.app](https://go.finanxe.app/)**. It installs to the home screen and works offline.
+**Open the app: [go.finanxe.app](https://go.finanxe.app/)**. It installs to the home screen and, once opened, works offline.
 
 <p align="center"><img src="docs/screenshots/month-en.png" alt="The month view: income, spending and what's left at the top, then one card per bill with its amount, due date and a Paid button" width="480"></p>
 
@@ -55,8 +55,8 @@ almost everything you need: how much you spend, whether it's going up, and how m
   what's coming due.
 - **Better habits, not more work.** Small nudges instead of rules: a savings goal with a date, a short monthly review
   that suggests saving a bit more, and an optional 50/30/20 guide.
-- **Light and lasting.** Plain web files with no dependencies, which open fast, work offline and will still run years
-  from now.
+- **Light and lasting.** Plain web files with no dependencies, which open fast, work offline once opened and will
+  still run years from now.
 
 **Non-goals.** Finanxe doesn't track daily expenses, connect to banks, sync between devices or give financial advice.
 Those are deliberate choices to keep it small and private.

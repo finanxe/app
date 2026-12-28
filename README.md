@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="https://go.finanxe.app/"><img src="docs/badges/app.svg" alt="app: go.finanxe.app"></a>
-  <img src="docs/badges/offline.svg" alt="funciona: sin internet">
+  <img src="docs/badges/offline.svg" alt="sin internet: tras abrirla una vez">
   <img src="docs/badges/privacy.svg" alt="tus datos: solo en tu equipo">
   <img src="docs/badges/dependencies.svg" alt="dependencias: ninguna">
   <img src="docs/badges/languages.svg" alt="idiomas: español · inglés">
@@ -16,7 +16,7 @@
   <a href="LICENSE"><img src="docs/badges/license.svg" alt="licencia: AGPL-3.0-or-later"></a>
 </p>
 
-**Abre la app: [go.finanxe.app](https://go.finanxe.app/)**. Se instala en la pantalla de inicio y funciona sin internet.
+**Abre la app: [go.finanxe.app](https://go.finanxe.app/)**. Se instala en la pantalla de inicio y, después de abrirla una vez, funciona sin internet.
 
 <p align="center"><img src="docs/screenshots/month-es.png" alt="La vista del mes: arriba el ingreso, lo gastado y lo que queda; abajo una tarjeta por cuenta con su monto, su vencimiento y el botón Pagado" width="480"></p>
 
@@ -56,8 +56,8 @@ gastas, si va subiendo y cuánto te queda para ahorrar.
   que está por vencer.
 - **Mejores hábitos, no más trabajo.** Pequeños empujones en vez de reglas: una meta de ahorro con fecha, un cierre de
   mes que sugiere ahorrar un poco más y una guía 50/30/20 opcional.
-- **Liviana y duradera.** Archivos web simples, sin dependencias, que abren rápido, funcionan sin internet y van a
-  seguir funcionando en años.
+- **Liviana y duradera.** Archivos web simples, sin dependencias, que abren rápido, funcionan sin internet después
+  de abrirlas una vez y van a seguir funcionando en años.
 
 **Lo que no es.** Finanxe no registra gastos del día a día, no se conecta a bancos, no sincroniza entre equipos ni da
 consejos financieros. Son decisiones a propósito, para que siga siendo pequeña y privada.

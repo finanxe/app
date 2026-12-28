@@ -1,9 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="140" height="20" role="img" aria-label="funciona: sin internet">
-<title>funciona: sin internet</title>
-<rect width="140" height="20" fill="#000"/>
-<rect x="61" y="2" width="77" height="16" fill="#7df9c7"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="20" role="img" aria-label="sin internet: tras abrirla una vez">
+<title>sin internet: tras abrirla una vez</title>
+<rect width="200" height="20" fill="#000"/>
+<rect x="75" y="2" width="123" height="16" fill="#7df9c7"/>
 <g font-family="Verdana,DejaVu Sans,Geneva,sans-serif" font-size="11" text-anchor="middle">
-<text x="30.5" y="14" fill="#fff" textLength="47" lengthAdjust="spacingAndGlyphs">funciona</text>
-<text x="99.5" y="14" fill="#000" font-weight="bold" textLength="65" lengthAdjust="spacingAndGlyphs">sin internet</text>
+<text x="37.5" y="14" fill="#fff" textLength="61" lengthAdjust="spacingAndGlyphs">sin internet</text>
+<text x="136.5" y="14" fill="#000" font-weight="bold" textLength="111" lengthAdjust="spacingAndGlyphs">tras abrirla una vez</text>
 </g>
 </svg>

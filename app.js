@@ -4,7 +4,7 @@ window.FX_STARTED = true;  // check.js: this file was understood by the browser
 // Donations: a Mercado Pago payment link where the donor picks the amount. Empty = the card is not shown. Only a link:
 // the app sends nothing to Mercado Pago.
 const DONATE_URL = "https://link.mercadopago.cl/finanxe";
-const VERSION = "2026.12.21.6";  // written by .githooks/pre-commit: YEAR.MONTH.DAY.N (same as sw.js)
+const VERSION = "2026.12.27.1";  // written by .githooks/pre-commit: YEAR.MONTH.DAY.N (same as sw.js)
 const MONTHS = MONTH_NAMES[LANG];  // i18n.js
 const MONTHS3 = MONTHS.map(m => m.slice(0, 3));
 const $ = (s, el = document) => el.querySelector(s);
@@ -1178,7 +1178,7 @@ function viewMore() {
   ${budgetCard()}
   ${banksCard()}
   <div style="height:22px"></div>
-  ${standalone() ? "" : `<div class="card"><h2>${svg("install")} ${T`Instalar en la pantalla de inicio`}</h2><p class="sub">${T`Así se abre como una app, funciona sin internet y tus datos quedan más seguros.`}</p>
+  ${standalone() ? "" : `<div class="card"><h2>${svg("install")} ${T`Instalar en la pantalla de inicio`}</h2><p class="sub">${T`Así se abre como una app, tus datos quedan más seguros y, después de abrirla una vez, funciona sin internet.`}</p>
     <button class="btn primary" id="install">${installEvt ? T`Instalar ahora` : T`Ver cómo instalar`}</button></div>`}
   <div class="card"><h2>${T`Idioma`}</h2>${langSwitch()}</div>
   <div class="card"><h2>${T`Ayuda`}</h2><p class="sub">${T`Un recorrido corto por lo principal.`}</p><button class="btn" id="tour">${T`Ver cómo se usa`}</button></div>
@@ -1293,7 +1293,7 @@ function installSteps() {
 function installWhy() {
   return `<ul class="install-why">
     <li>${svg("install")}<span>${T`Se abre con su ícono, como cualquier app.`}</span></li>
-    <li>${svg("calendar")}<span>${T`Funciona sin internet.`}</span></li>
+    <li>${svg("calendar")}<span>${T`Después de abrirla una vez, funciona sin internet.`}</span></li>
     <li>${svg("lock")}<span>${isIOS ? (isIPad ? T`Tus datos quedan a salvo: si solo usas el navegador, el iPad puede borrarlos cuando pasan días sin abrirla.` : T`Tus datos quedan a salvo: si solo usas el navegador, el iPhone puede borrarlos cuando pasan días sin abrirla.`) : T`Tus datos quedan más protegidos.`}</span></li></ul>`;
 }
 function viewInstallFirst() {

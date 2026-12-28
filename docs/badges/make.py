@@ -9,7 +9,7 @@ from xml.sax.saxutils import escape
 
 BADGES = [  # file, (label, message) in Spanish, the same in English, colour (app.css: --c-in, --c-save, --yellow, --page, --c-out)
     ("app", ("app", "go.finanxe.app"), ("app", "go.finanxe.app"), "#9bd3ff"),
-    ("offline", ("funciona", "sin internet"), ("works", "offline"), "#7df9c7"),
+    ("offline", ("sin internet", "tras abrirla una vez"), ("offline", "once opened"), "#7df9c7"),
     ("privacy", ("tus datos", "solo en tu equipo"), ("your data", "only on your device"), "#ffd23f"),
     ("dependencies", ("dependencias", "ninguna"), ("dependencies", "none"), "#fff4d6"),
     ("languages", ("idiomas", "español · inglés"), ("languages", "Spanish · English"), "#9bd3ff"),
