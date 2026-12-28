@@ -4,7 +4,7 @@ window.FX_STARTED = true;  // check.js: this file was understood by the browser
 // Donations: a Mercado Pago payment link where the donor picks the amount. Empty = the card is not shown. Only a link:
 // the app sends nothing to Mercado Pago.
 const DONATE_URL = "https://link.mercadopago.cl/finanxe";
-const VERSION = "2026.12.27.1";  // written by .githooks/pre-commit: YEAR.MONTH.DAY.N (same as sw.js)
+const VERSION = "2026.12.27.2";  // written by .githooks/pre-commit: YEAR.MONTH.DAY.N (same as sw.js)
 const MONTHS = MONTH_NAMES[LANG];  // i18n.js
 const MONTHS3 = MONTHS.map(m => m.slice(0, 3));
 const $ = (s, el = document) => el.querySelector(s);

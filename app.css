@@ -57,6 +57,9 @@ input, select { font: inherit; font-size: 20px; color: #000; border: var(--bw) s
 input:focus, select:focus { outline: none; box-shadow: var(--sh-sm); background: #fffbe6; }
 input::placeholder { color: #777; font-style: italic; }
 .money { font-family: var(--mono); font-weight: 800; text-align: right; }
+/* Upright, not italic: right-aligned, an italic last digit leans past the field's text area and the browser cuts it
+   ("$0" looked clipped on Android). The gray already says it's only a hint. */
+.money::placeholder { font-style: normal; }
 .field { display: grid; gap: 6px; margin-bottom: 16px; }
 .field > span { font-weight: 800; font-size: 17px; }
 .field small { color: #444; font-size: 15px; }
