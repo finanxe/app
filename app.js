@@ -4,7 +4,7 @@ window.FX_STARTED = true;  // check.js: this file was understood by the browser
 // Donations: a Mercado Pago payment link where the donor picks the amount. Empty = the card is not shown. Only a link:
 // the app sends nothing to Mercado Pago.
 const DONATE_URL = "https://link.mercadopago.cl/finanxe";
-const VERSION = "2026.12.27.2";  // written by .githooks/pre-commit: YEAR.MONTH.DAY.N (same as sw.js)
+const VERSION = "2026.12.28.1";  // written by .githooks/pre-commit: YEAR.MONTH.DAY.N (same as sw.js)
 const MONTHS = MONTH_NAMES[LANG];  // i18n.js
 const MONTHS3 = MONTHS.map(m => m.slice(0, 3));
 const $ = (s, el = document) => el.querySelector(s);
@@ -130,7 +130,7 @@ function goalStatus(a, ym) {
 }
 function goalText(g) {
   const pc = Math.min(100, Math.round(g.saved / g.total * 100));
-  return T`Llevas ${clp(g.saved)} de ${clp(g.total)} (${pc}%)` + " · " + (g.done ? T`¡meta cumplida! ✓` : g.late ? T`la fecha pasó, faltan ${clp(g.total - g.saved)}`
+  return T`Llevas ${clp(g.saved)} de ${clp(g.total)} (${pc}%)` + " · " + (g.done ? T`meta cumplida ✓` : g.late ? T`la fecha pasó, faltan ${clp(g.total - g.saved)}`
     : g.need && g.ym ? T`aparta ${clp(g.need)} al mes hasta ${ymIn(g.ym)}` : T`faltan ${clp(g.total - g.saved)}`);
 }
 const goalBar = g => `<div class="progress goalbar"><i style="width:${Math.max(0, Math.min(100, Math.round(g.saved / g.total * 100)))}%"></i></div>`;
@@ -171,14 +171,14 @@ function loanStatus(c, ref = thisYm) {
   const est = balance <= 0 ? "paid" : overdue > 0 ? "overdue" : due_now > 0 ? "this_month" : "up_to_date";
   return { ...c, repayments: reps, plan: pl, paid_sum, balance, overdue, due_now, month_installment, next_installment, status: est };
 }
-const STATUS_LABEL = { paid: T`Pagó todo ✓`, overdue: T`Atrasado`, this_month: T`Cuota del mes`, up_to_date: T`Al día` };
+const STATUS_LABEL = { paid: T`Pagado ✓`, overdue: T`Atrasado`, this_month: T`Cuota del mes`, up_to_date: T`Al día` };
 function reminderText(c) {
-  const p = [T`¡Hola ${c.person}! Te recuerdo lo de "${c.description}".`];
+  const p = [T`Hola, ${c.person}. Te escribo para recordarte el pago de "${c.description}".`];
   if (c.overdue > 0) p.push(c.month_installment ? T`Tienes ${clp(c.overdue)} atrasado, más la cuota ${c.month_installment.n} de ${c.installments} de este mes: en total ${clp(c.due_now)}.`
     : T`Tienes ${clp(c.overdue)} atrasado: en total ${clp(c.due_now)}.`);
   else if (c.due_now > 0 && c.month_installment) p.push(T`Este mes corresponde la cuota ${c.month_installment.n} de ${c.installments}: ${clp(c.due_now)}.`);
   else if (c.next_installment) p.push(T`La próxima cuota (${c.next_installment.n} de ${c.installments}) es de ${clp(c.next_installment.amount)} en ${ymIn(c.next_installment.ym)}.`);
-  p.push(T`Llevas pagado ${clp(c.paid_sum)} de ${clp(c.total)}; quedan ${clp(c.balance)}. ¡Gracias!`);
+  p.push(T`Llevas pagado ${clp(c.paid_sum)} de ${clp(c.total)}; quedan ${clp(c.balance)}. Gracias.`);
   return p.join(" ");
 }
 async function shareText(text) {
@@ -406,7 +406,7 @@ function tour(i = 0) {
   const steps = [
     ["calendar", T`Anota lo que pagas`, T`En <b>Mes</b> está cada cuenta. Escribe cuánto pagaste y toca <b>Pagado</b>. El número en gris es lo del mes pasado: si es igual, solo toca <b>Pagado</b>.`],
     ["chart", T`Mira cómo vas`, T`Arriba ves tu <b>ingreso</b>, lo que <b>gastaste</b> y lo que <b>te queda</b>. En <b>Resumen</b> comparas con otros meses y ves en qué se te va más.`],
-    ["people", T`Si alguien te debe`, T`En <b>Préstamos</b> anota lo que alguien compró con tu tarjeta y cada cuota que te devuelve. Así sabes quién está al día.`],
+    ["people", T`Lo que prestas`, T`En <b>Préstamos</b> anota lo que prestas, en cuotas o para pagar en una fecha, y cada pago que recibes. Así sabes quién está al día.`],
     ["save", T`Guarda una copia`, T`Lo que anotas vive <b>solo en esta tablet</b>. Si se pierde, se rompe o se borra, solo una copia te lo devuelve.`, [
       T`<b>Más → Guardar copia</b> crea un archivo con todo.`,
       T`Guárdalo <b>fuera de la tablet</b>: Drive, iCloud, WhatsApp o correo.`,
@@ -417,7 +417,7 @@ function tour(i = 0) {
     ${list ? `<ol class="tour-list">${list.map(x => `<li>${x}</li>`).join("")}</ol>` : ""}
     <div class="steps">${steps.map((_, k) => `<i class="${k <= i ? "on" : ""}"></i>`).join("")}</div>
     <div class="row-btns">${i ? `<button class="btn" id="tback">${T`Atrás`}</button>` : `<button class="btn" id="tskip">${T`Saltar`}</button>`}
-      <button class="btn primary" style="flex:1" id="tnext">${last ? T`¡Entendido!` : T`Siguiente`}</button></div></div>`, sh => {
+      <button class="btn primary" style="flex:1" id="tnext">${last ? T`Entendido` : T`Siguiente`}</button></div></div>`, sh => {
     $("#tnext", sh).onclick = () => last ? closeSheet() : tour(i + 1);
     if ($("#tback", sh)) $("#tback", sh).onclick = () => tour(i - 1);
     if ($("#tskip", sh)) $("#tskip", sh).onclick = closeSheet;
@@ -464,7 +464,7 @@ function viewWelcome() {
   } else {
     h += `<div class="card"><h1>${T`¿Cuál es tu ingreso mensual?`}</h1><p class="sub">${T`Tu sueldo u otros ingresos. Sirve para saber cuánto te queda. Puedes dejarlo en blanco.`}</p>
       <div class="field"><input id="income" class="money" inputmode="numeric" placeholder="$0" value="${state.income_amt ? clp(state.income_amt) : ""}"></div>
-      <div class="row-btns"><button class="btn" id="back">${T`Atrás`}</button><button class="btn primary" style="flex:1" id="next">${T`¡Listo!`}</button></div></div>`;
+      <div class="row-btns"><button class="btn" id="back">${T`Atrás`}</button><button class="btn primary" style="flex:1" id="next">${T`Empezar`}</button></div></div>`;
   }
   setHtml($("#app"), h + "</div>");
   if ($("#back")) $("#back").onclick = () => { state.step--; render(); };
@@ -572,7 +572,7 @@ function reviewCard(ym) {
   const savs = activeAccounts(ym).filter(a => a.is_savings), step = inc ? Math.max(5000, Math.round(inc * 0.01 / 5000) * 5000) : 10000;
   const m = monIn(+prev.slice(5) - 1), now_ = monIn(+ym.slice(5) - 1);
   const vs = dp ? ` (${dp > 0 ? "▲" : "▼"} ${T`${Math.abs(dp)}% vs ${monIn(+ymAdd(prev, -1).slice(5) - 1)}`})` : "";
-  const savedTxt = !saved ? T`no guardaste nada` : sp != null ? T`guardaste <b>${clp(saved)}</b>, el ${sp}% de tu ingreso` : T`guardaste <b>${clp(saved)}</b>`;
+  const savedTxt = !saved ? T`no ahorraste` : sp != null ? T`guardaste <b>${clp(saved)}</b>, el ${sp}% de tu ingreso` : T`guardaste <b>${clp(saved)}</b>`;
   return `<div class="card review" id="review"><h2>${T`Cómo te fue en ${m}`}</h2>
     <p>${T`Gastaste <b>${clp(spent)}</b>${vs} y ${savedTxt}.`}</p>
     ${savs.map(a => ({ a, g: goalStatus(a, ym) })).filter(x => x.g).map(x => `<p><b>${esc(x.a.name)}:</b> ${goalText(x.g)}${goalBar(x.g)}</p>`).join("")}
@@ -743,7 +743,7 @@ function paintSummary() {
       <div class="sbox"><div class="k">${T`Gastaste`}</div><div class="v">${clp(total)}</div><div class="d">${unrecordedN ? T`faltan ${unrecordedN} por anotar` : d != null && total && prevTot ? T`${`<span class="${d > 0 ? "up" : "down"}">${d > 0 ? "▲" : "▼"} ${Math.abs(d).toFixed(0)}%</span>`} vs mes pasado` : T`este mes`}${saved ? `<br>${svg("savings")} ${T`guardaste ${clp(saved)}`}` : ""}</div></div>
       <div class="sbox"><div class="k">${T`Te queda`}</div><div class="v ${leftOver < 0 ? "neg" : ""}">${clp(leftOver)}</div><div class="d">${leftOver < 0 ? T`gastaste más que tu ingreso` : ""}</div></div>
       ${expected ? `<div class="paidbar"><div class="progress"><i style="width:${expected ? Math.min(100, paid_sum / expected * 100) : 0}%"></i></div>
-      <div class="progress-label"><span>${T`Pagado ${clp(paid_sum)} de ~${clp(expected)}`}</span><span>${left ? (left > 1 ? T`faltan ${left} cuentas` : T`falta 1 cuenta`) : T`¡todo pagado! ✓`}</span></div></div>` : ""}
+      <div class="progress-label"><span>${T`Pagado ${clp(paid_sum)} de ~${clp(expected)}`}</span><span>${left ? (left > 1 ? T`faltan ${left} cuentas` : T`falta 1 cuenta`) : T`todo pagado ✓`}</span></div></div>` : ""}
     </div>`);
   paintBudget();
   paintTransfers();
@@ -869,9 +869,9 @@ function viewLoans() {
   const all = D.purchases.filter(c => c.person).map(c => loanStatus(c));
   const active = all.filter(c => c.balance > 0), paidOff = all.filter(c => c.balance <= 0);
   const byPerson = {}; active.forEach(c => (byPerson[c.person] ||= []).push(c));
-  let h = `<h1>${T`Préstamos`}</h1><p class="sub">${T`Cuando alguien compra con tu tarjeta y te lo va pagando en cuotas. Anota la compra y cada pago que te hagan: así sabes quién está al día.`}</p>
-    <button class="btn primary big" id="newloan">${T`+ Le presté mi tarjeta a alguien`}</button><div style="height:22px"></div>`;
-  if (!active.length) h += `<div class="card empty"><div class="e">${svg("people")}</div><p>${T`Nadie te debe nada.`}</p></div>`;
+  let h = `<h1>${T`Préstamos`}</h1><p class="sub">${T`Anota lo que prestas, en cuotas o para pagar en una fecha, y cada pago que recibes. Así sabes quién está al día.`}</p>
+    <button class="btn primary big" id="newloan">${T`+ Nuevo préstamo`}</button><div style="height:22px"></div>`;
+  if (!active.length) h += `<div class="card empty"><div class="e">${svg("people")}</div><p>${T`No tienes préstamos por cobrar.`}</p></div>`;
   h += Object.keys(byPerson).sort().map(p => {
     const cs = byPerson[p], owed = sum(cs.map(c => c.balance)), overdueSum = sum(cs.map(c => c.overdue)), month = sum(cs.map(c => c.due_now));
     return `<div class="person"><div class="ph"><span class="pn">${esc(p)}</span><span>${T`te debe <b>${clp(owed)}</b>`}</span>
@@ -890,10 +890,10 @@ function viewLoans() {
   });
 }
 function loanHtml(c) {
-  const line = c.balance <= 0 ? T`Pagó todo ✓` : c.overdue ? `<b class="neg">${T`Atrasado ${clp(c.overdue)}`}</b>${c.month_installment ? ` · ${T`cuota ${c.month_installment.n} de ${c.installments} este mes`}` : ""}`
+  const line = c.balance <= 0 ? T`Pagado ✓` : c.overdue ? `<b class="neg">${T`Atrasado ${clp(c.overdue)}`}</b>${c.month_installment ? ` · ${T`cuota ${c.month_installment.n} de ${c.installments} este mes`}` : ""}`
     : c.due_now ? T`Este mes le toca la cuota ${c.month_installment?.n} de ${c.installments}: ${clp(c.due_now)}` : c.next_installment ? T`Próxima cuota: ${ymLabel(c.next_installment.ym)} (${clp(c.next_installment.amount)})` : "";
   return `<div class="loan"><div class="lt"><span>${esc(c.description)}</span><span class="status ${c.status}">${STATUS_LABEL[c.status]}</span></div>
-    <div class="lm">${c.installments > 1 ? T`${c.installments} cuotas de ${clp(c.plan[0][1])} desde ${ymIn(c.first_month)}` : T`1 cuota de ${clp(c.plan[0][1])} en ${ymIn(c.first_month)}`}</div>
+    <div class="lm">${c.installments > 1 ? T`${c.installments} cuotas de ${clp(c.plan[0][1])} desde ${ymIn(c.first_month)}` : T`Un solo pago de ${clp(c.plan[0][1])} en ${ymIn(c.first_month)}`}</div>
     <div class="progress in"><i style="width:${Math.min(100, c.paid_sum / c.total * 100)}%"></i></div>
     <div class="lm" style="margin-top:6px">${T`Pagó <b>${clp(c.paid_sum)}</b> de ${clp(c.total)}`}${c.balance > 0 ? ` · ${T`faltan <b>${clp(c.balance)}</b>`}` : ""}<br>${line}</div>
     <div class="row-btns">${c.balance > 0 ? `<button class="btn small in" data-repay="${c.id}">${T`Registrar pago`}</button><button class="btn small" data-remind="${c.id}">${T`Recordar`}</button>` : ""}<button class="btn small" data-edit="${c.id}">${T`Editar`}</button></div>
@@ -903,24 +903,24 @@ function loanHtml(c) {
 function loanForm(c) {
   const people = [...new Set(D.purchases.filter(x => x.person).map(x => x.person))].sort();
   const f = c || { person: "", description: "", total: 0, installments: 1, first_month: ymAdd(thisYm, 1), note: "" };
-  openSheet(c ? T`Editar préstamo` : T`Le presté mi tarjeta`, `
+  openSheet(c ? T`Editar préstamo` : T`Nuevo préstamo`, `
     <div class="field"><span>${T`¿A quién?`}</span><input id="p" type="text" placeholder="${T`Ej: Ana`}" value="${esc(f.person)}">
       ${people.length ? `<div class="row-btns">${people.map(p => `<button class="btn small" data-p="${esc(p)}">${esc(p)}</button>`).join("")}</div>` : ""}</div>
-    <div class="field"><span>${T`¿Qué compró?`}</span><input id="d" type="text" placeholder="${T`Ej: Refrigerador`}" value="${esc(f.description)}"></div>
+    <div class="field"><span>${T`¿Para qué fue?`}</span><input id="d" type="text" placeholder="${T`Ej: Refrigerador`}" value="${esc(f.description)}"></div>
     <div class="field"><span>${T`¿Cuánto fue en total?`}</span><input id="t" class="money" inputmode="numeric" placeholder="$0" value="${f.total ? clp(f.total) : ""}"></div>
-    <div class="field"><span>${T`¿En cuántas cuotas?`}</span><input id="n" type="number" inputmode="numeric" min="1" max="48" value="${f.installments}"></div>
-    <div class="field"><span>${T`¿En qué mes llega la primera cuota?`}</span><select id="m">${monthOptions(f.first_month)}</select><small>${T`El mes en que aparece en el estado de cuenta de la tarjeta.`}</small></div>
+    <div class="field"><span>${T`¿En cuántas cuotas?`}</span><input id="n" type="number" inputmode="numeric" min="1" max="48" value="${f.installments}"><small>${T`Pon 1 si es un solo pago.`}</small></div>
+    <div class="field"><span>${T`¿En qué mes es el primer pago?`}</span><select id="m">${monthOptions(f.first_month)}</select><small>${T`Si fue con tu tarjeta, el mes en que aparece en el estado de cuenta.`}</small></div>
     <p id="prev" style="font-weight:800"></p>
     <button class="btn primary big" id="ok">${T`Guardar`}</button>
     ${c ? `<p style="margin:16px 0 0"><button class="btn small danger" id="del">${T`Borrar este préstamo`}</button></p>` : ""}`, sh => {
     const preview = () => { const t = parseAmt($("#t", sh).value) || 0, n = Math.max(1, +$("#n", sh).value || 1), m = $("#m", sh).value;
-      $("#prev", sh).textContent = !t ? "" : n > 1 ? T`${n} cuotas de ${clp(Math.floor(t / n))}, de ${ymIn(m)} a ${ymIn(ymAdd(m, n - 1))}.` : T`1 cuota de ${clp(t)} en ${ymIn(m)}.`; };
+      $("#prev", sh).textContent = !t ? "" : n > 1 ? T`${n} cuotas de ${clp(Math.floor(t / n))}, de ${ymIn(m)} a ${ymIn(ymAdd(m, n - 1))}.` : T`Un solo pago de ${clp(t)} en ${ymIn(m)}.`; };
     sh.oninput = preview; $("#m", sh).onchange = preview; preview();
     $$("[data-p]", sh).forEach(b => b.onclick = () => { $("#p", sh).value = b.dataset.p; });
     $("#ok", sh).onclick = () => {
       const v = { person: $("#p", sh).value.trim(), description: $("#d", sh).value.trim(), total: parseAmt($("#t", sh).value) || 0,
         installments: Math.max(1, +$("#n", sh).value || 1), first_month: $("#m", sh).value };
-      if (!v.person || !v.description || !v.total) return toast(T`Falta a quién, qué compró o el monto`);
+      if (!v.person || !v.description || !v.total) return toast(T`Falta a quién, para qué o el monto`);
       if (c) Object.assign(c, v);
       else D.purchases.push({ id: nextId(D.purchases), account_id: null, note: "", created_at: new Date().toISOString(), ...v });
       save(); closeSheet(); render(); toast(T`Préstamo guardado`);
@@ -993,7 +993,7 @@ function budgetCard() {
     <div class="field"><span>${T`¿Usar la regla?`}</span><div class="seg" id="bon"><button data-v="0">${T`No`}</button><button data-v="1">${T`Sí`}</button></div></div>
     ${b.on ? `<div class="field"><span>${T`Porcentajes (necesario / gustos / ahorro)`}</span><div class="seg" id="bpre">${BUDGET_PRESETS.map(p => `<button data-v="${p}">${p.join("/")}</button>`).join("")}</div>
       <small>${T`50/30/20 es la más usada. Si la casa pesa mucho, 60/20/20 o 70/20/10.`}</small></div>
-    <div class="field"><span>${T`¿Qué es cada cosa?`}</span><div class="list bucketpick">${cats.map(c => `<div class="item" data-cb="${c.id}"><span class="nm">${esc(c.name)}<small>${D.accounts.filter(a => a.category_id === c.id && !a.is_savings && !a.end_ym).map(a => esc(a.name)).slice(0, 4).join(", ")}</small></span>
+    <div class="field"><span>${T`¿A qué grupo va cada categoría?`}</span><div class="list bucketpick">${cats.map(c => `<div class="item" data-cb="${c.id}"><span class="nm">${esc(c.name)}<small>${D.accounts.filter(a => a.category_id === c.id && !a.is_savings && !a.end_ym).map(a => esc(a.name)).slice(0, 4).join(", ")}</small></span>
       <div class="seg">${["need", "want"].map(k => `<button data-v="${k}" class="${c.bucket === k ? "on" : ""}">${BUCKET_ONE[k]}</button>`).join("")}</div></div>`).join("")}</div>
       <small>${T`Las cuentas de ahorro cuentan siempre como ahorro.`}</small></div>` : ""}
   </div>`;
@@ -1084,7 +1084,7 @@ function paintTransfers() {
     if ($("[data-tdo]", it)) $("[data-tdo]", it).onclick = () => openSheet(T`¿Cuánto transferiste a ${x.b.name}?`, `
         <p class="sub">${x.lines.map(l => `${esc(l.name)}: ${clp(l.amount)}`).join(" · ")}</p>
         <div class="field"><input id="v" class="money" inputmode="numeric" value="${clp(x.due)}"></div>
-        <button class="btn primary big" id="ok">${T`Listo, transferido`}</button>`, sh => {
+        <button class="btn primary big" id="ok">${T`Confirmar transferencia`}</button>`, sh => {
       $("#ok", sh).onclick = () => {
         D.transfers = D.transfers.filter(r => !(r.ym === ym && r.bank_id === id));
         D.transfers.push({ ym, bank_id: id, amount: parseAmt($("#v", sh).value) || 0, done_on: todayISO });
@@ -1282,7 +1282,7 @@ async function promptInstall() {
   }
   try { await navigator.install(); return true; } catch { installApiFailed = true; return false; }
 }
-const installedToast = () => toast(T`¡Listo! Desde ahora abre Finanxe con su ícono.`);
+const installedToast = () => toast(T`Instalada. Desde ahora abre Finanxe con su ícono.`);
 function installSteps() {
   const ol = x => `<ol class="install-steps">${x}</ol>`;
   if (isIOS) return ol(T`<li>Toca el botón <b>Compartir</b>: el cuadrado con una flecha hacia arriba ⬆️. Si no lo ves, toca primero <b>···</b></li><li>Busca y toca <b>"Agregar a inicio"</b>. Si aparece <b>"Abrir como app web"</b>, déjalo activado.</li><li>Toca <b>Agregar</b>.</li><li>Cierra esta página y abre Finanxe con su ícono.</li>`);

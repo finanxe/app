@@ -71,8 +71,8 @@ Those are deliberate choices to keep it small and private.
 - **Month review:** how last month went, with a one-tap offer to save a little more.
 - **Summary:** this month vs last, the year in bars, where most of the money goes, and how much to set aside for
   once-a-year payments.
-- **Loans:** when someone buys with your card and pays you back in installments: who owes what, who's late, and a
-  reminder message to share on WhatsApp.
+- **Loans:** what you lend, in installments or due on a set date: who owes what, who's late, and a reminder
+  message to share on WhatsApp.
 - **Savings withdrawals:** if you take money out of savings, record it with the amount, date and reason. What you have
   goes down and the goal tells you how much to set aside now, so the numbers stay real.
 - **Banks (optional):** if you pay from several banks, how much to transfer to each one every month, with their fees

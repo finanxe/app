@@ -72,7 +72,7 @@ consejos financieros. Son decisiones a propósito, para que siga siendo pequeña
 - **Cierre de mes:** cómo te fue el mes pasado, con la opción de ahorrar un poco más con un toque.
 - **Resumen:** este mes contra el anterior, el año en barras, en qué se va más y cuánto apartar para los pagos de una
   vez al año.
-- **Préstamos:** cuando alguien compra con tu tarjeta y te paga en cuotas: quién debe cuánto, quién está atrasado y un
+- **Préstamos:** lo que prestas, en cuotas o para pagar en una fecha: quién debe cuánto, quién está atrasado y un
   mensaje de recordatorio para compartir por WhatsApp.
 - **Retiros del ahorro:** si sacas dinero de un ahorro, lo anotas con monto, fecha y para qué. Lo que llevas baja y la
   meta te dice cuánto apartar ahora, para que los números sigan siendo reales.
