@@ -95,7 +95,10 @@ button.sbox { cursor: pointer; }
 .progress i { display: block; height: 100%; background: var(--c-out); border-right: var(--bw) solid #000; }
 .bk { margin-top: 14px; }
 /* the bar's fill says what it measures: paid bills are money out (default), savings are savings, a loan paid back is money in */
-.goalbar { height: 14px; margin-top: 6px; border-width: 2px; } .goalbar i { border-right-width: 2px; }
+/* savings goal: what's saved written inside the bar, the goal small under its end */
+.goalbar { position: relative; height: 26px; margin-top: 4px; border-width: 2px; } .goalbar i { border-right-width: 2px; }
+.goalbar span { position: absolute; left: 8px; top: 50%; transform: translateY(-50%); font-size: 14px; font-weight: 800; color: #000; font-variant-numeric: tabular-nums; }
+.goalmeta { text-align: right; font-size: 13px; color: #444; margin-top: 3px; }
 .goalbar i, .progress.save i { background: var(--c-save); } .progress.in i { background: var(--c-in); }
 .review { background: var(--paper); } .review p { margin: 6px 0 0; font-size: 17px; }
 .review .ask { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; } .review .ask input { width: 140px; }
@@ -116,17 +119,30 @@ button.sbox { cursor: pointer; }
 .bill { background: var(--paper); border: var(--bw) solid #000; border-radius: var(--r); box-shadow: var(--sh-sm); padding: 10px 12px;
   display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 170px) auto; grid-template-areas: "ic who in btn"; gap: 8px 12px; align-items: center; }
 .bill.paid { background: var(--page); }  /* already paid: sinks to the page tone; the button says ✓ Pagado */
-.bill > .ic { grid-area: ic; }
-.bill .who { grid-area: who; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.bill > .ic { grid-area: ic; align-self: start; }
+.bill.has-goal { grid-template-areas: "ic who in btn" "ic goal in btn"; }
+.bill .goal { grid-area: goal; min-width: 0; }
+/* name (and its due date) on the left, marks and "Retirar" on the right of the same line: a long name wraps in its
+   own column instead of pushing them down */
+.bill .who { grid-area: who; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 4px 10px; }
+.bill .title { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; min-height: 30px; }
 .bill .nm { font-weight: 900; font-size: 19px; line-height: 1.2; overflow-wrap: anywhere; }
-.bill .hint { flex-basis: 100%; font-size: 14px; color: #333; }
+.bill .hint { grid-column: 1 / -1; font-size: 14px; color: #333; }
 .bill .hint:empty { display: none; }
 .bill input.money { grid-area: in; width: 100%; min-width: 0; }
 .bill .paybtn { grid-area: btn; }
-.bill .wd { min-height: 34px; padding: 2px 10px; font-size: 14px; box-shadow: none; }  /* secondary: next to the name, quiet */
+/* what a bill is (fixed, for next month, yearly, bank): icon + word, no box, to the right of the name. Only real
+   buttons have a border and a shadow. */
+.bill .marks { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 4px 14px; }
+.mark { display: inline-flex; align-items: center; gap: 5px; font-size: 14px; font-weight: 700; color: #333; white-space: nowrap; }
+.mark .si { font-size: 17px; flex: none; }
+.bill .wd { min-height: 38px; padding: 4px 12px; font-size: 15px; gap: 6px; }
+.bill .wd .si { font-size: 17px; }
 .wdline { display: block; margin-top: 4px; color: #444; }
 .due { font-size: 13px; font-weight: 800; border: 2px solid #000; border-radius: 0; padding: 1px 7px; white-space: nowrap; background: var(--paper); }
-.due-late { background: var(--bad); color: #fff; } .due-soon { background: var(--yellow); } .due-auto { background: var(--paper); } .due-later { font-weight: 700; }
+/* only what needs attention is a colored box (overdue, due soon); the rest is plain text, like the marks */
+.due-late { background: var(--bad); color: #fff; } .due-soon { background: var(--yellow); }
+.due-auto, .due-later { border: 0; padding: 0; background: none; font-size: 14px; font-weight: 700; color: #333; }
 .tag { font-size: 12px; font-weight: 800; text-transform: uppercase; border: 2px solid #000; border-radius: 0; padding: 1px 7px; background: var(--paper); white-space: nowrap; }
 .paybtn { min-width: 112px; min-height: 52px; border: var(--bw) solid #000; border-radius: var(--r); background: var(--paper); font: inherit;
   font-weight: 900; cursor: pointer; box-shadow: var(--sh-sm); color: #000; touch-action: manipulation; }
@@ -240,6 +256,7 @@ dialog.sheet::backdrop { background: #0008; }
   .sbox:nth-child(3) .d:empty { display: none; }
   .sbox:nth-child(3) .d { flex-basis: 100%; text-align: right; }
   .bill { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "ic who who" "in in btn"; }
+  .bill.has-goal { grid-template-areas: "ic who who" "goal goal goal" "in in btn"; }
   .monthnav h1 { min-width: 0; font-size: 22px; }
   nav.tabs button { font-size: 13px; }
 }
@@ -268,7 +285,6 @@ nav.tabs .i { font-size: 30px; line-height: 1; }
 .empty .e { font-size: 56px; }
 .welcome .hero { text-align: center; margin-top: 20px; }  /* clear of the language switch and its shadow */
 .welcome .hero img { border: var(--bw) solid #000; border-radius: 0; box-shadow: var(--sh); }
-.tag.bank { background: var(--paper); text-transform: none; font-size: 12px; }
 .item.transfer.done { background: var(--page); box-shadow: none; border-width: 2px; padding: 6px 12px; font-size: 16px; }  /* done: one quiet line */
 .item.transfer .nm small { overflow-wrap: anywhere; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

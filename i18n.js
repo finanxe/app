@@ -401,6 +401,7 @@ const EN = {
   "Salidas y entretenimiento": "Going out", "Viajes": "Travel", "Regalos": "Gifts", "Donaciones": "Donations",
   "Tiendas y casas comerciales": "Shops and stores", "Otro": "Other",
   // fixed amounts
+  "Llevas {0} de {1}": "{0} of {1} saved", "la fecha pasó": "the date has passed", "Meta {0}": "Goal {0}",
   "monto fijo": "fixed amount", "¿El monto se repite cada mes?": "Is it the same amount every month?", "No, cambia": "No, it changes",
   "Sí, es fijo": "Yes, it's fixed",
   "Si es fijo (un seguro, un plan, un ahorro que te descuentan del sueldo), cada mes viene anotado con el último monto. Si cambia, solo corriges el monto.": "If it's fixed (insurance, a plan, a saving taken from your pay), each month it comes filled in with the last amount. If it changes, just correct it.",

@@ -4,7 +4,7 @@ window.FX_STARTED = true;  // check.js: this file was understood by the browser
 // Donations: a Mercado Pago payment link where the donor picks the amount. Empty = the card is not shown. Only a link:
 // the app sends nothing to Mercado Pago.
 const DONATE_URL = "https://link.mercadopago.cl/finanxe";
-const VERSION = "2026.12.28.7";  // written by .githooks/pre-commit: YEAR.MONTH.DAY.N (same as sw.js)
+const VERSION = "2026.12.28.8";  // written by .githooks/pre-commit: YEAR.MONTH.DAY.N (same as sw.js)
 const MONTHS = MONTH_NAMES[LANG];  // i18n.js
 const MONTHS3 = MONTHS.map(m => m.slice(0, 3));
 const $ = (s, el = document) => el.querySelector(s);
@@ -232,7 +232,14 @@ function goalText(g) {
   return T`Llevas ${money(g.saved)} de ${money(g.total)} (${pc}%)` + " · " + (g.done ? T`meta cumplida ✓` : g.late ? T`la fecha pasó, faltan ${money(g.total - g.saved)}`
     : g.need && g.ym ? T`aparta ${money(g.need)} al mes hasta ${ymIn(g.ym)}` : T`faltan ${money(g.total - g.saved)}`);
 }
-const goalBar = g => `<div class="progress goalbar"><i style="width:${Math.max(0, Math.min(100, Math.round(g.saved / g.total * 100)))}%"></i></div>`;
+// The savings card: a bar with what's saved written inside, and under it, small and to the right, the goal and its
+// month. What's to set aside each month is the amount suggested in its box, so it isn't repeated here.
+function goalBar(g, meta = true) {
+  const pc = Math.max(0, Math.min(100, Math.round(g.saved / g.total * 100)));
+  const end = g.done ? T`meta cumplida ✓` : g.late ? T`la fecha pasó` : g.ym ? ymIn(g.ym) : "";
+  return `<div class="progress goalbar" role="img" aria-label="${T`Llevas ${money(g.saved)} de ${money(g.total)}`}"><i style="width:${pc}%"></i><span>${money(g.saved)}</span></div>
+    ${meta ? `<div class="goalmeta">${T`Meta ${money(g.total)}`}${end ? ` · ${end}` : ""}</div>` : ""}`;
+}
 function suggested(a, ym) {
   const g = goalStatus(a, ym);
   if (g?.need) return g.need;
@@ -356,6 +363,10 @@ const ICON_PATHS = {
   install: '<rect x="6" y="2.5" width="12" height="19" rx="2"/><path d="M12 7v7M9 11l3 3 3-3"/>',
   share: '<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.5M8.2 13.2l7.6 4.5"/>',
   // not in the picker: the support card
+  // bill marks and the withdraw button
+  repeat: '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
+  forward: '<path d="m5 17 5-5-5-5"/><path d="m12 17 5-5-5-5"/>',
+  withdraw: '<path d="M4 4h16"/><path d="M12 8v12"/><path d="m7 15 5 5 5-5"/>',
   heart: '<path d="M12 20.5s-8.5-5.2-8.5-11A4.6 4.6 0 0 1 12 6.6a4.6 4.6 0 0 1 8.5 2.9c0 5.8-8.5 11-8.5 11z"/>',
   "share-apple": '<path d="M12 15V3M8 7l4-4 4 4"/><path d="M8 10H6a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2"/>',
   lock: '<rect x="4.5" y="10.5" width="15" height="10.5" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/>',
@@ -761,7 +772,7 @@ function reviewCard(ym) {
   const savedTxt = !saved ? T`no ahorraste` : sp != null ? T`guardaste <b>${money(saved)}</b>, el ${sp}% de tu ingreso` : T`guardaste <b>${money(saved)}</b>`;
   return `<div class="card review" id="review"><h2>${T`Cómo te fue en ${m}`}</h2>
     <p>${T`Gastaste <b>${money(spent)}</b>${vs} y ${savedTxt}.`}</p>
-    ${savs.map(a => ({ a, g: goalStatus(a, ym) })).filter(x => x.g).map(x => `<p><b>${esc(x.a.name)}:</b> ${goalText(x.g)}${goalBar(x.g)}</p>`).join("")}
+    ${savs.map(a => ({ a, g: goalStatus(a, ym) })).filter(x => x.g).map(x => `<p><b>${esc(x.a.name)}:</b> ${goalText(x.g)}${goalBar(x.g, false)}</p>`).join("")}
     <p><b>${savs.length ? T`¿Subes tu ahorro desde ${now_}?` : T`¿Empiezas a ahorrar desde ${now_}?`}</b> ${T`Subir poco a poco casi no se nota en el mes, y en un año suma.`}</p>
     <div class="ask"><input id="rvamt" class="money" inputmode="${amtMode()}" value="${money(step)}" aria-label="${T`Cuánto más al mes`}">
       <span>${savs.length ? T`más al mes en ${savs.length > 1 ? `<select id="rvacc">${savs.map(a => `<option value="${a.id}">${esc(a.name)}</option>`).join("")}</select>` : `<b>${esc(savs[0].name)}</b>`}` : T`al mes`}</span>
@@ -775,9 +786,11 @@ function fillFixed(ym) {
   let n = 0;
   for (const a of activeAccounts(ym)) {
     if (a.kind !== "fixed" || a.one_off || pay(a.id, ym)) continue;
-    // a fixed saving (taken from the pay) repeats what was last saved; its monthly goal only when there's nothing yet
-    const last = a.is_savings && D.payments.filter(x => x.account_id === a.id && x.ym < ym && x.amount > 0).sort((x, y) => y.ym.localeCompare(x.ym))[0];
-    const v = last ? last.amount : suggested(a, ym);
+    // the last amount entered, even if a month or more was skipped (the app not opened), so it never has to be typed
+    // again; a bank fee keeps its fee. A fixed saving (taken from the pay) repeats what was last saved, its monthly goal
+    // only when there's nothing yet.
+    const last = D.payments.filter(x => x.account_id === a.id && x.ym < ym && x.amount > 0).sort((x, y) => y.ym.localeCompare(x.ym))[0]?.amount;
+    const v = a.is_savings ? last || suggested(a, ym) : suggested(a, ym) || last;
     if (v > 0) { D.payments.push({ account_id: a.id, ym, amount: v, paid: 0, note: "", extra: 0, extra_note: "" }); n++; }
   }
   if (n && !DEMO) save();  // the demo keeps them in memory: saving there would undo
@@ -912,7 +925,7 @@ function hintFor(a, ym) {
   if (a.is_savings) {
     const g = goalStatus(a, ym), w = withdrawalsOf(a).find(x => x.date.slice(0, 7) <= ym);
     const last = w ? `<span class="wdline">${T`Retiraste ${money(w.amount)} el ${dateCL(w.date)}`}${w.note ? ` (${esc(w.note)})` : ""}</span>` : "";
-    return (g ? goalText(g) + goalBar(g) : a.default_amount ? T`Meta: ${money(a.default_amount)} al mes` : T`Cuánto guardaste este mes`) + last;
+    return (g ? "" : a.default_amount ? T`Meta: ${money(a.default_amount)} al mes` : T`Cuánto guardaste este mes`) + last;
   }
   const yearly = a.frequency === "yearly", last = () => yearly ? T`El año pasado: ${money(prev)}` : T`El mes pasado: ${money(prev)}`;
   if (p?.amount && prev) {
@@ -923,10 +936,14 @@ function hintFor(a, ym) {
   return "";  // nothing yet: the amount box already shows what to write
 }
 function billCard(a, ym) {
-  const p = pay(a.id, ym), sug = suggested(a, ym), paid = !!p?.paid;
-  return `<div class="bill ${paid ? "paid" : ""}" data-a="${a.id}">
-    ${accIcon(a.icon)}<div class="who"><span class="nm">${esc(a.name)}</span>${dueTag(dueInfo(a, ym))}${a.frequency === "yearly" ? `<span class="tag">${T`1 vez al año`}</span>` : ""}${a.kind === "fixed" ? `<span class="tag">${T`monto fijo`}</span>` : ""}${a.for_next_month && !a.is_savings ? `<span class="tag">${T`para ${monIn(+ymAdd(ym, 1).slice(5) - 1)}`}</span>` : ""}${bankTag(a)}${a.is_savings ? `<button class="btn small wd" data-wd="${a.id}">${T`Retirar`}</button>` : ""}<div class="hint">${hintFor(a, ym)}</div></div>
-    <input class="money" inputmode="${amtMode()}" aria-label="${T`Monto de ${esc(a.name)}`}" placeholder="${money(sug || 0)}" value="${p && p.amount ? money(p.amount) : ""}">
+  const p = pay(a.id, ym), sug = suggested(a, ym), paid = !!p?.paid, g = a.is_savings && goalStatus(a, ym);
+  // a fixed amount in a month still to come shows its amount as written, though nothing is saved until "Pagado" or an
+  // edit (saving it now would keep an old amount if it changes before then); the current month is filled in for real
+  const ahead = !p && a.kind === "fixed" && ym > thisYm && sug > 0;
+  // a savings goal's bar has its own row: under the name on wide screens, across the card on phones (lined up with the amount)
+  return `<div class="bill ${paid ? "paid" : ""} ${g ? "has-goal" : ""}" data-a="${a.id}">
+    ${accIcon(a.icon)}<div class="who"><span class="title"><span class="nm">${esc(a.name)}</span>${dueTag(dueInfo(a, ym))}</span>${billMarks(a, ym)}<div class="hint">${hintFor(a, ym)}</div></div>${g ? `<div class="goal">${goalBar(g)}</div>` : ""}
+    <input class="money" inputmode="${amtMode()}" aria-label="${T`Monto de ${esc(a.name)}`}" placeholder="${money(sug || 0)}" value="${p && p.amount ? money(p.amount) : ahead ? money(sug) : ""}">
       <button class="paybtn ${paid ? "on" : a.is_savings ? "save" : ""}" aria-pressed="${paid}">${paid ? (a.is_savings ? T`✓ Ahorrado` : T`✓ Pagado`) : a.is_savings ? T`Ahorrar` : `<span class="tick" aria-hidden="true"></span>${T`Pagado`}`}</button></div>`;
 }
 function paintSummary() {
@@ -1231,10 +1248,20 @@ const openBanks = () => (D.banks || []).filter(b => !b.closed).sort((a, b) => (b
 const mainBank = () => openBanks().find(b => b.is_main) || null;
 const bankOf = a => a.bank_id ? D.banks.find(b => b.id === a.bank_id) : mainBank();
 const feeBankOf = a => D.banks.find(b => b.fee_account_id === a.id) || null;
-function bankTag(a) {
-  if (openBanks().length < 2) return "";
-  const m = feeBankOf(a), b = m || (a.bank_id && bankOf(a));
-  return b ? `<span class="tag bank">${m ? T`comisión ${esc(b.name)}` : T`desde ${esc(b.name)}`}</span>` : "";
+// What a bill is, to the right of its name: an icon with a word, plain (no box), so it can't pass for a button; the
+// only button there is "Retirar" on savings. The word stays: icons alone are guessed wrong (NN/g, "Icon Usability").
+const mark = (icon, text) => `<span class="mark">${svg(icon)}${text}</span>`;
+function billMarks(a, ym) {
+  const m = [];
+  if (a.kind === "fixed") m.push(mark("repeat", T`monto fijo`));
+  if (a.for_next_month && !a.is_savings) m.push(mark("forward", T`para ${monIn(+ymAdd(ym, 1).slice(5) - 1)}`));
+  if (a.frequency === "yearly") m.push(mark("calendar", T`1 vez al año`));
+  if (openBanks().length > 1) {
+    const f = feeBankOf(a), b = f || (a.bank_id && bankOf(a));
+    if (b) m.push(mark("bank", f ? T`comisión ${esc(b.name)}` : T`desde ${esc(b.name)}`));
+  }
+  if (a.is_savings) m.push(`<button class="btn small wd" data-wd="${a.id}">${svg("withdraw")}${T`Retirar`}</button>`);
+  return m.length ? `<span class="marks">${m.join("")}</span>` : "";
 }
 function retireFee(id) {
   const a = acc(id);
