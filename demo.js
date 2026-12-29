@@ -16,13 +16,13 @@ function demoData(lang, cur) {
     ["Personal", "want"], [L("Ahorro", "Savings"), "save"]].map(([name, bucket], i) => ({ id: i + 1, name, sort: i + 1, bucket }));
   const acct = (id, name, cat, icon, o = {}) => ({ id, name, category_id: cat, kind: o.fixed ? "fixed" : "variable", default_amount: o.fixed || o.def || 0,
     start_ym: o.start || first, end_ym: o.end || null, sort: id, note: "", frequency: o.month ? "yearly" : "monthly", yearly_month: o.month || null,
-    is_savings: o.savings ? 1 : 0, icon, one_off: o.oneOff ? 1 : 0, bank_id: null, due_day: o.due || null, autopay: o.auto ? 1 : 0,
+    is_savings: o.savings ? 1 : 0, icon, one_off: o.oneOff ? 1 : 0, bank_id: null, due_day: o.due || null, autopay: o.auto ? 1 : 0, for_next_month: o.next ? 1 : 0,
     goal_total: o.goal || null, goal_ym: o.goalYm || null, goal_base: 0 });
   const accounts = [
     acct(1, L("Arriendo", "Rent"), 1, "house", { due: 5 }), acct(2, L("Gastos comunes", "Building fees"), 1, "building", { due: 10 }),
     acct(3, L("Luz", "Electricity"), 2, "light", { due: soon(3) }), acct(4, L("Agua", "Water"), 2, "water", { due: 18 }),
     acct(5, "Gas", 2, "gas", { due: soon(6) }), acct(6, "Internet", 2, "internet", { fixed: 25990, due: 15, auto: true }),
-    acct(7, L("Celular", "Phone"), 2, "phone", { fixed: 15990, due: 12 }), acct(8, L("Supermercado", "Groceries"), 4, "groceries"),
+    acct(7, L("Celular", "Phone"), 2, "phone", { fixed: 15990, due: 12 }), acct(8, L("Supermercado", "Groceries"), 4, "groceries", { next: true }),
     acct(9, L("Bencina", "Fuel"), 3, "fuel"), acct(10, L("Seguro del auto", "Car insurance"), 3, "insurance", { fixed: 22900, due: 8 }),
     acct(11, L("Permiso de circulación", "Car registration"), 3, "car", { month: 3 }), acct(12, "Streaming", 4, "tv", { fixed: 7990 }),
     acct(13, L("Gimnasio", "Gym"), 4, "gym", { fixed: 24990, start: yms[3] }),

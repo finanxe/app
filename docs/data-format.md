@@ -33,6 +33,9 @@ One JSON object, current format **2**. Names in the data are in English; texts t
   "last_backup": "2026-12-01T09:00:00.000Z",
   "exported_at": "2026-12-17T21:06:00.000Z",
   "due_next": 0,
+  "halves": 0,
+  "currency": "CLP",
+  "decimals": 0,
   "review_done": "2026-12",
   "budget": { "on": true, "need": 50, "want": 30, "save": 20 },
   "categories": [], "accounts": [], "payments": [], "income": [],
@@ -48,10 +51,14 @@ One JSON object, current format **2**. Names in the data are in English; texts t
 | `lang` | `"es"` / `"en"` / `null` | Screen language last used with this data. |
 | `created_at`, `modified_at`, `last_backup`, `exported_at` | ISO date-time or `null` | Housekeeping. `last_backup` drives the 30-day backup reminder. |
 | `due_next` | 0 / 1 | "When you pay": 1 = a month's bills are paid at month end or early next month (see [Due dates](#due-dates)). |
+| `currency` | ISO 4217 code | Currency of every amount: `ARS`, `BOB`, `CLP`, `COP`, `CRC`, `CUP`, `DOP`, `EUR`, `GTQ`, `HNL`, `MXN`, `NIO`, `PAB`, `PEN`, `PYG`, `UYU`, `VES`. Missing or unknown = `CLP`. |
+| `decimals` | 0 / 2 | Whether amounts have decimals (cents). Missing = the currency's default (0 for `ARS`, `CLP`, `COP`, `CRC`, `PYG`, `UYU`; 2 for the rest). Changing the currency or the decimals in More doesn't convert: each amount keeps its figure, so the stored numbers are multiplied by 100 when decimals are added, and divided by 100 and rounded when they're removed. |
+| `halves` | 0 / 1 | 1 = the pay comes in two halves (quincenas): the month shows what comes in, what's paid and what's left of each one. Missing = 0. |
 | `review_done` | `YYYY-MM` or `null` | Last month whose "How it went" card was closed. |
 | `budget` | object | The 50/30/20 rule: `on`, and the three percentages (they add up to 100). |
 
-Months are always `YYYY-MM` strings, days `YYYY-MM-DD`. Amounts are whole numbers (Chilean pesos, no decimals).
+Months are always `YYYY-MM` strings, days `YYYY-MM-DD`. Amounts are whole numbers in the smallest unit in use:
+whole units with `decimals = 0` (`45000` = $45.000), cents with `decimals = 2` (`1250` = 12,50 €).
 
 ### Backup with a password
 
@@ -82,7 +89,7 @@ The decrypted document is then validated like any other backup. Only `exported_a
 | Field | Type | Meaning |
 |---|---|---|
 | `id`, `name`, `category_id`, `sort`, `note` | | |
-| `kind` | `"variable"` / `"fixed"` / `"automatic"` | `variable` suggests the previous amount; `fixed` always suggests `default_amount` (used for bank fees). |
+| `kind` | `"variable"` / `"fixed"` / `"automatic"` | `variable` suggests the previous amount. `fixed` suggests `default_amount` when it has one (bank fees), otherwise the previous amount, and in the current month that suggestion is written in by itself (unpaid, editable). |
 | `default_amount` | integer | Fixed amount, or the monthly goal for a savings account. |
 | `start_ym`, `end_ym` | `YYYY-MM`, `YYYY-MM` or `null` | First and last month it applies. |
 | `frequency` | `"monthly"` / `"yearly"` | |
@@ -91,8 +98,10 @@ The decrypted document is then validated like any other backup. Only `exported_a
 | `goal_total`, `goal_ym`, `goal_base` | integer or `null`, `YYYY-MM` or `null`, integer | Savings goal: total, target month, amount already saved before. |
 | `due_day` | 1–31 or `null` | Due day of the month. |
 | `autopay` | 0 / 1 | Paid automatically: shows the date, never as overdue. |
+| `half` | 1 / 2 or `null` | With `halves = 1`, the half (quincena) it's paid with; `null` = the 1st. |
+| `for_next_month` | 0 / 1 | Bought now for next month (groceries at the end of the month): only a mark in the month, it doesn't move the amount. Missing = 0. |
 | `bank_id` | integer or `null` | Bank it's paid from; `null` = the main bank. |
-| `icon` | string | Key of a built-in icon: `house`, `bank`, `building`, `light`, `water`, `gas`, `internet`, `tv`, `phone`, `groceries`, `fuel`, `highway`, `bus`, `car`, `card`, `school`, `health`, `medicine`, `insurance`, `gym`, `pet`, `baby`, `gift`, `haircut`, `food`, `travel`, `studies`, `receipt`, `savings`, `other`. |
+| `icon` | string | Key of a built-in icon: `house`, `building`, `light`, `water`, `gas`, `internet`, `tv`, `streaming`, `phone`, `groceries`, `cleaning`, `repairs`, `fuel`, `highway`, `bus`, `car`, `parking`, `bank`, `card`, `loan`, `insurance`, `taxes`, `savings`, `receipt`, `school`, `studies`, `health`, `medicine`, `gym`, `pet`, `baby`, `haircut`, `clothes`, `food`, `coffee`, `fun`, `travel`, `gift`, `donation`, `store`, `other`. An unknown key is read as `other`. |
 | `one_off` | 0 / 1 | An "other expense" of a single month (`start_ym = end_ym`, amount in `payments.extra`). |
 
 ### `payments`
@@ -100,7 +109,9 @@ The decrypted document is then validated like any other backup. Only `exported_a
 `extra` is the part of the amount that won't repeat.
 
 ### `income`
-`{ ym, amount }`: one row per month. A month without a row uses the previous month's amount.
+`{ ym, amount, first }`: one row per month. A month without a row uses the previous month's amount. `amount` is
+always the month's total; `first` (optional) is the part that came with the 1st half when the pay comes in two
+halves (`halves = 1`), so the 2nd half is `amount − first`.
 
 ### `purchases` and `repayments` (loans)
 - `purchases`: `{ id, person, description, total, installments, first_month, note, created_at, account_id }`:

@@ -80,6 +80,12 @@ input::placeholder { color: #777; font-style: italic; }
 .monthnav .btn { min-width: 60px; font-size: 26px; padding: 4px 12px; }
 .summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 8px; }
 .summary .paidbar { grid-column: 1 / -1; margin-top: 4px; }
+/* income in two halves (quincenas): what comes in, what's paid and what's left of each */
+.halves { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.half { border: var(--bw) solid #000; background: var(--paper); padding: 10px 14px; display: grid; gap: 2px; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.half b { font-size: 15px; font-weight: 800; text-transform: uppercase; letter-spacing: .03em; }
+.half .neg { color: var(--bad); font-weight: 800; }
+.half-title { margin: 20px 0 10px; font-size: 17px; font-weight: 800; }
 .sbox { border: var(--bw) solid #000; border-radius: var(--r); box-shadow: var(--sh); padding: 12px 14px; background: var(--paper); text-align: left; font: inherit; color: #000; }
 /* ingreso: entra; gastaste: sale; te queda: el resultado, invertido en negro como en la versión de escritorio */
 .sbox:nth-child(1) { background: var(--c-in); } .sbox:nth-child(2) { background: var(--c-out); }
@@ -267,6 +273,8 @@ nav.tabs .i { font-size: 30px; line-height: 1; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 /* tour */
 .tour { text-align: center; }
+.news { list-style: none; padding: 0; margin: 0 0 18px; display: grid; gap: 16px; }
+.news li { display: flex; gap: 14px; align-items: flex-start; } .news p { margin: 0; font-size: 17px; line-height: 1.4; }
 .tour .hero { display: inline-grid; place-items: center; width: 84px; height: 84px; background: var(--yellow); border: var(--bw) solid #000; border-radius: 0; box-shadow: var(--sh); }
 .tour .hero svg { width: 46px; height: 46px; }
 .tour h3 { font-size: 24px; margin: 16px 0 6px; }
@@ -278,3 +286,5 @@ nav.tabs .i { font-size: 30px; line-height: 1; }
 /* GitHub mark (Primer Octicons mark-github), links to the source code in More */
 a.gh {display:inline-flex; vertical-align:middle; padding:6px; margin:-6px 0; color:inherit}
 a.gh svg {width:18px; height:18px; fill:currentColor}
+/* the support button: a pink heart, so it reads as a donation at a glance */
+.heart .si { color: #e5259a; fill: #e5259a; }

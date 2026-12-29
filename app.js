@@ -4,7 +4,7 @@ window.FX_STARTED = true;  // check.js: this file was understood by the browser
 // Donations: a Mercado Pago payment link where the donor picks the amount. Empty = the card is not shown. Only a link:
 // the app sends nothing to Mercado Pago.
 const DONATE_URL = "https://link.mercadopago.cl/finanxe";
-const VERSION = "2026.12.28.5";  // written by .githooks/pre-commit: YEAR.MONTH.DAY.N (same as sw.js)
+const VERSION = "2026.12.28.6";  // written by .githooks/pre-commit: YEAR.MONTH.DAY.N (same as sw.js)
 const MONTHS = MONTH_NAMES[LANG];  // i18n.js
 const MONTHS3 = MONTHS.map(m => m.slice(0, 3));
 const $ = (s, el = document) => el.querySelector(s);
@@ -21,8 +21,58 @@ const TT = (() => {
   return globalThis.trustedTypes?.createPolicy ? trustedTypes.createPolicy("finanxe", rules) : rules;
 })();
 const setHtml = (el, h) => { el.innerHTML = TT.createHTML(h); };
-const clp = n => (n < 0 ? "-$" : "$") + Math.abs(Math.round(n || 0)).toLocaleString(LOCALE);
-const parseAmt = s => { const d = String(s ?? "").replace(/[^\d]/g, ""); return d === "" ? null : parseInt(d, 10); };
+// ---- money. Each amount is a whole number in the smallest unit in use: cents when the person uses decimals
+// (D.decimals = 2), whole units otherwise (0). D.currency is the ISO code (missing = CLP without decimals). Every currency
+// is written the way its own country writes it (its locale), in either language: 1,234.50 in Mexico, 1.234,50 in
+// Spain. Chilean pesos without decimals keep the app's original format ($45.000, -$1.250).
+// dec: the default (decimals used day to day there) · step: a monthly savings suggestion is rounded up to this many
+// units · ex: a round example of a savings goal. US dollars ($, also Ecuador, El Salvador, Puerto Rico): later.
+const CURRENCIES = {
+  ARS: { loc: "es-AR", dec: 0, step: 100, ex: 1000000 }, BOB: { loc: "es-BO", dec: 2, step: 1, ex: 5000 },
+  CLP: { loc: "es-CL", dec: 0, step: 1000, ex: 600000 }, COP: { loc: "es-CO", dec: 0, step: 1000, ex: 3000000 },
+  CRC: { loc: "es-CR", dec: 0, step: 100, ex: 400000 }, CUP: { loc: "es-CU", dec: 2, step: 1, ex: 20000 },
+  DOP: { loc: "es-DO", dec: 2, step: 1, ex: 40000 }, EUR: { loc: "es-ES", dec: 2, step: 1, ex: 1500 },
+  GTQ: { loc: "es-GT", dec: 2, step: 1, ex: 6000 }, HNL: { loc: "es-HN", dec: 2, step: 1, ex: 20000 },
+  MXN: { loc: "es-MX", dec: 2, step: 1, ex: 15000 }, NIO: { loc: "es-NI", dec: 2, step: 1, ex: 25000 },
+  PAB: { loc: "es-PA", dec: 2, step: 1, ex: 800 }, PEN: { loc: "es-PE", dec: 2, step: 1, ex: 3000 },
+  PYG: { loc: "es-PY", dec: 0, step: 1000, ex: 5000000 }, UYU: { loc: "es-UY", dec: 0, step: 10, ex: 30000 },
+  VES: { loc: "es-VE", dec: 2, step: 1, ex: 30000 },
+};
+let pending = null;  // { currency, decimals } chosen in the welcome, before there is data
+const currency = () => CURRENCIES[D?.currency] ? D.currency : CURRENCIES[pending?.currency] ? pending.currency : "CLP";
+const decimals = () => [0, 2].includes(D ? D.decimals : pending?.decimals) ? (D ? D.decimals : pending.decimals) : CURRENCIES[currency()].dec;
+const unit = () => 10 ** decimals();  // smallest units in one whole unit (1 or 100)
+const fmtCache = {};
+// value in whole units (12.5), shown with `shown` decimals, in currency c
+function fmtIn(c, value, shown) {
+  if (c === "CLP" && !shown) { const n = Math.round(value); return (n < 0 ? "-$" : "$") + Math.abs(n).toLocaleString(LOCALE); }
+  const k = c + shown;
+  fmtCache[k] ||= new Intl.NumberFormat(CURRENCIES[c].loc, { style: "currency", currency: c, currencyDisplay: "narrowSymbol",
+    minimumFractionDigits: shown, maximumFractionDigits: shown });
+  return fmtCache[k].format(value);
+}
+// an amount kept in the smallest unit, as text; whole: without decimals (round figures like "of every 100")
+const money = (n, whole = false) => fmtIn(currency(), Math.round(n || 0) / unit(), whole ? 0 : decimals());
+const symbolOf = c => new Intl.NumberFormat(CURRENCIES[c].loc, { style: "currency", currency: c, currencyDisplay: "narrowSymbol" })
+  .formatToParts(1).find(p => p.type === "currency").value;
+// "Peso mexicano ($)": the name in the app's language, from the browser
+const currencyName = c => { try { const n = new Intl.DisplayNames([LANG], { type: "currency" }).of(c); return n[0].toUpperCase() + n.slice(1); } catch { return c; } };
+const currencyLabel = c => `${currencyName(c)} (${symbolOf(c)})`;
+// the keyboard to show: digits only, or digits and a decimal mark
+const amtMode = () => decimals() ? "decimal" : "numeric";
+// an amount in a CSV cell: plain digits; with decimals, the decimal mark of the currency's country ("12,50" or "12.50")
+const decMark = () => new Intl.NumberFormat(CURRENCIES[currency()].loc).formatToParts(1.5).find(p => p.type === "decimal").value;
+const csvAmt = v => v === "" || v == null ? "" : decimals() ? (v / 100).toFixed(2).replace(".", decMark()) : v;
+// What was typed, in the smallest unit: "45.000" → 45000; "12,5", "12.50" or "12,50 €" → 1250 cents. A comma or point
+// followed by one or two digits at the end is the decimal mark; any other one groups thousands ("45.000", "1,234").
+// Without decimals, a decimal part is rounded ("63.47" → 63), never read as more digits (6347).
+const parseAmt = s => {
+  const t = String(s ?? "").replace(/[^\d.,]/g, "");
+  if (!/\d/.test(t)) return null;
+  const m = t.match(/^(.*?)[.,](\d{1,2})$/);
+  const whole = parseInt((m ? m[1] : t).replace(/\D/g, "") || "0", 10), cents = m ? parseInt(m[2].padEnd(2, "0"), 10) : 0;
+  return decimals() ? whole * 100 + cents : whole + (cents >= 50 ? 1 : 0);
+};
 const sum = a => a.reduce((s, v) => s + (v || 0), 0);
 const pad2 = n => String(n).padStart(2, "0");
 const ymAdd = (ym, n) => { let [y, m] = ym.split("-").map(Number); m += n; y += Math.floor((m - 1) / 12); m = ((m - 1) % 12 + 12) % 12 + 1; return `${y}-${pad2(m)}`; };
@@ -72,7 +122,7 @@ const emptyData = () => ({
     .map(([name, bucket], i) => ({ id: i + 1, name, sort: i + 1, bucket })),
   accounts: [], payments: [], income: [], purchases: [], repayments: [], banks: [], transfers: [], withdrawals: [],
   budget: { on: false, need: 50, want: 30, save: 20 },
-  due_next: 0, review_done: null, lang: LANG,
+  due_next: 0, halves: 0, review_done: null, lang: LANG, currency: currency(), decimals: decimals(),
 });
 const nextId = arr => arr.reduce((m, x) => Math.max(m, x.id), 0) + 1;
 // a category by name; the default ones match in either language ("Ahorro" finds "Savings"), so switching language
@@ -114,15 +164,47 @@ function setPay(aid, ym, patch) {
   save();
   return p;
 }
+// first: what came in with the 1st half of the month (quincena), when the income is split in two; null = not split
 function incomeFor(ym) {
   const e = D.income.find(i => i.ym === ym);
-  if (e) return { amount: e.amount, set: true };
+  if (e) return { amount: e.amount, set: true, first: e.first ?? null };
   const prev = D.income.filter(i => i.ym < ym).sort((a, b) => b.ym.localeCompare(a.ym))[0];
-  return { amount: prev ? prev.amount : 0, set: false };
+  return { amount: prev ? prev.amount : 0, set: false, first: prev?.first ?? null };
 }
-function setIncome(ym, amount) {
-  const e = D.income.find(i => i.ym === ym);
-  if (e) e.amount = amount; else D.income.push({ ym, amount });
+// Changing the currency or the decimals doesn't convert: each amount keeps its figure (45.000 stays 45.000) with the new
+// sign, so it moves to the new smallest unit (× 100 when decimals are added, ÷ 100 and rounded when they're removed).
+function setCurrency(c, dec) {
+  const f = 10 ** (dec - decimals()), k = v => v == null ? v : Math.round(v * f);
+  if (f !== 1) {
+    for (const p of D.payments) { p.amount = k(p.amount); p.extra = k(p.extra); }
+    for (const a of D.accounts) { a.default_amount = k(a.default_amount); a.goal_total = k(a.goal_total); a.goal_base = k(a.goal_base); }
+    for (const i of D.income) { i.amount = k(i.amount); if (i.first != null) i.first = k(i.first); }
+    for (const p of D.purchases) p.total = k(p.total);
+    for (const x of [...D.repayments, ...D.transfers, ...D.withdrawals]) x.amount = k(x.amount);
+    for (const b of D.banks) b.fee = k(b.fee);
+  }
+  D.currency = c; D.decimals = dec;
+}
+// A first guess for the welcome, from the device's language and country (es-MX → Mexican pesos); Chilean pesos otherwise
+const REGION_CURRENCY = { AR: "ARS", BO: "BOB", CL: "CLP", CO: "COP", CR: "CRC", CU: "CUP", DO: "DOP", GT: "GTQ", HN: "HNL", MX: "MXN",
+  NI: "NIO", PA: "PAB", PE: "PEN", PY: "PYG", UY: "UYU", VE: "VES" };
+const EURO_REGIONS = /^(ES|PT|FR|DE|IT|NL|BE|AT|IE|FI|GR|LU|SK|SI|EE|LV|LT|MT|CY|HR|AD)$/;
+function guessCurrency() {
+  const l = navigator.language || "", r = (l.match(/-([a-z]{2})\b/i)?.[1] || "").toUpperCase();
+  return REGION_CURRENCY[r] || (EURO_REGIONS.test(r) || /^(ca|eu|gl)\b/i.test(l) ? "EUR" : "CLP");
+}
+// the currency picker and the decimals choice, with an example of each so it's chosen by sight; label: off where the
+// card's title already says "Moneda"
+const currencyFields = (c, dec, label = true) => `<div class="field">${label ? `<span>${T`Moneda`}</span>` : ""}<select id="cur" aria-label="${T`Moneda`}">${Object.keys(CURRENCIES)
+    .map(k => [k, currencyLabel(k)]).sort((a, b) => a[1].localeCompare(b[1], LANG))
+    .map(([k, l]) => `<option value="${k}" ${k === c ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></div>
+  <div class="field"><span>${T`¿Tus montos llevan decimales?`}</span><div class="seg" id="dec">
+    <button data-v="0" class="${dec ? "" : "on"}">${T`No: ${fmtIn(c, 1250, 0)}`}</button><button data-v="2" class="${dec ? "on" : ""}">${T`Sí: ${fmtIn(c, 1250.5, 2)}`}</button></div></div>`;
+function setIncome(ym, amount, first) {
+  let e = D.income.find(i => i.ym === ym);
+  if (!e) { e = { ym, amount }; D.income.push(e); }
+  e.amount = amount;
+  if (first == null) delete e.first; else e.first = Math.min(first, amount);
   save();
 }
 const isActive = (a, ym) => a.start_ym <= ym && (!a.end_ym || a.end_ym >= ym) && (a.frequency !== "yearly" || a.yearly_month === +ym.slice(5));
@@ -140,14 +222,15 @@ function goalStatus(a, ym) {
   let need = null;
   if (a.goal_ym && left) {
     const months = Math.max(1, (+a.goal_ym.slice(0, 4) - +ym.slice(0, 4)) * 12 + +a.goal_ym.slice(5) - +ym.slice(5) + 1);
-    need = a.goal_ym >= ym ? Math.ceil(left / months / 1000) * 1000 : left;
+    const step = CURRENCIES[currency()].step * unit();  // e.g. up to the thousand Chilean pesos, or the whole euro
+    need = a.goal_ym >= ym ? Math.ceil(left / months / step) * step : left;
   }
   return { total: a.goal_total, ym: a.goal_ym, saved, need, done: saved >= a.goal_total, late: !!(a.goal_ym && a.goal_ym < ym && saved < a.goal_total) };
 }
 function goalText(g) {
   const pc = Math.min(100, Math.round(g.saved / g.total * 100));
-  return T`Llevas ${clp(g.saved)} de ${clp(g.total)} (${pc}%)` + " · " + (g.done ? T`meta cumplida ✓` : g.late ? T`la fecha pasó, faltan ${clp(g.total - g.saved)}`
-    : g.need && g.ym ? T`aparta ${clp(g.need)} al mes hasta ${ymIn(g.ym)}` : T`faltan ${clp(g.total - g.saved)}`);
+  return T`Llevas ${money(g.saved)} de ${money(g.total)} (${pc}%)` + " · " + (g.done ? T`meta cumplida ✓` : g.late ? T`la fecha pasó, faltan ${money(g.total - g.saved)}`
+    : g.need && g.ym ? T`aparta ${money(g.need)} al mes hasta ${ymIn(g.ym)}` : T`faltan ${money(g.total - g.saved)}`);
 }
 const goalBar = g => `<div class="progress goalbar"><i style="width:${Math.max(0, Math.min(100, Math.round(g.saved / g.total * 100)))}%"></i></div>`;
 function suggested(a, ym) {
@@ -198,11 +281,11 @@ function reminderText(c) {
   const list = ks => new Intl.ListFormat(LOCALE, { type: "conjunction" }).format(ks.map(String));
   let body = "";
   if (n === 1) {
-    const ym = c.plan[0][0], amt = clp(c.balance);
+    const ym = c.plan[0][0], amt = money(c.balance);
     body = ym === thisYm ? T`Te recuerdo el pago de ${amt} por "${what}", comprometido para este mes.`
       : T`Te recuerdo el pago de ${amt} por "${what}", comprometido para ${ymIn(ym)}.`;
   } else if (c.due_now > 0) {
-    const amt = clp(c.due_now);
+    const amt = money(c.due_now);
     body = !late.length ? T`Te recuerdo el pago de ${amt} por "${what}", la cuota ${now} de ${n}.`
       : !now ? (late.length === 1 ? T`Te recuerdo el pago de ${amt} por "${what}": la cuota ${late[0]} de ${n}, que está atrasada.`
                                   : T`Te recuerdo el pago de ${amt} por "${what}": las cuotas ${list(late)} de ${n}, que están atrasadas.`)
@@ -210,7 +293,7 @@ function reminderText(c) {
       : T`Te recuerdo el pago de ${amt} por "${what}": las cuotas ${list(late)}, que están atrasadas, y la cuota ${now} de ${n}, de este mes.`;
   } else if (c.next_installment) {
     const x = c.next_installment;
-    body = T`Te recuerdo el pago de ${clp(x.amount)} por "${what}", la cuota ${x.n} de ${n}, comprometida para ${ymIn(x.ym)}.`;
+    body = T`Te recuerdo el pago de ${money(x.amount)} por "${what}", la cuota ${x.n} de ${n}, comprometida para ${ymIn(x.ym)}.`;
   }
   return [T`Hola, ${c.person}.`, body, T`Gracias.`].filter(Boolean).join(" ");
 }
@@ -253,6 +336,17 @@ const ICON_PATHS = {
   receipt: '<path d="M5 3h14v18l-2.5-1.5L14 21l-2-1.5L10 21l-2.5-1.5L5 21z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
   savings: '<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v4c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 10v4c0 1.7 3.1 3 7 3s7-1.3 7-3v-4"/><path d="M5 14v4c0 1.7 3.1 3 7 3s7-1.3 7-3v-4"/>',
   other: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
+  store: '<path d="M5 8h14l-1.2 13H6.2z"/><path d="M9 11V6.5a3 3 0 0 1 6 0V11"/>',
+  clothes: '<path d="M8.5 3.5L3 7l2.5 4 2-1.2V21h9V9.8l2 1.2L21 7l-5.5-3.5C15 5.2 13.7 6.5 12 6.5S9 5.2 8.5 3.5z"/>',
+  streaming: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.2v5.6l4.8-2.8z"/>',
+  loan: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9.5 17.5l5-6"/><circle cx="10" cy="12" r="1.2"/><circle cx="14" cy="17" r="1.2"/>',
+  taxes: '<path d="M3 21h18M4.5 18h15"/><path d="M6 18v-6M10 18v-6M14 18v-6M18 18v-6"/><path d="M4 12h16"/><path d="M7 12a5 5 0 0 1 10 0"/><path d="M12 7V3.5h3"/>',
+  donation: '<path d="M12 11.5c-2.6-1.7-4.3-3.2-4.3-5A2.2 2.2 0 0 1 12 5.6a2.2 2.2 0 0 1 4.3.9c0 1.8-1.7 3.3-4.3 5z"/><path d="M3 15.5h3.5l3.5 1.2h3.3a1.4 1.4 0 0 1 0 2.8H10"/><path d="M3 20.5h3l4 .8 5-1 5.3-3.6a1.4 1.4 0 0 0-1.7-2.2L15 16.8"/>',
+  fun: '<path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z"/><path d="M15 7.5v1.5M15 11.2v1.6M15 15v1.5"/>',
+  coffee: '<path d="M4 9h12v4.5A5.5 5.5 0 0 1 10.5 19h-1A5.5 5.5 0 0 1 4 13.5z"/><path d="M16 10.5h1.5a2.5 2.5 0 0 1 0 5H15.5"/><path d="M8 3.5c-.7 1 .7 1.6 0 2.8M12 3.5c-.7 1 .7 1.6 0 2.8"/><path d="M3 21.5h14"/>',
+  parking: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M10 17V7.5h3.2a2.8 2.8 0 0 1 0 5.6H10"/>',
+  repairs: '<path d="M14.8 3.5a4.7 4.7 0 0 0-4.4 6.3L3.8 16.4a1.9 1.9 0 0 0 2.7 2.7l6.6-6.6a4.7 4.7 0 0 0 6.3-4.4l-2.6 2.6-2.6-.5-.5-2.6 2.6-2.6c-.5-.3-1-.5-1.5-.5z"/>',
+  cleaning: '<path d="M5 9h14l-1.6 11.5H6.6z"/><path d="M6 9a6 5 0 0 1 12 0"/><path d="M8 13h8"/>',
   calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
   chart: '<path d="M4 4v16h16"/><path d="M8 16v-4M12 16V8M16 16v-6"/>',
   people: '<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16 14.2c2.8-.4 5 1.8 5 4.8"/>',
@@ -261,18 +355,31 @@ const ICON_PATHS = {
   save: '<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/>',
   install: '<rect x="6" y="2.5" width="12" height="19" rx="2"/><path d="M12 7v7M9 11l3 3 3-3"/>',
   share: '<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.5M8.2 13.2l7.6 4.5"/>',
+  // not in the picker: the support card
+  heart: '<path d="M12 20.5s-8.5-5.2-8.5-11A4.6 4.6 0 0 1 12 6.6a4.6 4.6 0 0 1 8.5 2.9c0 5.8-8.5 11-8.5 11z"/>',
   "share-apple": '<path d="M12 15V3M8 7l4-4 4 4"/><path d="M8 10H6a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2"/>',
   lock: '<rect x="4.5" y="10.5" width="15" height="10.5" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/>',
 };
-// background color of each account icon (order = picker order)
+// background color of each account icon, in picker order: home, transport, money, personal, going out, other
 // Icon colors identify the kind of bill at a glance (the light bill and the internet never share a color). Five hues
 // validated for color blindness (see .c-blue in app.css), plus black for the big commitments (home, building, bank,
-// card, insurance) and paper for "other".
-const ICON_COLOR = { house: "black", bank: "black", building: "black", light: "amber", water: "blue", gas: "orange", internet: "teal", tv: "blue",
-  phone: "pink", groceries: "teal", fuel: "orange", highway: "amber", bus: "teal", car: "blue", card: "black", school: "amber",
-  health: "pink", medicine: "teal", insurance: "black", gym: "orange", pet: "orange", baby: "pink", gift: "pink", haircut: "pink",
-  food: "orange", travel: "blue", studies: "blue", receipt: "amber", savings: "teal", other: "white" };
+// card, loans, insurance) and paper for "other".
+const ICON_COLOR = {
+  house: "black", building: "black", light: "amber", water: "blue", gas: "orange", internet: "teal", tv: "blue", streaming: "pink", phone: "pink", groceries: "teal", cleaning: "blue", repairs: "amber",
+  fuel: "orange", highway: "amber", bus: "teal", car: "blue", parking: "teal",
+  bank: "black", card: "black", loan: "black", insurance: "black", taxes: "amber", savings: "teal", receipt: "amber",
+  school: "amber", studies: "blue", health: "pink", medicine: "teal", gym: "orange", pet: "orange", baby: "pink", haircut: "pink", clothes: "pink",
+  food: "orange", coffee: "orange", fun: "amber", travel: "blue", gift: "pink", donation: "pink", store: "orange",
+  other: "white" };
 const ICONS = Object.keys(ICON_COLOR);
+// what each icon stands for: shown when it's picked and read by screen readers
+const ICON_LABEL = {
+  house: T`Casa`, building: T`Edificio`, light: T`Luz`, water: T`Agua`, gas: T`Gas`, internet: T`Internet`, tv: T`TV`, streaming: T`Suscripciones`, phone: T`Teléfono`, groceries: T`Supermercado`, cleaning: T`Limpieza`, repairs: T`Reparaciones`,
+  fuel: T`Combustible`, highway: T`Autopista`, bus: T`Transporte público`, car: T`Vehículo`, parking: T`Estacionamiento`,
+  bank: T`Banco`, card: T`Tarjeta`, loan: T`Créditos`, insurance: T`Seguros`, taxes: T`Impuestos y contribuciones`, savings: T`Ahorro`, receipt: T`Recibos`,
+  school: T`Colegio`, studies: T`Estudios`, health: T`Salud`, medicine: T`Medicamentos`, gym: T`Gimnasio`, pet: T`Mascotas`, baby: T`Bebé`, haircut: T`Peluquería`, clothes: T`Ropa`,
+  food: T`Comida`, coffee: T`Café`, fun: T`Salidas y entretenimiento`, travel: T`Viajes`, gift: T`Regalos`, donation: T`Donaciones`, store: T`Tiendas y casas comerciales`,
+  other: T`Otro` };
 // older data and backups stored emojis (format 1) or Spanish keys
 const EMOJI_ICON = { "🏠": "house", "🏦": "bank", "🏢": "building", "💡": "light", "💧": "water", "🔥": "gas", "🌐": "internet", "📺": "tv",
   "📱": "phone", "🛒": "groceries", "⛽": "fuel", "🛣": "highway", "🚌": "bus", "🚗": "car", "💳": "card", "🎒": "school",
@@ -326,11 +433,12 @@ function normalizeData(d) {
       sort: toInt(a.sort), note: toStr(a.note), frequency: a.frequency === "yearly" ? "yearly" : "monthly",
       yearly_month: a.yearly_month == null ? null : Math.min(12, Math.max(1, toInt(a.yearly_month, 1))),
       is_savings: flag(a.is_savings), icon: iconKey(a.icon), one_off: flag(a.one_off), bank_id: idOrNull(a.bank_id),
-      due_day: (n => n >= 1 && n <= 31 ? n : null)(toInt(a.due_day, null)), autopay: flag(a.autopay),
+      due_day: (n => n >= 1 && n <= 31 ? n : null)(toInt(a.due_day, null)), autopay: flag(a.autopay), for_next_month: flag(a.for_next_month), half: [1, 2].includes(toInt(a.half)) ? toInt(a.half) : null,
       goal_total: Math.max(0, toInt(a.goal_total)) || null, goal_ym: YM_RE.test(a.goal_ym) ? a.goal_ym : null, goal_base: Math.max(0, toInt(a.goal_base)) })),
     payments: arr(d.payments).filter(p => YM_RE.test(p.ym)).map(p => ({ account_id: toInt(p.account_id), ym: p.ym, amount: toInt(p.amount),
       paid: flag(p.paid), note: toStr(p.note), extra: toInt(p.extra), extra_note: toStr(p.extra_note) })),
-    income: arr(d.income).filter(i => YM_RE.test(i.ym)).map(i => ({ ym: i.ym, amount: toInt(i.amount) })),
+    income: arr(d.income).filter(i => YM_RE.test(i.ym)).map(i => ({ ym: i.ym, amount: toInt(i.amount),
+      ...(i.first != null ? { first: Math.min(Math.max(0, toInt(i.first)), Math.max(0, toInt(i.amount))) } : {}) })),
     purchases: arr(d.purchases).map(c => ({ id: toInt(c.id), account_id: idOrNull(c.account_id), person: toStr(c.person),
       description: toStr(c.description), total: toInt(c.total), installments: Math.min(120, Math.max(1, toInt(c.installments, 1))),
       first_month: YM_RE.test(c.first_month) ? c.first_month : thisYm, note: toStr(c.note), created_at: toStr(c.created_at) })),
@@ -344,7 +452,8 @@ function normalizeData(d) {
       date: w.date, amount: toInt(w.amount), note: toStr(w.note) })),
     budget: { on: !!b.on, ...(parts.every(v => v >= 0) && parts[0] + parts[1] + parts[2] === 100
       ? { need: parts[0], want: parts[1], save: parts[2] } : { need: 50, want: 30, save: 20 }) },
-    due_next: flag(d.due_next), review_done: YM_RE.test(d.review_done) ? d.review_done : null,
+    due_next: flag(d.due_next), halves: flag(d.halves), currency: CURRENCIES[d.currency] ? d.currency : "CLP",
+    decimals: [0, 2].includes(d.decimals) ? d.decimals : CURRENCIES[CURRENCIES[d.currency] ? d.currency : "CLP"].dec, review_done: YM_RE.test(d.review_done) ? d.review_done : null,
     lang: LANGS[d.lang] ? d.lang : null,
   };
 }
@@ -363,9 +472,9 @@ const TEMPLATES = [
   [T`Seguro`, "insurance", T`Personal`], [T`Gimnasio`, "gym", T`Personal`], [T`Mascota`, "pet", T`Personal`],
   [T`Permiso de circulación`, "car", T`Transporte`, 3], [T`Ahorro`, "savings", T`Ahorro`, 0, true],
 ];
-function newAccount({ name, icon = "other", cat = "Personal", yearly_month = 0, is_savings = false, goal = 0, from_ym = thisYm }) {
+function newAccount({ name, icon = "other", cat = "Personal", yearly_month = 0, is_savings = false, goal = 0, from_ym = thisYm, kind = "variable" }) {
   const a = {
-    id: nextId(D.accounts), name: name.trim(), category_id: catId(is_savings ? "Ahorro" : cat), kind: "variable",
+    id: nextId(D.accounts), name: name.trim(), category_id: catId(is_savings ? "Ahorro" : cat), kind,
     default_amount: is_savings ? goal : 0, start_ym: from_ym, end_ym: null, sort: nextId(D.accounts), note: "",
     frequency: yearly_month ? "yearly" : "monthly", yearly_month: yearly_month || null, is_savings: is_savings ? 1 : 0, icon,
   };
@@ -393,12 +502,20 @@ function openSheet(title, html, mount) {
   return dlg;
 }
 function closeSheet() { $("dialog.sheet[open]")?.close(); }
-// Format amounts while typing: 45000 → $45.000
-document.addEventListener("input", e => {
+// Format amounts while typing: 45000 → $45.000. With cents, only when leaving the box: reformatting mid-typing would
+// swallow the decimal mark ("12," → "12,00 €").
+const formatAmountBox = e => {
   if (!e.target.matches("input.money")) return;
   const v = parseAmt(e.target.value);
-  e.target.value = v == null ? "" : clp(v);
+  e.target.value = v == null ? "" : money(v);
+};
+// without decimals every keystroke counts as a digit, as always: "45.0" on the way to "45.000" is 450, not 45
+document.addEventListener("input", e => {
+  if (decimals() || !e.target.matches("input.money")) return;
+  const d = e.target.value.replace(/\D/g, "");
+  e.target.value = d === "" ? "" : money(+d);
 });
+document.addEventListener("focusout", e => { if (decimals()) formatAmountBox(e); });
 const monthOptions = (sel, from = -12, to = 14) => [...new Set([...Array.from({ length: to - from + 1 }, (_, i) => ymAdd(thisYm, from + i)), sel].filter(Boolean))].sort()
   .map(ym => `<option value="${ym}" ${ym === sel ? "selected" : ""}>${ymLabel(ym)}</option>`).join("");
 
@@ -437,6 +554,30 @@ function render() {
   ({ welcome: viewWelcome, month: viewMonth, summary: viewSummary, loans: viewLoans, more: viewMore })[onboarding ? "welcome" : state.view]();
 }
 
+// ================================================================ WHAT'S NEW
+// Shown once, after an update, only to people who were already using the app. It's shown only when NEWS_ID goes up
+// (the owner decides when); closing it, any way, marks it seen. A device that starts with no data (a new install) takes
+// the current NEWS_ID at once, so whoever starts now never sees older news. The demo never shows it.
+const NEWS_ID = 1;
+const NEWS = [
+  ["store", T`<b>Más íconos</b> para tus cuentas: tiendas, seguros, créditos, impuestos, suscripciones y más. Al elegir uno, ves su nombre.`],
+  ["insurance", T`<b>Montos fijos</b>: marca una cuenta como fija y cada mes viene anotada con lo que pagaste la última vez. Si cambia, solo corriges el monto.`],
+  ["groceries", T`<b>Para el mes siguiente</b>: marca lo que compras a fin de mes para el mes que viene, como el supermercado.`],
+  ["bank", T`<b>Quincenas</b>: si tus ingresos llegan dos veces al mes, actívalo en <b>Más</b> y ve cuánto te queda de cada quincena.`],
+  ["savings", T`<b>Monedas</b>: además del peso chileno, puedes usar la moneda de cualquier país de habla hispana o el euro, con o sin decimales. Cámbiala en <b>Más</b>.`],
+];
+const newsSeen = () => { try { return +localStorage.getItem("fx-news") || 0; } catch { return NEWS_ID; } };
+const markNewsSeen = () => { if (!DEMO) try { localStorage.setItem("fx-news", String(NEWS_ID)); } catch {} };
+function showNews() {
+  if (DEMO || !D || !NEWS.length || newsSeen() >= NEWS_ID) return;
+  openSheet(T`Novedades`, `<ul class="news">${NEWS.map(([ic, text]) => `<li>${accIcon(ic)}<p>${text}</p></li>`).join("")}</ul>
+    <button class="btn primary big" id="newsok">${T`Entendido`}</button>`, sh => {
+    sh.addEventListener("close", markNewsSeen);
+    $("#newsok", sh).onclick = closeSheet;
+    $("#newsok", sh).focus();
+  });
+}
+
 // ================================================================ WELCOME
 // ---- tour: four cards on how to use it (after the welcome, and from More → Help)
 function tour(i = 0) {
@@ -444,9 +585,9 @@ function tour(i = 0) {
     ["calendar", T`Anota lo que pagas`, T`En <b>Mes</b> está cada cuenta. Escribe cuánto pagaste y toca <b>Pagado</b>. El número en gris es lo del mes pasado: si es igual, solo toca <b>Pagado</b>.`],
     ["chart", T`Mira cómo vas`, T`Arriba ves tu <b>ingreso</b>, lo que <b>gastaste</b> y lo que <b>te queda</b>. En <b>Resumen</b> comparas con otros meses y ves en qué se te va más.`],
     ["people", T`Lo que prestas`, T`En <b>Préstamos</b> anota lo que prestas, en cuotas o para pagar en una fecha, y cada pago que recibes. Así sabes quién está al día.`],
-    ["save", T`Guarda una copia`, T`Lo que anotas vive <b>solo en esta tablet</b>. Si se pierde, se rompe o se borra, solo una copia te lo devuelve.`, [
+    ["save", T`Guarda una copia`, T`Lo que anotas vive <b>solo en este dispositivo</b>. Si se pierde, se rompe o se borra, solo una copia te lo devuelve.`, [
       T`<b>Más → Guardar copia</b> crea un archivo con todo.`,
-      T`Guárdalo <b>fuera de la tablet</b>: Drive, iCloud, WhatsApp o correo.`,
+      T`Guárdalo <b>fuera de este dispositivo</b>: Drive, iCloud, WhatsApp o correo.`,
       T`Si quieres, ponle <b>contraseña</b>: nadie más podrá abrirlo. Si la olvidas, tú tampoco.`]],
   ];
   const [ic, title, text, list] = steps[i], last = i === steps.length - 1;
@@ -488,20 +629,22 @@ function viewWelcome() {
   if (p === 1) {
     h += `<div class="card"><div style="display:flex;justify-content:flex-end">${langSwitch()}</div><div class="hero"><img src="icon.svg" alt="" width="84" height="84"></div><h1 style="text-align:center">${T`¡Hola!`}</h1>
       <p style="font-size:20px;text-align:center">${T`Finanxe te ayuda a anotar <b>las cuentas que pagas cada mes</b> y ver en qué se te va el dinero.`}</p>
-      <p style="text-align:center" class="muted">${T`Todo queda guardado <b>solo en este equipo</b>. Nada se envía a internet.`}</p>
-      <div class="field"><span>${T`¿Cómo te llamas? (opcional)`}</span><input id="name" type="text" autocomplete="given-name" placeholder="${T`Ej: Carmen`}" value="${esc(state.owner_name || "")}"></div>
+      <p style="text-align:center" class="muted">${T`Todo queda guardado <b>solo en este dispositivo</b>. Nada se envía a internet.`}</p>
+      <div class="field"><span>${T`¿Cómo te llamas? (opcional)`}</span><input id="name" type="text" autocomplete="given-name" placeholder="${T`Ej.: Carmen`}" value="${esc(state.owner_name || "")}"></div>
       <button class="btn primary big" id="next">${T`Empezar`}</button>
       <p style="text-align:center;margin:18px 0 0"><button class="btn small" id="open">${T`Ya tengo una copia guardada`}</button></p>
       ${isIOS && standalone() ? `<p class="sub" style="text-align:center;margin:8px 0 0">${T`¿Ya usabas Finanxe en el navegador? Abre aquí la copia que guardaste.`}</p>` : ""}</div>`;
   } else if (p === 2) {
     h += `<div class="card"><h1>${T`¿Qué cuentas pagas?`}</h1><p class="sub">${T`Toca las que pagas. Después puedes agregar o quitar las que quieras.`}</p>
       <div class="chips">${TEMPLATES.map(([n, ic]) => `<button class="chip ${state.picked.has(n) ? "on" : ""}" data-n="${esc(n)}">${accIcon(ic)}${esc(n)}</button>`).join("")}</div>
-      <div class="field" style="margin-top:16px"><span>${T`¿Otra? Escríbela y toca Agregar`}</span><div style="display:flex;gap:10px"><input id="other" type="text" placeholder="${T`Ej: Clases de piano`}"><button class="btn add" id="addother">${T`Agregar`}</button></div></div>
+      <div class="field" style="margin-top:16px"><span>${T`¿Otra? Escríbela y toca Agregar`}</span><div style="display:flex;gap:10px"><input id="other" type="text" placeholder="${T`Ej.: Clases de piano`}"><button class="btn add" id="addother">${T`Agregar`}</button></div></div>
       ${[...state.picked].filter(n => !TEMPLATES.some(t => t[0] === n)).map(n => `<span class="tag" style="margin:0 6px 6px 0;display:inline-block;font-size:14px">${esc(n)}</span>`).join("")}
       <div class="row-btns" style="margin-top:12px"><button class="btn" id="back">${T`Atrás`}</button><button class="btn primary" style="flex:1" id="next">${T`Siguiente (${state.picked.size})`}</button></div></div>`;
   } else {
+    if (!pending) { const c = guessCurrency(); pending = { currency: c, decimals: CURRENCIES[c].dec }; }
     h += `<div class="card"><h1>${T`¿Cuál es tu ingreso mensual?`}</h1><p class="sub">${T`Tu sueldo u otros ingresos. Sirve para saber cuánto te queda. Puedes dejarlo en blanco.`}</p>
-      <div class="field"><input id="income" class="money" inputmode="numeric" placeholder="$0" value="${state.income_amt ? clp(state.income_amt) : ""}"></div>
+      ${currencyFields(currency(), decimals())}
+      <div class="field"><input id="income" class="money" inputmode="${amtMode()}" placeholder="${money(0)}" value="${state.income_amt ? money(state.income_amt) : ""}"></div>
       <div class="row-btns"><button class="btn" id="back">${T`Atrás`}</button><button class="btn primary" style="flex:1" id="next">${T`Empezar`}</button></div></div>`;
   }
   setHtml($("#app"), h + "</div>");
@@ -517,6 +660,11 @@ function viewWelcome() {
     $("#addother").onclick = add;
     $("#other").onkeydown = e => { if (e.key === "Enter") add(); };
     $("#next").onclick = () => { if (!state.picked.size) return toast(T`Elige al menos una cuenta`); state.step = 3; render(); };
+  }
+  if (p === 3) {
+    // what was typed was in the old unit: it's typed again rather than shown 100 times bigger or smaller
+    $("#cur").onchange = e => { pending = { currency: e.target.value, decimals: CURRENCIES[e.target.value].dec }; state.income_amt = null; render(); };
+    $$("#dec button").forEach(b => b.onclick = () => { pending.decimals = +b.dataset.v; state.income_amt = null; render(); });
   }
   if (p === 3) $("#next").onclick = async () => {
     D = emptyData(); D.owner_name = state.owner_name || "";
@@ -542,9 +690,9 @@ function viewBeforeStart(ym) {
     <div class="card empty"><div class="e">${svg("calendar")}</div>
       <p>${T`Tu registro empieza en <b>${ymLabel(first)}</b>.`}</p>`;
   h += ym === prev
-    ? `<p class="sub">${T`Si quieres anotar también ${monIn(+prev.slice(5) - 1)}, agrégalo: parte con las mismas cuentas de ${monIn(+first.slice(5) - 1)} y quitas o sumas las que quieras.`}</p>
+    ? `<p class="sub">${T`Si quieres anotar también ${monIn(+prev.slice(5) - 1)}, agrégalo: empieza con las mismas cuentas de ${monIn(+first.slice(5) - 1)} y quitas o sumas las que quieras.`}</p>
        <button class="btn primary big" id="addprev">${T`Agregar ${ymLabel(prev)}`}</button>`
-    : `<p class="sub">${T`Los meses anteriores se agregan de a uno, empezando por ${ymIn(prev)}.`}</p>
+    : `<p class="sub">${T`Los meses anteriores se agregan uno por uno, empezando por ${ymIn(prev)}.`}</p>
        <button class="btn primary big" id="goprev">${T`Ir a ${ymLabel(prev)}`}</button>`;
   setHtml($("#app"), h + `<p style="text-align:center;margin-top:16px"><button class="btn" id="today">${T`Volver a ${MONTHS[now.getMonth()]}`}</button></p></div>`);
   const goYm = m => { state.ym = m; render(); };
@@ -560,7 +708,7 @@ function addPrevMonth() {
   const picked = new Set(base.map(a => a.id)), extra = [];
   openSheet(T`Agregar ${ymLabel(prev)}`, `<p class="sub">${T`Estas son las cuentas de ${ymIn(first)}. Quita las que no pagabas en ${monIn(+prev.slice(5) - 1)} y suma las que falten.`}</p>
     <div class="chips" id="pk"></div>
-    <div class="field" style="margin-top:16px"><span>${T`¿Otra? Escríbela y toca Agregar`}</span><div style="display:flex;gap:10px"><input id="other" type="text" placeholder="${T`Ej: Clases de piano`}"><button class="btn add" id="addother">${T`Agregar`}</button></div></div>
+    <div class="field" style="margin-top:16px"><span>${T`¿Otra? Escríbela y toca Agregar`}</span><div style="display:flex;gap:10px"><input id="other" type="text" placeholder="${T`Ej.: Clases de piano`}"><button class="btn add" id="addother">${T`Agregar`}</button></div></div>
     <button class="btn primary big" id="ok">${T`Agregar ${ymLabel(prev)}`}</button>`, sh => {
     const paint = () => {
       setHtml($("#pk", sh), base.map(a => `<button class="chip ${picked.has(a.id) ? "on" : ""}" data-id="${a.id}">${accIcon(a.icon)}${esc(a.name)}</button>`).join("") +
@@ -610,17 +758,31 @@ function reviewCard(ym) {
   const savs = activeAccounts(ym).filter(a => a.is_savings), step = inc ? Math.max(5000, Math.round(inc * 0.01 / 5000) * 5000) : 10000;
   const m = monIn(+prev.slice(5) - 1), now_ = monIn(+ym.slice(5) - 1);
   const vs = dp ? ` (${dp > 0 ? "▲" : "▼"} ${T`${Math.abs(dp)}% vs ${monIn(+ymAdd(prev, -1).slice(5) - 1)}`})` : "";
-  const savedTxt = !saved ? T`no ahorraste` : sp != null ? T`guardaste <b>${clp(saved)}</b>, el ${sp}% de tu ingreso` : T`guardaste <b>${clp(saved)}</b>`;
+  const savedTxt = !saved ? T`no ahorraste` : sp != null ? T`guardaste <b>${money(saved)}</b>, el ${sp}% de tu ingreso` : T`guardaste <b>${money(saved)}</b>`;
   return `<div class="card review" id="review"><h2>${T`Cómo te fue en ${m}`}</h2>
-    <p>${T`Gastaste <b>${clp(spent)}</b>${vs} y ${savedTxt}.`}</p>
+    <p>${T`Gastaste <b>${money(spent)}</b>${vs} y ${savedTxt}.`}</p>
     ${savs.map(a => ({ a, g: goalStatus(a, ym) })).filter(x => x.g).map(x => `<p><b>${esc(x.a.name)}:</b> ${goalText(x.g)}${goalBar(x.g)}</p>`).join("")}
-    <p><b>${savs.length ? T`¿Subes tu ahorro desde ${now_}?` : T`¿Empiezas a ahorrar desde ${now_}?`}</b> ${T`Subir de a poco casi no se nota en el mes, y en un año suma.`}</p>
-    <div class="ask"><input id="rvamt" class="money" inputmode="numeric" value="${clp(step)}" aria-label="${T`Cuánto más al mes`}">
+    <p><b>${savs.length ? T`¿Subes tu ahorro desde ${now_}?` : T`¿Empiezas a ahorrar desde ${now_}?`}</b> ${T`Subir poco a poco casi no se nota en el mes, y en un año suma.`}</p>
+    <div class="ask"><input id="rvamt" class="money" inputmode="${amtMode()}" value="${money(step)}" aria-label="${T`Cuánto más al mes`}">
       <span>${savs.length ? T`más al mes en ${savs.length > 1 ? `<select id="rvacc">${savs.map(a => `<option value="${a.id}">${esc(a.name)}</option>`).join("")}</select>` : `<b>${esc(savs[0].name)}</b>`}` : T`al mes`}</span>
       <button class="btn primary" id="rvyes">${savs.length ? T`Sí, subir` : T`Sí, empezar`}</button><button class="btn" id="rvno">${T`Ahora no`}</button></div></div>`;
 }
+// Fixed bills (insurance, a plan, the bank fee) come already written in the current month: their suggestion (what was
+// really paid last time) becomes the amount, unpaid. It stays editable; 0 means "doesn't apply" and emptying it brings
+// the suggestion back. Only the current month: past months keep what was written, later ones aren't open yet.
+function fillFixed(ym) {
+  if (ym !== thisYm) return;
+  let n = 0;
+  for (const a of activeAccounts(ym)) {
+    if (a.kind !== "fixed" || a.is_savings || a.one_off || pay(a.id, ym)) continue;
+    const v = suggested(a, ym);
+    if (v > 0) { D.payments.push({ account_id: a.id, ym, amount: v, paid: 0, note: "", extra: 0, extra_note: "" }); n++; }
+  }
+  if (n && !DEMO) save();  // the demo keeps them in memory: saving there would undo
+}
 function viewMonth() {
   if (state.ym < firstMonth()) return viewBeforeStart(state.ym);
+  fillFixed(state.ym);
   const ym = state.ym, accs = activeAccounts(ym);
   const bills = accs.filter(a => !a.is_savings && !a.one_off), savings = accs.filter(a => a.is_savings), oneOffs = accs.filter(a => a.one_off);
   const loans = D.purchases.filter(c => c.person).map(c => loanStatus(c, ym)).filter(c => c.balance > 0 && c.due_now > 0);
@@ -631,7 +793,7 @@ function viewMonth() {
   const daysSinceBackup = D.last_backup ? Math.floor((Date.now() - Date.parse(D.last_backup)) / 864e5) : null;
   // backup and install reminders are about the device, not the month: only in the current month
   if (ym === thisYm && D.payments.length >= 5 && (daysSinceBackup == null || daysSinceBackup >= 30) && !(iosMove() && !localStorage.getItem("fx-no-install")))
-    notes.backup = `<div class="banner"><span class="ic c-white">${svg("save")}</span><span class="t">${daysSinceBackup == null ? T`Aún no guardas una copia de tus datos.` : T`Hace ${daysSinceBackup} días que no guardas una copia.`} ${T`Si se pierde o cambias la tablet, la copia te salva.`}</span><button class="btn small dark" id="backup">${T`Guardar copia`}</button></div>`;
+    notes.backup = `<div class="banner"><span class="ic c-white">${svg("save")}</span><span class="t">${daysSinceBackup == null ? T`Aún no guardas una copia de tus datos.` : T`Hace ${daysSinceBackup} días que no guardas una copia.`} ${T`Si pierdes o cambias tu dispositivo, la copia te salva.`}</span><button class="btn small dark" id="backup">${T`Guardar copia`}</button></div>`;
   if (ym === thisYm && !DEMO && !standalone() && !localStorage.getItem("fx-no-install"))
     notes.install = `<div class="banner" style="background:var(--paper)"><span class="ic c-white">${svg("install")}</span><span class="t">${iosMove() ? T`En iPhone y iPad, la app instalada empieza vacía: no ve lo que anotaste aquí en el navegador. Guarda una copia, instala Finanxe y abre la copia en la app.` : T`Instala Finanxe en tu pantalla de inicio para abrirla como una app y que tus datos queden seguros.`}</span>${iosMove() ? `<button class="btn small" id="backup2">${T`Guardar copia`}</button>` : ""}<button class="btn small primary" id="install">${T`Cómo instalar`}</button><button class="btn small" id="noinstall">${T`Ahora no`}</button></div>`;
   const pym = ymAdd(ym, -1), skipped = (a, m) => { const p = pay(a.id, m); return p && !p.paid && p.amount === 0; };
@@ -646,17 +808,20 @@ function viewMonth() {
 
   h += `<div class="section-title"><h2>${T`Cuentas del mes`}</h2><span class="spacer"></span><button class="btn small add" id="addacc">${T`+ Cuenta`}</button></div>`;
   const byDue = bills.map((a, i) => ({ a, i, d: dueInfo(a, ym) })).sort((x, y) => (x.d && x.d.cls !== "auto" ? x.d.diff : 99) - (y.d && y.d.cls !== "auto" ? y.d.diff : 99) || x.i - y.i).map(x => x.a);
-  h += bills.length ? `<div class="bills">${byDue.map(a => billCard(a, ym)).join("")}</div>`
+  const halfOf = a => a.half || 1;
+  h += bills.length && D.halves ? [1, 2].map(n => { const list = byDue.filter(a => halfOf(a) === n);
+      return `<h3 class="half-title">${n === 1 ? T`Con la 1ª quincena` : T`Con la 2ª quincena`}</h3>` + (list.length ? `<div class="bills">${list.map(a => billCard(a, ym)).join("")}</div>` : `<p class="sub">${T`Ninguna cuenta: elige la quincena al editar cada cuenta.`}</p>`); }).join("")
+    : bills.length ? `<div class="bills">${byDue.map(a => billCard(a, ym)).join("")}</div>`
     : `<div class="card empty"><div class="e">${svg("receipt")}</div><p>${T`No hay cuentas este mes.`}</p><button class="btn primary" id="addacc2">${T`Agregar una cuenta`}</button></div>`;
 
   if (savings.length) h += `<div class="section-title"><h2>${svg("savings")} ${T`Ahorro`}</h2></div><div class="bills">${savings.map(a => billCard(a, ym)).join("")}</div>`;
   h += `<div class="section-title"><h2>${svg("receipt")} ${T`Otros gastos de este mes`}</h2><span class="spacer"></span><button class="btn small add" id="oneoff">${T`+ Agregar gasto`}</button></div>
     ${oneOffs.length ? "" : `<p class="sub">${T`Algo que no se repite: un regalo, un arreglo, un viaje. Se muestra aparte para que no confunda tus meses normales.`}</p>`}
-    <div class="list">${oneOffs.map(a => { const p = pay(a.id, ym); return `<div class="item">${accIcon(a.icon || "receipt")}<span class="nm">${esc(a.name)}</span><span class="v">${clp(p?.amount)}</span><button class="btn small" data-deloneoff="${a.id}" aria-label="${T`Borrar ${esc(a.name)}`}">${T`Borrar`}</button></div>`; }).join("")}</div>`;
+    <div class="list">${oneOffs.map(a => { const p = pay(a.id, ym); return `<div class="item">${accIcon(a.icon || "receipt")}<span class="nm">${esc(a.name)}</span><span class="v">${money(p?.amount)}</span><button class="btn small" data-deloneoff="${a.id}" aria-label="${T`Borrar ${esc(a.name)}`}">${T`Borrar`}</button></div>`; }).join("")}</div>`;
 
   if (loans.length) {
     h += `<div class="section-title"><h2>${svg("people")} ${T`Te tienen que pagar`}</h2></div><div class="list">` +
-      loans.map(c => `<div class="item"><span class="ic c-pink">${svg("people")}</span><span class="nm">${esc(c.person)} · ${clp(c.due_now)}<small>${esc(c.description)}${c.overdue ? ` · <b class="neg">${T`atrasado ${clp(c.overdue)}`}</b>` : c.month_installment ? ` · ${T`cuota ${c.month_installment.n} de ${c.installments}`}` : ""}</small></span>
+      loans.map(c => `<div class="item"><span class="ic c-pink">${svg("people")}</span><span class="nm">${esc(c.person)} · ${money(c.due_now)}<small>${esc(c.description)}${c.overdue ? ` · <b class="neg">${T`atrasado ${money(c.overdue)}`}</b>` : c.month_installment ? ` · ${T`cuota ${c.month_installment.n} de ${c.installments}`}` : ""}</small></span>
         <span class="acts"><button class="btn small in" data-repay="${c.id}">${T`Registrar pago`}</button><button class="btn small" data-remind="${c.id}">${svg(SHARE_ICON)} ${T`Compartir`}</button></span></div>`).join("") + `</div>`;
   }
   h += `<div id="transfers"></div>`;
@@ -676,7 +841,7 @@ function viewMonth() {
       const savs = activeAccounts(ym).filter(a => a.is_savings), a = $("#rvacc") ? acc(+$("#rvacc").value) : savs[0];
       if (a) a.default_amount = (a.default_amount || 0) + v;
       else newAccount({ name: T`Ahorro`, icon: "savings", cat: "Ahorro", is_savings: true, goal: v, from_ym: ym });
-      D.review_done = ym; save(); render(); toast(T`Listo: ${clp(v)} más al mes`);
+      D.review_done = ym; save(); render(); toast(T`Listo: ${money(v)} más al mes`);
     };
   }
   for (const id of ["#backup", "#backup2"]) if ($(id)) $(id).onclick = saveBackup;
@@ -723,11 +888,11 @@ function viewMonth() {
 function withdrawalForm(a) {
   const list = withdrawalsOf(a);
   openSheet(T`Retirar de ${a.name}`, `<p class="sub">${T`Anota lo que sacaste de este ahorro, para que lo que llevas sea real. Si lo usaste en algo, anota ese gasto aparte.`}</p>
-    <div class="field"><span>${T`¿Cuánto retiraste?`}</span><input id="v" class="money" inputmode="numeric" placeholder="$0"></div>
+    <div class="field"><span>${T`¿Cuánto retiraste?`}</span><input id="v" class="money" inputmode="${amtMode()}" placeholder="${money(0)}"></div>
     <div class="field"><span>${T`¿Cuándo?`}</span><input id="d" type="date" value="${todayISO}" max="${todayISO}"></div>
-    <div class="field"><span>${T`¿Para qué? (opcional)`}</span><input id="n" type="text" maxlength="80" placeholder="${T`Ej: Dentista, arreglo del auto`}"></div>
+    <div class="field"><span>${T`¿Para qué? (opcional)`}</span><input id="n" type="text" maxlength="80" placeholder="${T`Ej.: Dentista, arreglo del auto`}"></div>
     <button class="btn primary big" id="ok">${T`Guardar retiro`}</button>
-    ${list.length ? `<h3 style="margin:22px 0 8px">${T`Retiros anteriores`}</h3><div class="list">${list.map(w => `<div class="item"><span class="nm">${clp(w.amount)} · ${dateCL(w.date)}${w.note ? `<small>${esc(w.note)}</small>` : ""}</span>
+    ${list.length ? `<h3 style="margin:22px 0 8px">${T`Retiros anteriores`}</h3><div class="list">${list.map(w => `<div class="item"><span class="nm">${money(w.amount)} · ${dateCL(w.date)}${w.note ? `<small>${esc(w.note)}</small>` : ""}</span>
       <button class="btn small" data-delwd="${w.id}" aria-label="${T`Borrar retiro`}">${T`Borrar`}</button></div>`).join("")}</div>` : ""}`, sh => {
     $("#v", sh).focus();
     $("#ok", sh).onclick = () => {
@@ -747,13 +912,13 @@ function hintFor(a, ym) {
   const prev = prevAmount(a, ym), p = pay(a.id, ym);
   if (a.is_savings) {
     const g = goalStatus(a, ym), w = withdrawalsOf(a).find(x => x.date.slice(0, 7) <= ym);
-    const last = w ? `<span class="wdline">${T`Retiraste ${clp(w.amount)} el ${dateCL(w.date)}`}${w.note ? ` (${esc(w.note)})` : ""}</span>` : "";
-    return (g ? goalText(g) + goalBar(g) : a.default_amount ? T`Meta: ${clp(a.default_amount)} al mes` : T`Cuánto guardaste este mes`) + last;
+    const last = w ? `<span class="wdline">${T`Retiraste ${money(w.amount)} el ${dateCL(w.date)}`}${w.note ? ` (${esc(w.note)})` : ""}</span>` : "";
+    return (g ? goalText(g) + goalBar(g) : a.default_amount ? T`Meta: ${money(a.default_amount)} al mes` : T`Cuánto guardaste este mes`) + last;
   }
-  const yearly = a.frequency === "yearly", last = () => yearly ? T`El año pasado: ${clp(prev)}` : T`El mes pasado: ${clp(prev)}`;
+  const yearly = a.frequency === "yearly", last = () => yearly ? T`El año pasado: ${money(prev)}` : T`El mes pasado: ${money(prev)}`;
   if (p?.amount && prev) {
     const d = pct(p.amount, prev), arrow = `<span class="${d > 0 ? "up" : "down"}">${d > 0 ? T`▲ subió ${Math.abs(d).toFixed(0)}%` : T`▼ bajó ${Math.abs(d).toFixed(0)}%`}</span>`;
-    return Math.abs(d) >= 15 ? (yearly ? T`${arrow} vs el año pasado (${clp(prev)})` : T`${arrow} vs el mes pasado (${clp(prev)})`) : last();
+    return Math.abs(d) >= 15 ? (yearly ? T`${arrow} vs el año pasado (${money(prev)})` : T`${arrow} vs el mes pasado (${money(prev)})`) : last();
   }
   if (prev) return last();
   return "";  // nothing yet: the amount box already shows what to write
@@ -761,8 +926,8 @@ function hintFor(a, ym) {
 function billCard(a, ym) {
   const p = pay(a.id, ym), sug = suggested(a, ym), paid = !!p?.paid;
   return `<div class="bill ${paid ? "paid" : ""}" data-a="${a.id}">
-    ${accIcon(a.icon)}<div class="who"><span class="nm">${esc(a.name)}</span>${dueTag(dueInfo(a, ym))}${a.frequency === "yearly" ? `<span class="tag">${T`1 vez al año`}</span>` : ""}${bankTag(a)}${a.is_savings ? `<button class="btn small wd" data-wd="${a.id}">${T`Retirar`}</button>` : ""}<div class="hint">${hintFor(a, ym)}</div></div>
-    <input class="money" inputmode="numeric" aria-label="${T`Monto de ${esc(a.name)}`}" placeholder="${sug ? clp(sug) : "$0"}" value="${p && p.amount ? clp(p.amount) : ""}">
+    ${accIcon(a.icon)}<div class="who"><span class="nm">${esc(a.name)}</span>${dueTag(dueInfo(a, ym))}${a.frequency === "yearly" ? `<span class="tag">${T`1 vez al año`}</span>` : ""}${a.kind === "fixed" && !a.is_savings ? `<span class="tag">${T`monto fijo`}</span>` : ""}${D.halves && a.is_savings ? `<span class="tag">${(a.half || 1) === 1 ? T`1ª quincena` : T`2ª quincena`}</span>` : ""}${a.for_next_month && !a.is_savings ? `<span class="tag">${T`para ${monIn(+ymAdd(ym, 1).slice(5) - 1)}`}</span>` : ""}${bankTag(a)}${a.is_savings ? `<button class="btn small wd" data-wd="${a.id}">${T`Retirar`}</button>` : ""}<div class="hint">${hintFor(a, ym)}</div></div>
+    <input class="money" inputmode="${amtMode()}" aria-label="${T`Monto de ${esc(a.name)}`}" placeholder="${money(sug || 0)}" value="${p && p.amount ? money(p.amount) : ""}">
       <button class="paybtn ${paid ? "on" : a.is_savings ? "save" : ""}" aria-pressed="${paid}">${paid ? (a.is_savings ? T`✓ Ahorrado` : T`✓ Pagado`) : a.is_savings ? T`Ahorrar` : `<span class="tick" aria-hidden="true"></span>${T`Pagado`}`}</button></div>`;
 }
 function paintSummary() {
@@ -777,25 +942,42 @@ function paintSummary() {
   const leftOver = inc.amount + collected - total - saved;
   const prevTot = spentIn(ymAdd(ym, -1)), d = pct(total, prevTot), unrecordedN = unrecorded(ym);
   setHtml($("#summary"), `<div class="summary">
-      <button class="sbox" id="inc"><div class="k">${T`Ingreso`} ${svg("pencil")}</div><div class="v">${clp(inc.amount)}</div><div class="d">${inc.set ? "" : inc.amount ? T`igual que el mes pasado` : T`toca para anotarlo`}${collected ? `<br>${T`+ ${clp(collected)} que te pagaron`}` : ""}</div></button>
-      <div class="sbox"><div class="k">${T`Gastaste`}</div><div class="v">${clp(total)}</div><div class="d">${unrecordedN ? T`faltan ${unrecordedN} por anotar` : d != null && total && prevTot ? T`${`<span class="${d > 0 ? "up" : "down"}">${d > 0 ? "▲" : "▼"} ${Math.abs(d).toFixed(0)}%</span>`} vs mes pasado` : T`este mes`}${saved ? `<br>${svg("savings")} ${T`guardaste ${clp(saved)}`}` : ""}</div></div>
-      <div class="sbox"><div class="k">${T`Te queda`}</div><div class="v ${leftOver < 0 ? "neg" : ""}">${clp(leftOver)}</div><div class="d">${leftOver < 0 ? T`gastaste más que tu ingreso` : ""}</div></div>
+      <button class="sbox" id="inc"><div class="k">${T`Ingreso`} ${svg("pencil")}</div><div class="v">${money(inc.amount)}</div><div class="d">${inc.set ? "" : inc.amount ? T`igual que el mes pasado` : T`toca para anotarlo`}${collected ? `<br>${T`+ ${money(collected)} que te pagaron`}` : ""}</div></button>
+      <div class="sbox"><div class="k">${T`Gastaste`}</div><div class="v">${money(total)}</div><div class="d">${unrecordedN ? T`faltan ${unrecordedN} por anotar` : d != null && total && prevTot ? T`${`<span class="${d > 0 ? "up" : "down"}">${d > 0 ? "▲" : "▼"} ${Math.abs(d).toFixed(0)}%</span>`} vs mes pasado` : T`este mes`}${saved ? `<br>${svg("savings")} ${T`guardaste ${money(saved)}`}` : ""}</div></div>
+      <div class="sbox"><div class="k">${T`Te queda`}</div><div class="v ${leftOver < 0 ? "neg" : ""}">${money(leftOver)}</div><div class="d">${leftOver < 0 ? T`gastaste más que tu ingreso` : ""}</div></div>
+      ${D.halves ? halvesBox(ym, inc) : ""}
       ${expected ? `<div class="paidbar"><div class="progress"><i style="width:${expected ? Math.min(100, paid_sum / expected * 100) : 0}%"></i></div>
-      <div class="progress-label"><span>${T`Pagado ${clp(paid_sum)} de ~${clp(expected)}`}</span><span>${left ? (left > 1 ? T`faltan ${left} cuentas` : T`falta 1 cuenta`) : T`todo pagado ✓`}</span></div></div>` : ""}
+      <div class="progress-label"><span>${T`Pagado ${money(paid_sum)} de ~${money(expected)}`}</span><span>${left ? (left > 1 ? T`faltan ${left} cuentas` : T`falta 1 cuenta`) : T`todo pagado ✓`}</span></div></div>` : ""}
     </div>`);
   paintBudget();
   paintTransfers();
+  const first = inc.first ?? inc.amount, second = inc.amount - first;
   $("#inc").onclick = () => openSheet(T`¿Cuál fue tu ingreso este mes?`, `<p class="sub">${T`Tu sueldo u otros ingresos de ${ymIn(ym)}.`}</p>
-      <div class="field"><input id="v" class="money" inputmode="numeric" placeholder="$0" value="${inc.amount ? clp(inc.amount) : ""}"></div>
+      ${D.halves ? `<div class="field"><span>${T`1ª quincena`}</span><input id="v" class="money" inputmode="${amtMode()}" placeholder="${money(0)}" value="${first ? money(first) : ""}"></div>
+      <div class="field"><span>${T`2ª quincena`}</span><input id="v2" class="money" inputmode="${amtMode()}" placeholder="${money(0)}" value="${second ? money(second) : ""}"></div>`
+      : `<div class="field"><input id="v" class="money" inputmode="${amtMode()}" placeholder="${money(0)}" value="${inc.amount ? money(inc.amount) : ""}"></div>`}
       <button class="btn primary big" id="ok">${T`Guardar`}</button>`, sh => {
     $("#v", sh).focus();
-    $("#ok", sh).onclick = () => { setIncome(ym, parseAmt($("#v", sh).value) || 0); closeSheet(); paintSummary(); toast(T`Ingreso guardado`); };
+    $("#ok", sh).onclick = () => {
+      const a = parseAmt($("#v", sh).value) || 0, b = D.halves ? parseAmt($("#v2", sh).value) || 0 : 0;
+      setIncome(ym, a + b, D.halves ? a : null); closeSheet(); paintSummary(); toast(T`Ingreso guardado`);
+    };
   });
+}
+// Income in two halves (quincenas): what comes in with each one, what goes out with it (bills and savings) (amount written, or the
+// suggestion while empty; savings too) and what's left. Bills without a half go with the 1st. "Other expenses" of the
+// month aren't in either: they're paid whenever.
+function halvesBox(ym, inc) {
+  const first = inc.first ?? inc.amount, inn = [first, inc.amount - first], out = [0, 0];
+  for (const a of activeAccounts(ym)) if (!a.one_off) out[(a.half || 1) - 1] += pay(a.id, ym)?.amount ?? suggested(a, ym) ?? 0;
+  return `<div class="halves">${[0, 1].map(k => `<div class="half"><b>${k ? T`2ª quincena` : T`1ª quincena`}</b>
+    <span>${T`Entra ${money(inn[k])}`}</span><span>${T`Sale ${money(out[k])}`}</span>
+    <span class="${inn[k] - out[k] < 0 ? "neg" : ""}">${T`Te queda ${money(inn[k] - out[k])}`}</span></div>`).join("")}</div>`;
 }
 function oneOffForm(ym) {
   openSheet(T`Agregar gasto`, `<p class="sub">${T`Algo puntual de ${ymIn(ym)} que no es una cuenta de todos los meses.`}</p>
-    <div class="field"><span>${T`¿En qué?`}</span><input id="n" type="text" placeholder="${T`Ej: Regalo cumpleaños, arreglo del auto`}"></div>
-    <div class="field"><span>${T`¿Cuánto?`}</span><input id="v" class="money" inputmode="numeric" placeholder="$0"></div>
+    <div class="field"><span>${T`¿En qué?`}</span><input id="n" type="text" placeholder="${T`Ej.: Regalo cumpleaños, arreglo del auto`}"></div>
+    <div class="field"><span>${T`¿Cuánto?`}</span><input id="v" class="money" inputmode="${amtMode()}" placeholder="${money(0)}"></div>
     <button class="btn primary big" id="ok">${T`Guardar`}</button>`, sh => {
     $("#n", sh).focus();
     $("#ok", sh).onclick = () => {
@@ -831,11 +1013,11 @@ function viewSummary() {
   const oneOffTotal = sum(D.payments.filter(p => p.ym === ym && acc(p.account_id)?.one_off).map(p => p.amount));
   const mNow = monIn(+ym.slice(5) - 1), mPrev = monIn(+prev.slice(5) - 1);
   h += `<div class="card"><h2>${T`Este mes vs el anterior`}</h2>
-    <div class="big-number">${clp(tM)}</div>
-    <p style="margin:2px 0 0;font-size:18px">${left ? (left > 1 ? T`Aún faltan <b>${left} cuentas</b> por anotar en ${mNow}. Cuando las anotes verás si gastaste más o menos que ${mPrev} (${clp(tP)}).` : T`Aún falta <b>1 cuenta</b> por anotar en ${mNow}. Cuando la anotes verás si gastaste más o menos que ${mPrev} (${clp(tP)}).`)
-      : tP ? (d > 0 ? T`<span class="up">▲ ${clp(tM - tP)} más</span> que ${mPrev} (${clp(tP)})` : d < 0 ? T`<span class="down">▼ ${clp(tP - tM)} menos</span> que ${mPrev} (${clp(tP)})` : T`Igual que ${mPrev} (${clp(tP)})`)
-      : T`Sin datos de ${mPrev} para comparar.`}${oneOffTotal ? `<br>${T`Incluye ${clp(oneOffTotal)} en otros gastos puntuales.`}` : ""}</p>
-    ${changes.length ? `<div class="cmp">${changes.map(x => `<div><span class="wi">${accIcon(x.a.icon, "sm")} ${esc(x.a.name)}</span><span>${clp(x.p)} → <b>${clp(x.c)}</b> <span class="${x.c > x.p ? "up" : "down"}">${x.c > x.p ? "▲" : "▼"}${Math.abs(pct(x.c, x.p)).toFixed(0)}%</span></span></div>`).join("")}</div>` : ""}</div>`;
+    <div class="big-number">${money(tM)}</div>
+    <p style="margin:2px 0 0;font-size:18px">${left ? (left > 1 ? T`Aún faltan <b>${left} cuentas</b> por anotar en ${mNow}. Cuando las anotes verás si gastaste más o menos que ${mPrev} (${money(tP)}).` : T`Aún falta <b>1 cuenta</b> por anotar en ${mNow}. Cuando la anotes verás si gastaste más o menos que ${mPrev} (${money(tP)}).`)
+      : tP ? (d > 0 ? T`<span class="up">▲ ${money(tM - tP)} más</span> que ${mPrev} (${money(tP)})` : d < 0 ? T`<span class="down">▼ ${money(tP - tM)} menos</span> que ${mPrev} (${money(tP)})` : T`Igual que ${mPrev} (${money(tP)})`)
+      : T`Sin datos de ${mPrev} para comparar.`}${oneOffTotal ? `<br>${T`Incluye ${money(oneOffTotal)} en otros gastos puntuales.`}` : ""}</p>
+    ${changes.length ? `<div class="cmp">${changes.map(x => `<div><span class="wi">${accIcon(x.a.icon, "sm")} ${esc(x.a.name)}</span><span>${money(x.p)} → <b>${money(x.c)}</b> <span class="${x.c > x.p ? "up" : "down"}">${x.c > x.p ? "▲" : "▼"}${Math.abs(pct(x.c, x.p)).toFixed(0)}%</span></span></div>`).join("")}</div>` : ""}</div>`;
   // the 50/30/20 rule is analysis, not a task: it lives here, not in Month
   h += `<div id="budget"></div>`;
   // 2) your year
@@ -843,8 +1025,8 @@ function viewSummary() {
   const closedTot = tot.map((v, i) => inProgress[i] ? 0 : v), maxI = closedTot.indexOf(Math.max(...closedTot));
   h += `<div class="card"><h2>${T`Tu ${Y}`}</h2><p class="sub">${T`Lo que gastaste cada mes. La línea punteada es tu promedio. Toca una barra para ver el monto.`}</p>
     <div class="chart" id="bars"></div><p id="barinfo" style="font-weight:800;min-height:1.4em;margin:8px 0 0"></p>
-    <div class="cmp"><div><span>${T`Promedio al mes`}${inProgress.some(Boolean) ? ` <small class=muted>${T`(sin el mes en curso)`}</small>` : ""}</span><b>${clp(avg)}</b></div><div><span>${T`Mes más caro`}</span><b>${closedTot[maxI] ? `${MONTHS[maxI]} (${clp(closedTot[maxI])})` : "—"}</b></div>
-    <div><span>${T`Total del año`}</span><b>${clp(sum(tot))}</b></div></div></div>`;
+    <div class="cmp"><div><span>${T`Promedio al mes`}${inProgress.some(Boolean) ? ` <small class=muted>${T`(sin el mes en curso)`}</small>` : ""}</span><b>${money(avg)}</b></div><div><span>${T`Mes más caro`}</span><b>${closedTot[maxI] ? `${MONTHS[maxI]} (${money(closedTot[maxI])})` : "—"}</b></div>
+    <div><span>${T`Total del año`}</span><b>${money(sum(tot))}</b></div></div></div>`;
   // 3) where the money goes
   const rk = {};
   D.payments.filter(p => p.ym.startsWith(Y + "-") && p.amount && !acc(p.account_id)?.is_savings).forEach(p => {
@@ -853,7 +1035,7 @@ function viewSummary() {
     .sort((a, b) => b.v - a.v).slice(0, 10);
   const yTot = sum(Object.values(rk));
   h += `<div class="card"><h2>${T`¿En qué se va más?`}</h2><p class="sub">${T`Lo que más pesó en ${Y}.`}</p><div class="rank">` +
-    rank.map(r => `<div class="wi">${accIcon(r.ic, "sm")} ${esc(r.name)}</div><div><div class="b" style="width:${r.v / rank[0].v * 100}%"></div></div><div class="v">${clp(r.v)} <span class="muted">${Math.round(r.v / yTot * 100)}%</span></div>`).join("") + `</div></div>`;
+    rank.map(r => `<div class="wi">${accIcon(r.ic, "sm")} ${esc(r.name)}</div><div><div class="b" style="width:${r.v / rank[0].v * 100}%"></div></div><div class="v">${money(r.v)} <span class="muted">${Math.round(r.v / yTot * 100)}%</span></div>`).join("") + `</div></div>`;
   // budget rule over the year: months with income, without the month in progress
   if (D.budget?.on) {
     const ms = months.filter(m => m < thisYm && incomeFor(m).amount && spentIn(m) > 0);
@@ -871,16 +1053,16 @@ function viewSummary() {
     const monthsSoFar = Math.max(1, +ym.slice(5));
     // what went in is the big number (it's what the monthly goal measures); withdrawals of the year are said apart
     const out = sum((D.withdrawals || []).filter(w => w.date.startsWith(Y + "-") && acc(w.account_id)?.is_savings).map(w => w.amount));
-    h += `<div class="card"><h2>${svg("savings")} ${T`Tu ahorro ${Y}`}</h2><div class="big-number">${clp(saved)}</div>
-      ${out ? `<p style="margin:4px 0 0">${T`Retiraste ${clp(out)} en ${Y}: el ahorro neto del año es ${clp(saved - out)}.`}</p>` : ""}
-      ${monthlyGoal ? `<p style="margin:4px 0 10px">${T`Meta a ${monIn(monthsSoFar - 1)}: ${clp(monthlyGoal * monthsSoFar)} (${clp(monthlyGoal)} al mes)`}</p><div class="progress save"><i style="width:${Math.min(100, saved / (monthlyGoal * monthsSoFar) * 100)}%"></i></div>` : ""}</div>`;
+    h += `<div class="card"><h2>${svg("savings")} ${T`Tu ahorro ${Y}`}</h2><div class="big-number">${money(saved)}</div>
+      ${out ? `<p style="margin:4px 0 0">${T`Retiraste ${money(out)} en ${Y}: el ahorro neto del año es ${money(saved - out)}.`}</p>` : ""}
+      ${monthlyGoal ? `<p style="margin:4px 0 10px">${T`Meta a ${monIn(monthsSoFar - 1)}: ${money(monthlyGoal * monthsSoFar)} (${money(monthlyGoal)} al mes)`}</p><div class="progress save"><i style="width:${Math.min(100, saved / (monthlyGoal * monthsSoFar) * 100)}%"></i></div>` : ""}</div>`;
   }
   const yearlyAccs = D.accounts.filter(a => a.frequency === "yearly" && !a.end_ym);
   if (yearlyAccs.length) {
     const est = a => { const ps = D.payments.filter(p => p.account_id === a.id && p.amount).sort((x, y) => y.ym.localeCompare(x.ym)); return ps[0]?.amount || 0; };
     const yearlyTotal = sum(yearlyAccs.map(est));
-    h += `<div class="card"><h2>${svg("calendar")} ${T`Pagos de una vez al año`}</h2><div class="cmp">${yearlyAccs.sort((a, b) => a.yearly_month - b.yearly_month).map(a => `<div><span class="wi">${accIcon(a.icon, "sm")} ${esc(a.name)} · ${MONTHS[a.yearly_month - 1]}</span><b>${est(a) ? clp(est(a)) : "—"}</b></div>`).join("")}</div>
-      ${yearlyTotal ? `<div class="banner" style="margin:14px 0 0;background:var(--paper)"><span class="ic c-white">${svg("light")}</span><span class="t">${T`Si apartas <b>${clp(yearlyTotal / 12)}</b> cada mes, cuando lleguen no te van a desordenar.`}</span></div>` : ""}</div>`;
+    h += `<div class="card"><h2>${svg("calendar")} ${T`Pagos de una vez al año`}</h2><div class="cmp">${yearlyAccs.sort((a, b) => a.yearly_month - b.yearly_month).map(a => `<div><span class="wi">${accIcon(a.icon, "sm")} ${esc(a.name)} · ${MONTHS[a.yearly_month - 1]}</span><b>${est(a) ? money(est(a)) : "—"}</b></div>`).join("")}</div>
+      ${yearlyTotal ? `<div class="banner" style="margin:14px 0 0;background:var(--paper)"><span class="ic c-white">${svg("light")}</span><span class="t">${T`Si apartas <b>${money(yearlyTotal / 12)}</b> cada mes, cuando lleguen no te van a desordenar.`}</span></div>` : ""}</div>`;
   }
   setHtml($("#app"), h);
   paintBudget();
@@ -899,7 +1081,7 @@ function bars(el, vals, avg, curI) {
   });
   if (avg) s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(avg)}" y2="${y(avg)}" stroke="#000" stroke-width="2.5" stroke-dasharray="8 6"/>`;
   setHtml(el, s + "</svg>");
-  $$(".hit", el).forEach(r => r.onclick = () => { const i = +r.dataset.i; $("#barinfo").textContent = vals[i] ? `${MONTHS[i]}: ${clp(vals[i])}${avg ? ` (${vals[i] > avg ? T`sobre el promedio` : T`bajo el promedio`})` : ""}` : T`${MONTHS[i]}: sin datos`; });
+  $$(".hit", el).forEach(r => r.onclick = () => { const i = +r.dataset.i; $("#barinfo").textContent = vals[i] ? `${MONTHS[i]}: ${money(vals[i])}${avg ? ` (${vals[i] > avg ? T`sobre el promedio` : T`bajo el promedio`})` : ""}` : T`${MONTHS[i]}: sin datos`; });
 }
 
 // ================================================================ LOANS
@@ -912,8 +1094,8 @@ function viewLoans() {
   if (!active.length) h += `<div class="card empty"><div class="e">${svg("people")}</div><p>${T`No tienes préstamos por cobrar.`}</p></div>`;
   h += Object.keys(byPerson).sort().map(p => {
     const cs = byPerson[p], owed = sum(cs.map(c => c.balance)), overdueSum = sum(cs.map(c => c.overdue)), month = sum(cs.map(c => c.due_now));
-    return `<div class="person"><div class="ph"><span class="pn">${esc(p)}</span><span>${T`te debe <b>${clp(owed)}</b>`}</span>
-      ${overdueSum ? `<span class="status overdue">${T`atrasado ${clp(overdueSum)}`}</span>` : month ? `<span class="status this_month">${T`este mes ${clp(month)}`}</span>` : `<span class="status up_to_date">${T`al día`}</span>`}</div>
+    return `<div class="person"><div class="ph"><span class="pn">${esc(p)}</span><span>${T`te debe <b>${money(owed)}</b>`}</span>
+      ${overdueSum ? `<span class="status overdue">${T`atrasado ${money(overdueSum)}`}</span>` : month ? `<span class="status this_month">${T`este mes ${money(month)}`}</span>` : `<span class="status up_to_date">${T`al día`}</span>`}</div>
       ${cs.map(loanHtml).join("")}</div>`;
   }).join("");
   if (paidOff.length) h += `<details class="card"><summary style="font-weight:800;cursor:pointer">${T`Ya pagados (${paidOff.length})`}</summary><div style="margin-top:12px">${paidOff.map(c => loanHtml({ ...c, description: `${c.person}: ${c.description}` })).join("")}</div></details>`;
@@ -928,32 +1110,32 @@ function viewLoans() {
   });
 }
 function loanHtml(c) {
-  const line = c.balance <= 0 ? T`Pagado ✓` : c.overdue ? `<b class="neg">${T`Atrasado ${clp(c.overdue)}`}</b>${c.month_installment && c.installments > 1 ? ` · ${T`cuota ${c.month_installment.n} de ${c.installments} este mes`}` : ""}`
-    : c.due_now && c.installments === 1 ? T`El pago es este mes: ${clp(c.due_now)}`
-    : c.due_now ? T`Este mes le toca la cuota ${c.month_installment?.n} de ${c.installments}: ${clp(c.due_now)}` : c.next_installment && c.installments > 1 ? T`Próxima cuota: ${ymLabel(c.next_installment.ym)} (${clp(c.next_installment.amount)})` : "";
+  const line = c.balance <= 0 ? T`Pagado ✓` : c.overdue ? `<b class="neg">${T`Atrasado ${money(c.overdue)}`}</b>${c.month_installment && c.installments > 1 ? ` · ${T`cuota ${c.month_installment.n} de ${c.installments} este mes`}` : ""}`
+    : c.due_now && c.installments === 1 ? T`El pago es este mes: ${money(c.due_now)}`
+    : c.due_now ? T`Este mes le toca la cuota ${c.month_installment?.n} de ${c.installments}: ${money(c.due_now)}` : c.next_installment && c.installments > 1 ? T`Próxima cuota: ${ymLabel(c.next_installment.ym)} (${money(c.next_installment.amount)})` : "";
   return `<div class="loan"><div class="lt"><span>${esc(c.description)}</span><span class="status ${c.status}">${STATUS_LABEL[c.status]}</span></div>
-    <div class="lm">${c.installments > 1 ? T`${c.installments} cuotas de ${clp(c.plan[0][1])} desde ${ymIn(c.first_month)}` : T`Un solo pago de ${clp(c.plan[0][1])} en ${ymIn(c.first_month)}`}</div>
+    <div class="lm">${c.installments > 1 ? T`${c.installments} cuotas de ${money(c.plan[0][1])} desde ${ymIn(c.first_month)}` : T`Un solo pago de ${money(c.plan[0][1])} en ${ymIn(c.first_month)}`}</div>
     <div class="progress in"><i style="width:${Math.min(100, c.paid_sum / c.total * 100)}%"></i></div>
-    <div class="lm" style="margin-top:6px">${T`Pagó <b>${clp(c.paid_sum)}</b> de ${clp(c.total)}`}${c.balance > 0 ? ` · ${T`faltan <b>${clp(c.balance)}</b>`}` : ""}<br>${line}</div>
+    <div class="lm" style="margin-top:6px">${T`Pagó <b>${money(c.paid_sum)}</b> de ${money(c.total)}`}${c.balance > 0 ? ` · ${T`faltan <b>${money(c.balance)}</b>`}` : ""}<br>${line}</div>
     <div class="row-btns">${c.balance > 0 ? `<button class="btn small in" data-repay="${c.id}">${T`Registrar pago`}</button><button class="btn small" data-remind="${c.id}">${svg(SHARE_ICON)} ${T`Compartir`}</button>` : ""}<button class="btn small" data-edit="${c.id}">${T`Editar`}</button></div>
-    ${c.repayments.length ? `<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">${T`Pagos anotados (${c.repayments.length})`}</summary><div class="repayments">${c.repayments.map(a => `<div><span>${dateCL(a.date)}${a.note ? " · " + esc(a.note) : ""}</span><b>${clp(a.amount)}</b><button class="btn small" data-delrep="${a.id}">${T`Borrar`}</button></div>`).join("")}</div></details>` : ""}
+    ${c.repayments.length ? `<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">${T`Pagos anotados (${c.repayments.length})`}</summary><div class="repayments">${c.repayments.map(a => `<div><span>${dateCL(a.date)}${a.note ? " · " + esc(a.note) : ""}</span><b>${money(a.amount)}</b><button class="btn small" data-delrep="${a.id}">${T`Borrar`}</button></div>`).join("")}</div></details>` : ""}
   </div>`;
 }
 function loanForm(c) {
   const people = [...new Set(D.purchases.filter(x => x.person).map(x => x.person))].sort();
   const f = c || { person: "", description: "", total: 0, installments: 1, first_month: ymAdd(thisYm, 1), note: "" };
   openSheet(c ? T`Editar préstamo` : T`Nuevo préstamo`, `
-    <div class="field"><span>${T`¿A quién?`}</span><input id="p" type="text" placeholder="${T`Ej: Ana`}" value="${esc(f.person)}">
+    <div class="field"><span>${T`¿A quién?`}</span><input id="p" type="text" placeholder="${T`Ej.: Ana`}" value="${esc(f.person)}">
       ${people.length ? `<div class="row-btns">${people.map(p => `<button class="btn small" data-p="${esc(p)}">${esc(p)}</button>`).join("")}</div>` : ""}</div>
-    <div class="field"><span>${T`¿Para qué fue?`}</span><input id="d" type="text" placeholder="${T`Ej: Refrigerador`}" value="${esc(f.description)}"></div>
-    <div class="field"><span>${T`¿Cuánto fue en total?`}</span><input id="t" class="money" inputmode="numeric" placeholder="$0" value="${f.total ? clp(f.total) : ""}"></div>
+    <div class="field"><span>${T`¿Para qué fue?`}</span><input id="d" type="text" placeholder="${T`Ej.: Refrigerador`}" value="${esc(f.description)}"></div>
+    <div class="field"><span>${T`¿Cuánto fue en total?`}</span><input id="t" class="money" inputmode="${amtMode()}" placeholder="${money(0)}" value="${f.total ? money(f.total) : ""}"></div>
     <div class="field"><span>${T`¿En cuántas cuotas?`}</span><input id="n" type="number" inputmode="numeric" min="1" max="48" value="${f.installments}"><small>${T`Pon 1 si es un solo pago.`}</small></div>
     <div class="field"><span>${T`¿En qué mes es el primer pago?`}</span><select id="m">${monthOptions(f.first_month)}</select><small>${T`Si fue con tu tarjeta, el mes en que aparece en el estado de cuenta.`}</small></div>
     <p id="prev" style="font-weight:800"></p>
     <button class="btn primary big" id="ok">${T`Guardar`}</button>
     ${c ? `<p style="margin:16px 0 0"><button class="btn small danger" id="del">${T`Borrar este préstamo`}</button></p>` : ""}`, sh => {
     const preview = () => { const t = parseAmt($("#t", sh).value) || 0, n = Math.max(1, +$("#n", sh).value || 1), m = $("#m", sh).value;
-      $("#prev", sh).textContent = !t ? "" : n > 1 ? T`${n} cuotas de ${clp(Math.floor(t / n))}, de ${ymIn(m)} a ${ymIn(ymAdd(m, n - 1))}.` : T`Un solo pago de ${clp(t)} en ${ymIn(m)}.`; };
+      $("#prev", sh).textContent = !t ? "" : n > 1 ? T`${n} cuotas de ${money(Math.floor(t / n))}, de ${ymIn(m)} a ${ymIn(ymAdd(m, n - 1))}.` : T`Un solo pago de ${money(t)} en ${ymIn(m)}.`; };
     sh.oninput = preview; $("#m", sh).onchange = preview; preview();
     $$("[data-p]", sh).forEach(b => b.onclick = () => { $("#p", sh).value = b.dataset.p; });
     $("#ok", sh).onclick = () => {
@@ -973,10 +1155,10 @@ function loanForm(c) {
 function repaymentForm(id) {
   const c = loanStatus(D.purchases.find(x => x.id === id));
   const def = c.due_now || c.next_installment?.amount || c.balance;
-  openSheet(T`${c.person} te pagó`, `<p class="sub">${esc(c.description)} · ${T`le faltan ${clp(c.balance)}`}</p>
-    <div class="field"><span>${T`¿Cuánto te pagó?`}</span><input id="v" class="money" inputmode="numeric" value="${clp(def)}"></div>
+  openSheet(T`${c.person} te pagó`, `<p class="sub">${esc(c.description)} · ${T`le faltan ${money(c.balance)}`}</p>
+    <div class="field"><span>${T`¿Cuánto te pagó?`}</span><input id="v" class="money" inputmode="${amtMode()}" value="${money(def)}"></div>
     <div class="field"><span>${T`¿Cuándo?`}</span><input id="f" type="date" value="${todayISO}"></div>
-    <div class="field"><span>${T`Nota (opcional)`}</span><input id="n" type="text" placeholder="${T`Ej: transferencia`}"></div>
+    <div class="field"><span>${T`Nota (opcional)`}</span><input id="n" type="text" placeholder="${T`Ej.: transferencia`}"></div>
     <button class="btn primary big" id="ok">${T`Guardar pago`}</button>`, sh => {
     $("#ok", sh).onclick = () => {
       const v = parseAmt($("#v", sh).value), f = $("#f", sh).value;
@@ -1009,7 +1191,7 @@ function bucketTotals(ym, estimate) {
 function budgetRow(k, amount, base) {
   const target = D.budget[k], p = base ? amount / base * 100 : 0, over = k === "save" ? p >= target : p > target;
   const cls = k === "save" ? (over ? "down" : "") : (over ? "up" : "down");
-  return `<div class="bk"><div class="bk-head"><span>${BUCKET_NAME[k]}</span><span><span class="${cls}">${Math.round(p)}%</span> <small>${T`meta ${target}% · ${clp(amount)}`}</small></span></div>
+  return `<div class="bk"><div class="bk-head"><span>${BUCKET_NAME[k]}</span><span><span class="${cls}">${Math.round(p)}%</span> <small>${T`meta ${target}% · ${money(amount)}`}</small></span></div>
     <div class="bk-bar"><span class="bk-${k}" style="width:${Math.min(100, p)}%"></span><i style="left:${target}%"></i></div></div>`;
 }
 function paintBudget() {
@@ -1019,9 +1201,9 @@ function paintBudget() {
   const ym = state.ym, inc = incomeFor(ym).amount, b = D.budget;
   const tot = bucketTotals(ym, true), est = unrecorded(ym) > 0;
   setHtml(el, `<div class="card" style="padding:16px 18px"><h2 style="margin:0 0 4px">${T`Regla ${b.need}/${b.want}/${b.save}`}</h2>
-    ${inc ? `<p class="sub" style="margin:0">${est ? T`Estimado con lo que falta por anotar.` : T`Cómo se repartió tu ingreso.`} ${T`De cada $100: <b>$${Math.round(tot.need / inc * 100)}</b> en necesidades, <b>$${Math.round(tot.want / inc * 100)}</b> en gustos y <b>$${Math.round(tot.save / inc * 100)}</b> ahorrados.`}</p>
+    ${inc ? `<p class="sub" style="margin:0">${est ? T`Estimado con lo que falta por anotar.` : T`Cómo se repartió tu ingreso.`} ${T`De cada ${money(100 * unit(), true)}: <b>${money(Math.round(tot.need / inc * 100) * unit(), true)}</b> en necesidades, <b>${money(Math.round(tot.want / inc * 100) * unit(), true)}</b> en gustos y <b>${money(Math.round(tot.save / inc * 100) * unit(), true)}</b> ahorrados.`}</p>
       ${BUCKETS.map(k => budgetRow(k, tot[k], inc)).join("")}
-      ${tot.none ? `<p class="sub" style="margin:12px 0 0">${T`${clp(tot.none)} en categorías sin parte: elígela en <b>Más</b>.`}</p>` : ""}`
+      ${tot.none ? `<p class="sub" style="margin:12px 0 0">${T`${money(tot.none)} en categorías sin parte: elígela en <b>Más</b>.`}</p>` : ""}`
       : `<p class="sub" style="margin:0">${T`Anota tu ingreso del mes (en la pestaña <b>Mes</b>, en "Ingreso") para ver cómo se reparte.`}</p>`}</div>`);
 }
 function budgetCard() {
@@ -1064,7 +1246,7 @@ const feeBankOf = a => D.banks.find(b => b.fee_account_id === a.id) || null;
 function bankTag(a) {
   if (openBanks().length < 2) return "";
   const m = feeBankOf(a), b = m || (a.bank_id && bankOf(a));
-  return b ? `<span class="tag bank">${m ? T`mantención ${esc(b.name)}` : T`desde ${esc(b.name)}`}</span>` : "";
+  return b ? `<span class="tag bank">${m ? T`comisión ${esc(b.name)}` : T`desde ${esc(b.name)}`}</span>` : "";
 }
 function retireFee(id) {
   const a = acc(id);
@@ -1080,11 +1262,11 @@ function syncFee(b, oldName) {
   if (!b.fee || b.closed) { if (a) retireFee(a.id); return; }
   const ownBank = b.is_main ? null : b.id;
   if (a) {
-    if (oldName && (a.name === T`Mantención ${oldName}` || a.name === `Mantención ${oldName}`)) a.name = T`Mantención ${b.name}`;
+    if (oldName && [T`Comisión ${oldName}`, `Comisión ${oldName}`, `Mantención ${oldName}`].includes(a.name)) a.name = T`Comisión ${b.name}`;
     Object.assign(a, { default_amount: b.fee, bank_id: ownBank, frequency: "monthly", yearly_month: null, is_savings: 0 });
     if (a.end_ym && a.end_ym < thisYm) a.end_ym = null;
   } else {
-    const n = newAccount({ name: T`Mantención ${b.name}`, icon: "bank", cat: "Bancos" });
+    const n = newAccount({ name: T`Comisión ${b.name}`, icon: "bank", cat: "Bancos" });
     Object.assign(n, { kind: "fixed", default_amount: b.fee, bank_id: ownBank });
     b.fee_account_id = n.id;
   }
@@ -1110,19 +1292,19 @@ function paintTransfers() {
     ${t.a.every(x => x.tr) ? "" : `<p class="sub">${T`Desde ${esc(t.source.name)}, lo que necesita cada banco para pagar sus cuentas de ${monIn(+ym.slice(5) - 1)}.`}</p>`}
     <div class="list">${t.a.map(x => x.tr
       // done: one line (the amount changed since? say so, it's the only thing left to act on)
-      ? `<div class="item transfer done" data-tb="${x.b.id}"><span class="nm">✓ ${T`A ${esc(x.b.name)}`} · ${clp(x.tr.amount)} · ${dateCL(x.tr.done_on)}${x.tr.amount !== x.due ? ` · <b class="neg">${T`ahora suma ${clp(x.due)}`}</b>` : ""}</span>
+      ? `<div class="item transfer done" data-tb="${x.b.id}"><span class="nm">✓ ${T`A ${esc(x.b.name)}`} · ${money(x.tr.amount)} · ${dateCL(x.tr.done_on)}${x.tr.amount !== x.due ? ` · <b class="neg">${T`ahora suma ${money(x.due)}`}</b>` : ""}</span>
         <button class="btn small" data-tundo>${T`Deshacer`}</button></div>`
       : `<div class="item transfer" data-tb="${x.b.id}">
       <span class="ic c-black">${svg("bank")}</span>
-      <span class="nm">${T`A ${esc(x.b.name)}`} · ${x.lines.some(l => l.est) ? "~" : ""}${clp(x.due)}
+      <span class="nm">${T`A ${esc(x.b.name)}`} · ${x.lines.some(l => l.est) ? "~" : ""}${money(x.due)}
         <small>${x.lines.map(l => esc(l.name)).join(", ")}</small></span>
       <button class="btn small add" data-tdo>${T`Transferido`}</button></div>`).join("")}</div>`);
   $$("[data-tb]", el).forEach(it => {
     const id = +it.dataset.tb, x = t.a.find(y => y.b.id === id);
     if ($("[data-tundo]", it)) $("[data-tundo]", it).onclick = () => { D.transfers = D.transfers.filter(r => !(r.ym === ym && r.bank_id === id)); save(); paintTransfers(); };
     if ($("[data-tdo]", it)) $("[data-tdo]", it).onclick = () => openSheet(T`¿Cuánto transferiste a ${x.b.name}?`, `
-        <p class="sub">${x.lines.map(l => `${esc(l.name)}: ${clp(l.amount)}`).join(" · ")}</p>
-        <div class="field"><input id="v" class="money" inputmode="numeric" value="${clp(x.due)}"></div>
+        <p class="sub">${x.lines.map(l => `${esc(l.name)}: ${money(l.amount)}`).join(" · ")}</p>
+        <div class="field"><input id="v" class="money" inputmode="${amtMode()}" value="${money(x.due)}"></div>
         <button class="btn primary big" id="ok">${T`Confirmar transferencia`}</button>`, sh => {
       $("#ok", sh).onclick = () => {
         D.transfers = D.transfers.filter(r => !(r.ym === ym && r.bank_id === id));
@@ -1135,9 +1317,9 @@ function paintTransfers() {
 function banksCard() {
   const bs = (D.banks || []).slice().sort((a, b) => (a.closed - b.closed) || (b.is_main - a.is_main) || a.sort - b.sort);
   return `<div class="section-title"><h2>${T`Mis bancos`}</h2><span class="spacer"></span><button class="btn small add" id="addbank">${T`+ Banco`}</button></div>
-  <p class="sub">${bs.length ? T`Toca un banco para cambiarlo.` : T`Opcional. Si pagas tus cuentas desde más de un banco, anótalos: cada mes Finanxe te dice cuánto transferir a cada uno, y su mantención se suma como un gasto más.`}</p>
+  <p class="sub">${bs.length ? T`Toca un banco para cambiarlo.` : T`Opcional. Si pagas tus cuentas desde más de un banco, anótalos: cada mes Finanxe te dice cuánto transferir a cada uno, y su comisión se suma como un gasto más.`}</p>
   ${bs.length ? `<div class="list settings">${bs.map(b => `<div class="item" data-bank="${b.id}" role="button" tabindex="0"><span class="ic c-black">${svg("bank")}</span>
-    <span class="nm">${esc(b.name)}<small>${[b.is_main ? T`principal` : "", b.is_income ? T`aquí llega tu sueldo` : "", b.fee ? T`mantención ${clp(b.fee)} al mes` : "", b.closed ? T`cerrado` : ""].filter(Boolean).join(" · ") || "&nbsp;"}</small></span><span>›</span></div>`).join("")}</div>` : ""}
+    <span class="nm">${esc(b.name)}<small>${[b.is_main ? T`principal` : "", b.is_income ? T`aquí llega tu sueldo` : "", b.fee ? T`comisión ${money(b.fee)} al mes` : "", b.closed ? T`cerrado` : ""].filter(Boolean).join(" · ") || "&nbsp;"}</small></span><span>›</span></div>`).join("")}</div>` : ""}
   <div style="height:8px"></div>`;
 }
 function bankForm(b) {
@@ -1147,9 +1329,9 @@ function bankForm(b) {
   const others = D.accounts.filter(a => !a.one_off && !a.is_savings && !a.end_ym && a.id !== f.fee_account_id);
   const current = f.fee_account_id && acc(f.fee_account_id);
   openSheet(b ? T`Cambiar banco` : T`Nuevo banco`, `
-    <div class="field"><span>${T`Nombre`}</span><input id="n" type="text" placeholder="${T`Ej: BancoEstado CuentaRUT`}" value="${esc(f.name)}"></div>
-    <div class="field"><span>${T`Mantención al mes (opcional)`}</span><input id="fee" class="money" inputmode="numeric" placeholder="$0" value="${f.fee ? clp(f.fee) : ""}"><small>${T`Se suma cada mes como una cuenta más, para que la marques pagada.`}</small></div>
-    <div class="field" id="feef"><span>${T`La mantención se anota en`}</span><select id="feeacc"><option value="">${current ? esc(current.name) : T`una cuenta nueva`}</option>${others.map(a => `<option value="${a.id}">${T`la cuenta que ya tengo: ${esc(a.name)}`}</option>`).join("")}</select></div>
+    <div class="field"><span>${T`Nombre`}</span><input id="n" type="text" placeholder="${T`Ej.: BancoEstado CuentaRUT`}" value="${esc(f.name)}"></div>
+    <div class="field"><span>${T`Comisión al mes (opcional)`}</span><input id="fee" class="money" inputmode="${amtMode()}" placeholder="${money(0)}" value="${f.fee ? money(f.fee) : ""}"><small>${T`Se suma cada mes como una cuenta más, para que la marques pagada.`}</small></div>
+    <div class="field" id="feef"><span>${T`La comisión se anota en`}</span><select id="feeacc"><option value="">${current ? esc(current.name) : T`una cuenta nueva`}</option>${others.map(a => `<option value="${a.id}">${T`la cuenta que ya tengo: ${esc(a.name)}`}</option>`).join("")}</select></div>
     <div class="field"><span>${T`¿Pagas casi todo desde este banco?`}</span><div class="seg" id="main"><button data-v="1">${T`Sí, es el principal`}</button><button data-v="0">${T`No`}</button></div></div>
     <div class="field"><span>${T`¿Aquí te llega el sueldo?`}</span><div class="seg" id="incbank"><button data-v="1">${T`Sí`}</button><button data-v="0">${T`No`}</button></div><small>${T`Desde ese banco transfieres a los demás. Si no marcas ninguno, se supone que llega al principal.`}</small></div>
     <button class="btn primary big" id="ok">${T`Guardar`}</button>
@@ -1183,7 +1365,7 @@ function bankForm(b) {
     if ($("#close", sh)) $("#close", sh).onclick = () => {
       const using = D.accounts.filter(a => a.bank_id === b.id && !a.end_ym && a.id !== b.fee_account_id);
       if (using.length) return toast(T`Primero cambia de banco: ${using.map(a => a.name).join(", ")}`);
-      if (!confirm(T`¿Ya no usas ${b.name}? Su mantención deja de aparecer desde este mes.`)) return;
+      if (!confirm(T`¿Ya no usas ${b.name}? Su comisión deja de aparecer desde este mes.`)) return;
       b.closed = 1; syncFee(b);
       if (!D.transfers.some(r => r.bank_id === b.id) && !D.accounts.some(a => a.bank_id === b.id)) D.banks = D.banks.filter(x => x !== b);
       save(); closeSheet(); render();
@@ -1199,33 +1381,37 @@ function viewMore() {
   const lastBackup = D.last_backup ? new Date(D.last_backup).toLocaleDateString(LOCALE, { day: "numeric", month: "long", year: "numeric" }) : null;
   let h = `<h1 style="margin-bottom:14px">${T`Más`}</h1>
   <div class="card"><h2>${svg("save")} ${T`Copia de seguridad`}</h2>
-    <p class="sub">${T`Tus datos están solo en esta tablet. Guarda una copia de vez en cuando (en Google Drive, iCloud, o envíatela por WhatsApp o correo). Si cambias o pierdes la tablet, con esa copia recuperas todo. Puedes protegerla con contraseña.`}</p>
+    <p class="sub">${T`Tus datos están solo en este dispositivo. Guarda una copia de vez en cuando (en Google Drive, iCloud, o envíatela por WhatsApp o correo). Si cambias o pierdes tu dispositivo, con esa copia recuperas todo. Puedes protegerla con contraseña.`}</p>
     <p style="font-weight:700">${lastBackup ? T`Última copia: ${lastBackup}` : T`Aún no has guardado ninguna copia.`}</p>
     <p class="sub" id="persist" hidden></p>
     <div class="row-btns"><button class="btn primary" id="save">${T`Guardar copia`}</button><button class="btn" id="open">${T`Abrir una copia`}</button></div></div>
-  <div class="card"><h2>${svg("receipt")} ${T`Planilla`}</h2>
-    <p class="sub">${T`Descarga todo lo que has anotado en una planilla de Excel, con un gráfico, un resumen por año y por categoría y una hoja por año. El CSV trae los mismos datos en filas simples, para otras apps. ¿Llevas tus cuentas en otra planilla? Descarga una para llenar e importar.`}</p>
-    <div class="row-btns"><button class="btn add" id="xlsx">${T`Descargar en Excel`}</button><button class="btn" id="csv">${T`Descargar CSV`}</button><button class="btn" id="tpl">${T`Planilla para importar`}</button></div></div>
+  <div class="card"><h2>${svg("receipt")} ${T`Hoja de cálculo`}</h2>
+    <p class="sub">${T`Descarga todo lo que has anotado en un archivo de Excel, con un gráfico, un resumen por año y por categoría y una hoja por año. El CSV trae los mismos datos en filas simples, para otras apps. ¿Llevas tus cuentas en otra hoja de cálculo? Descarga una para llenar e importar.`}</p>
+    <div class="row-btns"><button class="btn add" id="xlsx">${T`Descargar en Excel`}</button><button class="btn" id="csv">${T`Descargar CSV`}</button><button class="btn" id="tpl">${T`Hoja de cálculo para importar`}</button></div></div>
   <div class="section-title"><h2>${T`Mis cuentas`}</h2><span class="spacer"></span><button class="btn small add" id="add">${T`+ Cuenta`}</button></div>
   <p class="sub">${T`Toca una cuenta para cambiarla o dejar de pagarla.`}</p>
-  <div class="list settings">${activeList.map(a => `<div class="item" data-a="${a.id}" role="button" tabindex="0">${accIcon(a.icon)}<span class="nm">${esc(a.name)}<small>${a.is_savings ? `${T`ahorro`}${a.default_amount ? ` · ${T`meta ${clp(a.default_amount)}`}` : ""}` : a.frequency === "yearly" ? T`una vez al año, en ${monIn(a.yearly_month - 1)}` : T`todos los meses`}${openBanks().length > 1 && (feeBankOf(a) || a.bank_id) ? ` · ${feeBankOf(a) ? T`mantención de ${esc(feeBankOf(a).name)}` : T`desde ${esc(bankOf(a)?.name)}`}` : ""}</small></span><span>›</span></div>`).join("")}</div>
+  <div class="list settings">${activeList.map(a => `<div class="item" data-a="${a.id}" role="button" tabindex="0">${accIcon(a.icon)}<span class="nm">${esc(a.name)}<small>${a.is_savings ? `${T`ahorro`}${a.default_amount ? ` · ${T`meta ${money(a.default_amount)}`}` : ""}` : a.frequency === "yearly" ? T`una vez al año, en ${monIn(a.yearly_month - 1)}` : T`todos los meses`}${openBanks().length > 1 && (feeBankOf(a) || a.bank_id) ? ` · ${feeBankOf(a) ? T`comisión de ${esc(feeBankOf(a).name)}` : T`desde ${esc(bankOf(a)?.name)}`}` : ""}</small></span><span>›</span></div>`).join("")}</div>
   ${ended.length ? `<details class="card" style="margin-top:18px"><summary style="font-weight:800;cursor:pointer">${T`Cuentas que ya no pagas (${ended.length})`}</summary><div class="list settings" style="margin-top:12px">${ended.map(a => `<div class="item" data-a="${a.id}" role="button" tabindex="0">${accIcon(a.icon)}<span class="nm">${esc(a.name)}<small>${T`hasta ${ymIn(a.end_ym)}`}</small></span><span>›</span></div>`).join("")}</div></details>` : ""}
   <div style="height:22px"></div>
   <div class="card"><h2>${T`Cuándo pagas`}</h2>
     <div class="field"><span>${T`Las cuentas de un mes las pago…`}</span><div class="seg" id="dnext"><button data-v="0">${T`En el mismo mes`}</button><button data-v="1">${T`A fin de mes o inicio del siguiente`}</button></div>
-    <small>${T`Ej.: la boleta de diciembre llega el 27 y la pagas el 5 de enero. Con "inicio del siguiente", el vencimiento cae en el mes siguiente: diciembre no aparece vencido y en enero te avisa lo que falta de diciembre. El monto se sigue anotando en diciembre.`}</small></div></div>
+    <small>${T`Ej.: la cuenta de diciembre llega el 27 y la pagas el 5 de enero. Con "inicio del siguiente", el vencimiento cae en el mes siguiente: diciembre no aparece vencido y en enero te avisa lo que falta de diciembre. El monto se sigue anotando en diciembre.`}</small></div>
+    <div class="field"><span>${T`Mis ingresos llegan…`}</span><div class="seg" id="halves"><button data-v="0">${T`Una vez al mes`}</button><button data-v="1">${T`Dos veces al mes (quincenas)`}</button></div>
+    <small>${T`Si llegan dos veces al mes, anotas cuánto llega en cada quincena, eliges con cuál pagas cada cuenta y ves cuánto te queda de cada una.`}</small>
+    ${D.halves ? `<button class="btn small" id="allfirst" style="margin-top:10px">${T`Pagar todo con la 1ª quincena`}</button>` : ""}</div></div>
   ${budgetCard()}
   ${banksCard()}
   <div style="height:22px"></div>
   ${standalone() ? "" : `<div class="card"><h2>${svg("install")} ${T`Instalar en la pantalla de inicio`}</h2><p class="sub">${T`Así se abre como una app, tus datos quedan más seguros y, después de abrirla una vez, funciona sin internet.`}</p>
     <button class="btn primary" id="install">${installEvt ? T`Instalar ahora` : T`Ver cómo instalar`}</button></div>`}
   <div class="card"><h2>${T`Idioma`}</h2>${langSwitch()}</div>
+  <div class="card"><h2>${T`Moneda`}</h2>${currencyFields(currency(), decimals(), false)}<small class="sub" style="display:block">${T`Cambiarla no convierte tus montos: cada uno mantiene su número y cambia el signo.`}</small></div>
   <div class="card"><h2>${T`Ayuda`}</h2><p class="sub">${T`Un recorrido corto por lo principal.`}</p><button class="btn" id="tour">${T`Ver cómo se usa`}</button></div>
-  <div class="card"><h2>${svg("lock")} ${T`Privacidad`}</h2><p style="margin:0">${T`Finanxe no tiene cuentas de usuario ni servidor: lo que anotas queda <b>solo en este equipo</b> y nunca se envía a internet. Por eso es importante guardar copias.`}</p></div>
-  ${DONATE_URL ? `<div class="card"><h2>${T`Apoyar Finanxe`}</h2><p class="sub">${T`Finanxe es gratis, sin publicidad y no vende tus datos. Si te sirve, puedes apoyarlo con lo que quieras. Es opcional y no cambia nada en la app.`}</p>
-    <a class="btn" href="${DONATE_URL}" target="_blank" rel="noopener noreferrer">${T`Donar con Mercado Pago`}</a></div>` : ""}
+  <div class="card"><h2>${svg("lock")} ${T`Privacidad`}</h2><p style="margin:0">${T`Finanxe no tiene cuentas de usuario ni servidor: lo que anotas queda <b>solo en este dispositivo</b> y nunca se envía a internet. Por eso es importante guardar copias.`}</p></div>
+  ${DONATE_URL ? `<div class="card"><h2>${svg("heart")} ${T`Apoyar Finanxe`}</h2><p class="sub">${T`Finanxe es gratis, sin publicidad y no vende tus datos. Si te sirve, puedes apoyarlo con lo que quieras. Es opcional y no cambia nada en la app.`}</p>
+    <a class="btn" href="${DONATE_URL}" target="_blank" rel="noopener noreferrer"><span class="heart">${svg("heart")}</span> ${T`Donar con Mercado Pago`}</a></div>` : ""}
   <div class="card"><h2>${T`Tu nombre`}</h2><div style="display:flex;gap:10px"><input id="name" type="text" value="${esc(D.owner_name)}" placeholder="${T`Opcional`}"><button class="btn" id="savename">${T`Guardar`}</button></div></div>
-  <div class="card" style="border-color:var(--bad)"><h2>${T`Borrar todo`}</h2><p class="sub">${T`Elimina todos los datos de esta tablet. Guarda una copia antes.`}</p><button class="btn danger" id="reset">${T`Borrar todos mis datos`}</button></div>
+  <div class="card" style="border-color:var(--bad)"><h2>${T`Borrar todo`}</h2><p class="sub">${T`Elimina todos los datos de este dispositivo. Guarda una copia antes.`}</p><button class="btn danger" id="reset">${T`Borrar todos mis datos`}</button></div>
   <p class="muted" style="text-align:center;font-size:14px">Finanxe ${VERSION}<br><a href="legal/#${LANG}">${T`Privacidad y términos`}</a><br>${T`Software libre (AGPL-3.0)`} <a class="gh" href="https://github.com/finanxe/app" target="_blank" rel="noopener" aria-label="${T`Código fuente`} (GitHub)" title="${T`Código fuente`} (GitHub)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656"/></svg></a></p>`;
   setHtml($("#app"), h);
   $("#save").onclick = saveBackup;
@@ -1238,7 +1424,24 @@ function viewMore() {
   $("#addbank").onclick = () => bankForm();
   wireBudget();
   wireLang();
+  const hasAmounts = () => D.payments.length || D.income.length || D.purchases.length;
+  $("#cur").onchange = e => {
+    const c = e.target.value;
+    if (hasAmounts() && !confirm(T`¿Mostrar tus montos en ${currencyName(c).toLowerCase()}? No se convierten: cada monto mantiene su número y cambia el signo.`)) { e.target.value = currency(); return; }
+    setCurrency(c, decimals()); save(); render(); toast(T`Moneda cambiada`);
+  };
+  $$("#dec button").forEach(b => b.onclick = () => {
+    const dec = +b.dataset.v;
+    if (dec === decimals()) return;
+    if (!dec && hasAmounts() && !confirm(T`¿Quitar los decimales? Cada monto se redondea al número entero más cercano.`)) return;
+    setCurrency(currency(), dec); save(); render(); toast(T`Listo`);
+  });
   $("#tour").onclick = () => tour();
+  $$("#halves button").forEach(x => { x.classList.toggle("on", x.dataset.v === String(D.halves)); x.onclick = () => { D.halves = +x.dataset.v; save(); render(); toast(T`Listo`); }; });
+  if ($("#allfirst")) $("#allfirst").onclick = () => {
+    if (!confirm(T`¿Pagar todas las cuentas con la 1ª quincena? Después puedes cambiar cada una.`)) return;
+    D.accounts.forEach(a => { a.half = 1; }); save(); render(); toast(T`Todas con la 1ª quincena`);
+  };
   $$("#dnext button").forEach(x => { x.classList.toggle("on", x.dataset.v === String(D.due_next)); x.onclick = () => { D.due_next = +x.dataset.v; save(); render(); toast(T`Listo`); }; });
   $$("[data-bank]").forEach(it => it.onclick = it.onkeydown = e => { if (e.type === "keydown" && e.key !== "Enter") return; bankForm(D.banks.find(b => b.id === +it.dataset.bank)); });
   $$(".settings .item[data-a]").forEach(it => it.onclick = it.onkeydown = e => { if (e.type === "keydown" && e.key !== "Enter") return; accountForm(acc(+it.dataset.a)); });
@@ -1246,7 +1449,7 @@ function viewMore() {
   $("#savename").onclick = () => { D.owner_name = $("#name").value.trim(); save(); render(); toast(T`Guardado`); };
   $("#reset").onclick = async () => {
     if (DEMO) return demoUndo();
-    if (!confirm(T`¿Borrar TODOS tus datos de esta tablet? No se puede deshacer.`)) return;
+    if (!confirm(T`¿Borrar TODOS tus datos de este dispositivo? No se puede deshacer.`)) return;
     const word = T`BORRAR`;
     if (prompt(T`Para confirmar escribe ${word}`) !== word) return toast(T`No se borró nada`);
     D = null; await store.put(null); state.step = 1; render();
@@ -1256,22 +1459,25 @@ function accountForm(a, startYm = thisYm) {
   const f = a || { name: "", icon: "other", frequency: "monthly", yearly_month: now.getMonth() + 1, is_savings: 0, default_amount: 0, start_ym: startYm };
   // it can't start after its first recorded payment (those months would hide)
   const firstPaid = a && D.payments.filter(p => p.account_id === a.id && p.amount).map(p => p.ym).sort()[0];
-  let icon = iconKey(f.icon), freq = f.frequency, is_savings = !!f.is_savings, autopay = !!f.autopay;
+  let icon = iconKey(f.icon), freq = f.frequency, is_savings = !!f.is_savings, autopay = !!f.autopay, fixed = f.kind === "fixed", nextm = !!f.for_next_month, half = f.half || 1;
   const hasPayments = a && D.payments.some(p => p.account_id === a.id && p.amount);
   openSheet(a ? T`Cambiar cuenta` : T`Nueva cuenta`, `
-    <div class="field"><span>${T`Nombre`}</span><input id="n" type="text" placeholder="${T`Ej: Estacionamiento`}" value="${esc(f.name)}"></div>
-    <div class="field"><span>${T`Ícono`}</span><div class="iconpick">${ICONS.map(i => `<button type="button" data-i="${i}" class="${i === icon ? "on" : ""}" aria-label="${i}">${accIcon(i)}</button>`).join("")}</div></div>
+    <div class="field"><span>${T`Nombre`}</span><input id="n" type="text" placeholder="${T`Ej.: Estacionamiento`}" value="${esc(f.name)}"></div>
+    <div class="field"><span>${T`Ícono`}: <b id="icname">${ICON_LABEL[icon]}</b></span><div class="iconpick">${ICONS.map(i => `<button type="button" data-i="${i}" class="${i === icon ? "on" : ""}" aria-pressed="${i === icon}" aria-label="${ICON_LABEL[i]}" title="${ICON_LABEL[i]}">${accIcon(i)}</button>`).join("")}</div></div>
     <div class="field"><span>${T`¿Cada cuánto se paga?`}</span><div class="seg" id="freq"><button data-v="monthly">${T`Todos los meses`}</button><button data-v="yearly">${T`Una vez al año`}</button></div></div>
     <div class="field" id="monthf"><span>${T`¿En qué mes?`}</span><select id="month">${MONTHS.map((m, i) => `<option value="${i + 1}" ${f.yearly_month === i + 1 ? "selected" : ""}>${m}</option>`).join("")}</select></div>
     ${a ? `<div class="field"><span>${T`¿Desde qué mes la pagas?`}</span><select id="from">${monthOptions(f.start_ym, -36, 12)}</select><small>${T`Aparece en ese mes y en los siguientes. Para anotar meses más atrás, usa "‹" en el mes.`}</small></div>` : ""}
     <div class="field" id="duef"><span>${T`¿Qué día vence? (opcional)`}</span><select id="due"><option value="">${T`No sé / no importa`}</option>${Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}" ${f.due_day === i + 1 ? "selected" : ""}>${T`Día ${i + 1}`}</option>`).join("")}</select>
-      <div class="seg" id="auto" style="margin-top:8px"><button data-v="0">${T`Lo pago yo`}</button><button data-v="1">${T`Se paga solo (PAC)`}</button></div><small>${T`Con el día, el mes te avisa "vence en 3 días" o "venció". Si se paga solo, no te avisa.`}</small></div>
+      <div class="seg" id="auto" style="margin-top:8px"><button data-v="0">${T`Lo pago yo`}</button><button data-v="1">${T`Se paga solo (débito automático)`}</button></div><small>${T`Con el día, el mes te avisa "vence en 3 días" o "venció". Si se paga solo, no te avisa.`}</small></div>
+    <div class="field" id="fixf"><span>${T`¿El monto se repite cada mes?`}</span><div class="seg" id="fix"><button data-v="0">${T`No, cambia`}</button><button data-v="1">${T`Sí, es fijo`}</button></div><small>${T`Si es fijo (un seguro, un plan), cada mes viene anotado con lo que pagaste la última vez. Si cambia, solo corriges el monto.`}</small></div>
+    ${D.halves ? `<div class="field"><span>${T`¿Con qué quincena la pagas?`}</span><div class="seg" id="half"><button data-v="1">${T`1ª quincena`}</button><button data-v="2">${T`2ª quincena`}</button></div></div>` : ""}
+    <div class="field" id="nmf"><span>${T`¿Para cuándo es?`}</span><div class="seg" id="nm"><button data-v="0">${T`Para este mes`}</button><button data-v="1">${T`Para el mes siguiente`}</button></div><small>${T`Como el supermercado que compras a fin de mes para el mes que viene: se anota en el mes en que lo pagas, con una marca que dice para qué mes es.`}</small></div>
     <div class="field"><span>${T`¿Es un ahorro?`}</span><div class="seg" id="sav"><button data-v="0">${T`No, es un gasto`}</button><button data-v="1">${T`Sí, es ahorro`}</button></div><small>${T`El ahorro no se suma a tus gastos.`}</small></div>
-    <div class="field" id="gtotf"><span>${T`¿Para qué ahorras? Meta total (opcional)`}</span><input id="gtot" class="money" inputmode="numeric" placeholder="${T`Ej: $600.000 para vacaciones`}" value="${f.goal_total ? clp(f.goal_total) : ""}">
+    <div class="field" id="gtotf"><span>${T`¿Para qué ahorras? Meta total (opcional)`}</span><input id="gtot" class="money" inputmode="${amtMode()}" placeholder="${T`Ej.: ${money(CURRENCIES[currency()].ex * unit(), true)} para vacaciones`}" value="${f.goal_total ? money(f.goal_total) : ""}">
       <div style="display:flex;gap:10px;margin-top:8px"><select id="gym" aria-label="${T`Para cuándo`}"><option value="">${T`Sin fecha`}</option>${monthOptions(f.goal_ym, 0, 60)}</select>
-      <input id="gbase" class="money" inputmode="numeric" placeholder="${T`Ya tengo $0`}" aria-label="${T`Ya tengo ahorrado`}" value="${f.goal_base ? clp(f.goal_base) : ""}"></div>
+      <input id="gbase" class="money" inputmode="${amtMode()}" placeholder="${T`Ya tengo ${money(0, true)}`}" aria-label="${T`Ya tengo ahorrado`}" value="${f.goal_base ? money(f.goal_base) : ""}"></div>
       <small>${T`Con meta y fecha, Finanxe te dice cuánto apartar al mes para llegar. "Ya tengo" es lo que tenías ahorrado antes.`}</small></div>
-    <div class="field" id="goalf"><span>${T`Meta de ahorro al mes (opcional)`}</span><input id="goal" class="money" inputmode="numeric" placeholder="$0" value="${f.default_amount ? clp(f.default_amount) : ""}"></div>
+    <div class="field" id="goalf"><span>${T`Meta de ahorro al mes (opcional)`}</span><input id="goal" class="money" inputmode="${amtMode()}" placeholder="${money(0)}" value="${f.default_amount ? money(f.default_amount) : ""}"></div>
     ${openBanks().length > 1 ? `<div class="field"><span>${T`¿Desde qué banco la pagas?`}</span><select id="bank">${openBanks().map(b => `<option value="${b.is_main ? "" : b.id}" ${(f.bank_id || null) === (b.is_main ? null : b.id) ? "selected" : ""}>${esc(b.name)}${b.is_main ? ` ${T`(principal)`}` : ""}</option>`).join("")}</select></div>` : ""}
     <button class="btn primary big" id="ok">${T`Guardar`}</button>
     ${a ? `<div class="row-btns" style="margin-top:16px">${!a.end_ym || a.end_ym >= thisYm ? `<button class="btn" id="stop">${T`Ya no la pago`}</button>` : `<button class="btn" id="reactivate">${T`La volví a pagar`}</button>`}${hasPayments ? "" : `<button class="btn danger" id="del">${T`Borrar`}</button>`}</div>
@@ -1280,13 +1486,23 @@ function accountForm(a, startYm = thisYm) {
       $$("#freq button", sh).forEach(b => b.classList.toggle("on", b.dataset.v === freq));
       $$("#sav button", sh).forEach(b => b.classList.toggle("on", b.dataset.v === (is_savings ? "1" : "0")));
       $$("#auto button", sh).forEach(b => b.classList.toggle("on", b.dataset.v === (autopay ? "1" : "0")));
+      $$("#fix button", sh).forEach(b => b.classList.toggle("on", b.dataset.v === (fixed ? "1" : "0")));
+      $$("#nm button", sh).forEach(b => b.classList.toggle("on", b.dataset.v === (nextm ? "1" : "0")));
+      $$("#half button", sh).forEach(b => b.classList.toggle("on", +b.dataset.v === half));
+      $("#fixf", sh).hidden = is_savings; $("#nmf", sh).hidden = is_savings;
       $("#monthf", sh).hidden = freq !== "yearly"; $("#goalf", sh).hidden = !is_savings; $("#gtotf", sh).hidden = !is_savings; $("#duef", sh).hidden = is_savings;
     };
     sync();
-    $$(".iconpick button", sh).forEach(b => b.onclick = () => { icon = b.dataset.i; $$(".iconpick button", sh).forEach(x => x.classList.toggle("on", x === b)); });
+    $$(".iconpick button", sh).forEach(b => b.onclick = () => {
+      icon = b.dataset.i; $("#icname", sh).textContent = ICON_LABEL[icon];
+      $$(".iconpick button", sh).forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); });
+    });
     $$("#freq button", sh).forEach(b => b.onclick = () => { freq = b.dataset.v; sync(); });
     $$("#sav button", sh).forEach(b => b.onclick = () => { is_savings = b.dataset.v === "1"; sync(); });
     $$("#auto button", sh).forEach(b => b.onclick = () => { autopay = b.dataset.v === "1"; sync(); });
+    $$("#fix button", sh).forEach(b => b.onclick = () => { fixed = b.dataset.v === "1"; sync(); });
+    $$("#nm button", sh).forEach(b => b.onclick = () => { nextm = b.dataset.v === "1"; sync(); });
+    $$("#half button", sh).forEach(b => b.onclick = () => { half = +b.dataset.v; sync(); });
     $("#ok", sh).onclick = () => {
       const name = $("#n", sh).value.trim();
       if (!name) return toast(T`Escribe el nombre de la cuenta`);
@@ -1297,13 +1513,15 @@ function accountForm(a, startYm = thisYm) {
       const due_day = is_savings ? null : +$("#due", sh).value || null, autopay_ = due_day && !is_savings ? (autopay ? 1 : 0) : 0;
       const fee = a && D.banks.find(b => b.fee_account_id === a.id);
       const from_ym = a ? $("#from", sh).value : startYm;
+      // savings keep their kind (their suggestion is the goal); "automatic" (only from older data) stays unless made fixed
+      const kind = is_savings ? (a?.kind || "variable") : fixed ? "fixed" : a?.kind === "automatic" ? "automatic" : "variable";
       const moved = a && from_ym !== a.start_ym;
       if (moved && from_ym < firstMonth()) return toast(T`Tu registro empieza en ${ymIn(firstMonth())}: para ir más atrás usa "‹" en el mes y "Agregar mes"`);
       if (moved && firstPaid && from_ym > firstPaid) return toast(T`Tiene pagos anotados desde ${ymIn(firstPaid)}: elige ese mes o uno anterior`);
       if (moved && a.end_ym && from_ym > a.end_ym) return toast(T`Dejó de pagarse en ${ymIn(a.end_ym)}: elige un mes anterior`);
       if (a) a.start_ym = from_ym;
-      if (a) Object.assign(a, { name, icon, frequency: freq, yearly_month: month, is_savings: is_savings ? 1 : 0, bank_id, due_day, autopay: autopay_, ...gfields, default_amount: fee ? a.default_amount : goal, category_id: is_savings ? catId("Ahorro") : a.category_id });
-      else { const tpl = TEMPLATES.find(t => t[0].toLowerCase() === name.toLowerCase()); Object.assign(newAccount({ name, icon, cat: tpl ? tpl[2] : T`Personal`, yearly_month: month || 0, is_savings, goal, from_ym }), { bank_id, due_day, autopay: autopay_, ...gfields }); }
+      if (a) Object.assign(a, { name, icon, frequency: freq, yearly_month: month, is_savings: is_savings ? 1 : 0, bank_id, due_day, autopay: autopay_, kind, for_next_month: !is_savings && nextm ? 1 : 0, ...(D.halves ? { half } : {}), ...gfields, default_amount: fee ? a.default_amount : goal, category_id: is_savings ? catId("Ahorro") : a.category_id });
+      else { const tpl = TEMPLATES.find(t => t[0].toLowerCase() === name.toLowerCase()); Object.assign(newAccount({ name, icon, cat: tpl ? tpl[2] : T`Personal`, yearly_month: month || 0, is_savings, goal, from_ym, kind }), { bank_id, due_day, autopay: autopay_, for_next_month: !is_savings && nextm ? 1 : 0, ...(D.halves ? { half } : {}), ...gfields }); }
       save(); closeSheet(); render(); toast(a ? T`Cuenta actualizada` : from_ym === thisYm ? T`Cuenta agregada` : T`Cuenta agregada desde ${ymIn(from_ym)}`);
     };
     if ($("#stop", sh)) $("#stop", sh).onclick = () => { if (!confirm(T`¿Ya no pagas "${a.name}"? Dejará de aparecer desde el próximo mes.`)) return; a.end_ym = thisYm; save(); closeSheet(); render(); };
@@ -1411,9 +1629,22 @@ async function shareOrDownload(blob, name, title, savedMsg) {
 // Movements holds the data in blue; everything else is a formula over it, so edits in Excel recalculate. Every formula
 // also carries the value the app computed, for viewers that don't recalculate. The numbers are the Month view's:
 // income, what came back from loans, spending and savings of the bills active that month.
-const XL_MONEY = '"$"#,##0;[Red]-"$"#,##0', XL_MONEY0 = '"$"#,##0;[Red]-"$"#,##0;"–"', XL_BLUE = "1F4FD8";
+// money formats: Chilean pesos as before ("$"#,##0); any other currency with its symbol where its country puts it
+// ("S/" #,##0.00 or #,##0.00 "€"). Excel shows the separators of the computer opening it.
+const xlMoney = (dash = false) => {
+  const c = currency(), num = decimals() ? "#,##0.00" : "#,##0";
+  let pos = '"$"' + num;
+  if (c !== "CLP") {
+    const parts = new Intl.NumberFormat(CURRENCIES[c].loc, { style: "currency", currency: c, currencyDisplay: "narrowSymbol" }).formatToParts(1);
+    const at = parts.findIndex(p => p.type === "currency"), sym = `"${parts[at].value}"`, sp = parts.some(p => p.type === "literal" && /\s/.test(p.value)) ? " " : "";
+    pos = at < parts.findIndex(p => p.type === "integer") ? sym + sp + num : num + sp + sym;
+  }
+  return `${pos};[Red]-${pos}` + (dash ? ';"–"' : "");
+};
+const XL_BLUE = "1F4FD8";
 const XL_PAGE = "FFF4D6", XL_CREAM2 = "F3ECDC", XL_BLACK = "Arial Black";
 function xlStyles() {
+  const XL_MONEY_ = xlMoney(), XL_MONEY0_ = xlMoney(true);
   const loc = LANG === "es" ? "[$-340A]" : "[$-409]", cell = { fill: "FFFFFF", border: "t1 b1 l1 r1" };
   const st = {
     page: { fill: XL_PAGE }, shadow: { fill: "000000" },
@@ -1426,24 +1657,24 @@ function xlStyles() {
     headR: { bold: true, color: "FFFFFF", fill: "000000", align: "right", border: "t1 b1 l1 r1" },
     label: { bold: true, ...cell }, year: { align: "center", color: "6B6B6B", ...cell }, yearB: { bold: true, align: "left", ...cell },
     month: { num: loc + "mmm yyyy", align: "left", ...cell }, count: { align: "center", ...cell },
-    money: { num: XL_MONEY, ...cell }, money0: { num: XL_MONEY0, ...cell },
-    inMoney: { num: XL_MONEY0, color: XL_BLUE, ...cell }, inText: { color: XL_BLUE, ...cell },
+    money: { num: XL_MONEY_, ...cell }, money0: { num: XL_MONEY0_, ...cell },
+    inMoney: { num: XL_MONEY0_, color: XL_BLUE, ...cell }, inText: { color: XL_BLUE, ...cell },
     inStatus: { bold: true, align: "center", color: XL_BLUE, ...cell }, inMonth: { num: loc + "mmm yyyy", align: "left", color: XL_BLUE, ...cell },
-    totalLabel: { bold: true, fill: XL_CREAM2, border: "t3 b1 l1 r1" }, total: { bold: true, num: XL_MONEY0, fill: XL_CREAM2, border: "t3 b1 l1 r1" },
+    totalLabel: { bold: true, fill: XL_CREAM2, border: "t3 b1 l1 r1" }, total: { bold: true, num: XL_MONEY0_, fill: XL_CREAM2, border: "t3 b1 l1 r1" },
     headMonth: { bold: true, color: "FFFFFF", fill: "000000", align: "right", num: loc + "mmmm", border: "t1 b1 l1 r1" },
-    grid: { num: XL_MONEY0, ...cell }, gridOff: { num: XL_MONEY0, fill: "E6E6E6", color: "6B6B6B", border: cell.border },
+    grid: { num: XL_MONEY0_, ...cell }, gridOff: { num: XL_MONEY0_, fill: "E6E6E6", color: "6B6B6B", border: cell.border },
     acc: { ...cell }, catFirst: { bold: true, ...cell }, catRest: { fill: "FFFFFF", border: "l1 r1" },
-    rowTotal: { bold: true, num: XL_MONEY0, fill: XL_CREAM2, border: cell.border }, rowAvg: { num: XL_MONEY0, color: "6B6B6B", fill: XL_CREAM2, border: cell.border },
-    sumLabel: { bold: true, fill: XL_CREAM2, border: "t2 b1 l1 r1" }, sum: { bold: true, num: XL_MONEY0, fill: XL_CREAM2, border: "t2 b1 l1 r1" },
-    sumPlainLabel: { bold: true, ...cell }, sumPlain: { num: XL_MONEY0, ...cell },
-    balanceLabel: { bold: true, size: 12, fill: "7DF9C7", border: "t3 b3 l3 r3" }, balance: { bold: true, size: 12, num: XL_MONEY0, fill: "7DF9C7", border: "t3 b3 l1 r1" },
+    rowTotal: { bold: true, num: XL_MONEY0_, fill: XL_CREAM2, border: cell.border }, rowAvg: { num: XL_MONEY0_, color: "6B6B6B", fill: XL_CREAM2, border: cell.border },
+    sumLabel: { bold: true, fill: XL_CREAM2, border: "t2 b1 l1 r1" }, sum: { bold: true, num: XL_MONEY0_, fill: XL_CREAM2, border: "t2 b1 l1 r1" },
+    sumPlainLabel: { bold: true, ...cell }, sumPlain: { num: XL_MONEY0_, ...cell },
+    balanceLabel: { bold: true, size: 12, fill: "7DF9C7", border: "t3 b3 l3 r3" }, balance: { bold: true, size: 12, num: XL_MONEY0_, fill: "7DF9C7", border: "t3 b3 l1 r1" },
   };
   // first row of a category group: a thicker line on top (reads like merged cells without merging)
   for (const k of ["grid", "gridOff", "acc", "rowTotal", "rowAvg", "catFirst"]) st[k + "_g"] = { ...st[k], border: "t2 b1 l1 r1" };
   // the summary tiles use the app's colors: money in, money out, savings, and yellow for the rest
   for (const [k, color] of Object.entries({ in: "9BD3FF", out: "FFA898", save: "7DF9C7", yellow: "FFD23F", lilac: "C4B5FD" })) {
     st["tileLabel_" + k] = { bold: true, size: 9, fill: color, border: "t3 l3 r3 b1" };
-    st["tile_" + k] = { bold: true, size: 20, fill: color, num: XL_MONEY, align: "left", border: "l3 r3 b3", font: XL_BLACK };
+    st["tile_" + k] = { bold: true, size: 20, fill: color, num: XL_MONEY_, align: "left", border: "l3 r3 b3", font: XL_BLACK };
   }
   return st;
 }
@@ -1644,11 +1875,22 @@ function buildExcel() {
       Y.set(r, 15, { f: `SUM(C${r}:N${r})`, v: tot }, k === "left" ? vs : "sum");
     }
   }
+  // with decimals the app keeps cents and a spreadsheet wants whole units: every money cell (and the value a formula
+  // carries) is divided by 100.
+  if (decimals()) {
+    const st = wb.styles, isMoney = k => st[k]?.num?.includes("#,##0.00");
+    for (const sh of wb.sheets) for (const cell of sh.cells.values()) {
+      if (!isMoney(cell.style)) continue;
+      const v = cell.value;
+      if (typeof v === "number") cell.value = v / unit();
+      else if (v && typeof v === "object" && typeof v.v === "number") cell.value = { ...v, v: v.v / unit() };
+    }
+  }
   return wb.blob();
 }
 async function exportExcel() {
   if (!D.payments.length && !D.income.length) { toast(T`Aún no hay nada anotado para descargar.`); return; }
-  await shareOrDownload(buildExcel(), T`finanxe-cuentas-${todayISO}.xlsx`, T`Cuentas de Finanxe`, T`Planilla guardada en Descargas`);
+  await shareOrDownload(buildExcel(), T`finanxe-cuentas-${todayISO}.xlsx`, T`Cuentas de Finanxe`, T`Hoja de cálculo guardada en Descargas`);
 }
 // ================================================================ flat CSV (the same columns as Finanxe+'s)
 // One row per payment, then the income of each month and every repayment received. Like the import template: separated
@@ -1661,16 +1903,16 @@ function buildCsv() {
   for (const p of [...D.payments].sort((a, b) => a.ym.localeCompare(b.ym) || (order.get(a.account_id) ?? 1e9) - (order.get(b.account_id) ?? 1e9))) {
     const a = acc(p.account_id);
     if (!a) continue;
-    rows.push([p.ym, a.is_savings ? T`Ahorro` : catOf(a)?.name || "", a.name, p.amount, p.paid ? yes : no, p.note || "", p.extra || "", p.extra_note || ""]);
+    rows.push([p.ym, a.is_savings ? T`Ahorro` : catOf(a)?.name || "", a.name, csvAmt(p.amount), p.paid ? yes : no, p.note || "", csvAmt(p.extra || ""), p.extra_note || ""]);
   }
-  for (const i of [...D.income].sort((a, b) => a.ym.localeCompare(b.ym))) rows.push([i.ym, T`Ingreso`, T`Ingreso`, i.amount, "", "", "", ""]);
+  for (const i of [...D.income].sort((a, b) => a.ym.localeCompare(b.ym))) rows.push([i.ym, T`Ingreso`, T`Ingreso`, csvAmt(i.amount), "", "", "", ""]);
   for (const r of [...D.repayments].sort((a, b) => a.date.localeCompare(b.date))) {
     const c = D.purchases.find(x => x.id === r.purchase_id);
-    rows.push([r.date.slice(0, 7), T`Cobro recibido`, `${c?.person || ""}: ${c?.description || ""}`, r.amount, yes, `${r.date} ${r.note || ""}`.trim(), "", ""]);
+    rows.push([r.date.slice(0, 7), T`Cobro recibido`, `${c?.person || ""}: ${c?.description || ""}`, csvAmt(r.amount), yes, `${r.date} ${r.note || ""}`.trim(), "", ""]);
   }
   for (const w of [...D.withdrawals].sort((a, b) => a.date.localeCompare(b.date))) {
     const a = acc(w.account_id);
-    if (a) rows.push([w.date.slice(0, 7), T`Retiro de ahorro`, a.name, w.amount, "", `${w.date} ${w.note || ""}`.trim(), "", ""]);
+    if (a) rows.push([w.date.slice(0, 7), T`Retiro de ahorro`, a.name, csvAmt(w.amount), "", `${w.date} ${w.note || ""}`.trim(), "", ""]);
   }
   return new Blob(["\uFEFF" + rows.map(r => r.map(csvCell).join(";")).join("\r\n") + "\r\n"], { type: "text/csv" });
 }
@@ -1682,19 +1924,19 @@ function sheetTemplate() {
   const accs = D.accounts.filter(a => !a.one_off).sort((a, b) => (a.is_savings - b.is_savings) || a.sort - b.sort);
   const picked = new Set(accs.filter(a => !a.end_ym || a.end_ym >= thisYm).map(a => a.id)), extra = [];
   let withIncome = true;
-  openSheet(T`Planilla para importar`, `<p class="sub">${T`Descarga una planilla con tus cuentas en filas y los meses en columnas, llénala en Excel, Numbers o Google Sheets y vuelve a importarla aquí. Sirve para pasar tu historia desde otra planilla.`}</p>
+  openSheet(T`Hoja de cálculo para importar`, `<p class="sub">${T`Descarga una hoja de cálculo con tus cuentas en filas y los meses en columnas, llénala en Excel, Numbers o Google Sheets y vuelve a importarla aquí. Sirve para pasar tu historia desde otra hoja de cálculo.`}</p>
     <div class="field"><span>${T`Meses`}</span><div style="display:flex;gap:10px;align-items:center"><select id="from">${monthOptions(ymAdd(thisYm, -5), -36, 0)}</select> ${T`a`} <select id="to">${monthOptions(thisYm, -36, 12)}</select></div></div>
     <div class="field"><span>${T`Cuentas (toca para quitar o sumar)`}</span><div class="chips" id="pk"></div></div>
-    <div class="field"><span>${T`¿Otra? Escríbela y toca Agregar`}</span><div style="display:flex;gap:10px"><input id="other" type="text" placeholder="${T`Ej: Clases de piano`}"><button class="btn add" id="addother">${T`Agregar`}</button></div></div>
+    <div class="field"><span>${T`¿Otra? Escríbela y toca Agregar`}</span><div style="display:flex;gap:10px"><input id="other" type="text" placeholder="${T`Ej.: Clases de piano`}"><button class="btn add" id="addother">${T`Agregar`}</button></div></div>
     <div class="field"><span>${T`¿Incluir el ingreso de cada mes?`}</span><div class="seg" id="inc"><button data-v="1">${T`Sí`}</button><button data-v="0">${T`No`}</button></div></div>
-    <button class="btn primary big" id="dl">${T`Descargar planilla`}</button>
+    <button class="btn primary big" id="dl">${T`Descargar hoja de cálculo`}</button>
     <div class="card" style="margin-top:18px"><h2>${T`Cómo llenarla`}</h2><ul class="sub" style="margin:0;padding-left:20px;line-height:1.5">
-      ${T`<li>Escribe el monto pagado en cada mes (con o sin $ y puntos). Lo que ya tenías anotado viene lleno.</li>
+      ${T`<li>Escribe el monto pagado en cada mes (con o sin ${symbolOf(currency())} y puntos). Lo que ya tenías anotado viene lleno.</li>
       <li>Vacío = no se toca. <b>0</b> = "no aplica este mes".</li>
       <li>Los meses pasados quedan como <b>pagados</b>; el mes en curso y los siguientes, solo anotados.</li>
       <li>Puedes agregar filas con cuentas nuevas (nombre y categoría) o columnas de otros meses.</li>
       <li>Guárdala como <b>CSV</b> (en Excel: Guardar como → CSV; en Numbers: Exportar → CSV).</li>`}</ul></div>
-    <button class="btn big" id="imp" style="margin-top:12px">${T`Importar una planilla llena`}</button>`, sh => {
+    <button class="btn big" id="imp" style="margin-top:12px">${T`Importar una hoja de cálculo llena`}</button>`, sh => {
     const paint = () => {
       setHtml($("#pk", sh), accs.map(a => `<button class="chip ${picked.has(a.id) ? "on" : ""}" data-id="${a.id}">${accIcon(a.icon)}${esc(a.name)}</button>`).join("") +
         extra.map((n, i) => `<button class="chip on" data-x="${i}">${accIcon(TEMPLATES.find(t => sameName(t[0], n))?.[1] || "other")}${esc(n)}</button>`).join("") +
@@ -1718,17 +1960,17 @@ function sheetTemplate() {
       if (!rows.length && !extra.length && !withIncome) return toast(T`Elige al menos una cuenta`);
       const catName = id => D.categories.find(c => c.id === id)?.name || "";
       const lines = [[T`Cuenta`, T`Categoría`, ...months.map(ymLabel)]];
-      if (withIncome) lines.push([INCOME_ROW, INCOME_CAT, ...months.map(m => D.income.find(i => i.ym === m)?.amount ?? "")]);
-      for (const a of rows) lines.push([a.name, catName(a.category_id), ...months.map(m => { const p = pay(a.id, m); return p && (p.amount || !p.paid) && isActive(a, m) ? p.amount : ""; })]);
+      if (withIncome) lines.push([INCOME_ROW, INCOME_CAT, ...months.map(m => csvAmt(D.income.find(i => i.ym === m)?.amount ?? ""))]);
+      for (const a of rows) lines.push([a.name, catName(a.category_id), ...months.map(m => { const p = pay(a.id, m); return p && (p.amount || !p.paid) && isActive(a, m) ? csvAmt(p.amount) : ""; })]);
       for (const n of extra) lines.push([n, TEMPLATES.find(t => sameName(t[0], n))?.[2] || T`Personal`, ...months.map(() => "")]);
       const text = "\uFEFF" + lines.map(r => r.map(csvCell).join(";")).join("\r\n") + "\r\n";
-      await shareOrDownload(new Blob([text], { type: "text/csv" }), T`finanxe-planilla-${from}-a-${to}.csv`, T`Planilla de Finanxe`, T`Planilla guardada en Descargas`);
+      await shareOrDownload(new Blob([text], { type: "text/csv" }), T`finanxe-planilla-${from}-a-${to}.csv`, T`Hoja de cálculo de Finanxe`, T`Hoja de cálculo guardada en Descargas`);
     };
   });
 }
 // read a filled template: returns a plan (nothing changes until it's applied)
 function planImport(rows) {
-  if (rows.length < 2) throw new Error(T`La planilla está vacía`);
+  if (rows.length < 2) throw new Error(T`La hoja de cálculo está vacía`);
   const head = rows[0], cols = [];
   head.forEach((h, i) => { const ym = parseYmHeader(h); if (ym) cols.push([i, ym]); });
   if (!cols.length) throw new Error(T`No encontré columnas de meses (ej: "${ymLabel(thisYm)}")`);
@@ -1778,18 +2020,18 @@ function applyImport(plan) {
 $("#csvin").onchange = async e => {
   const f = e.target.files[0]; e.target.value = "";
   if (!f) return;
-  if (f.size > 2e6) return toast(T`La planilla es muy grande`);
+  if (f.size > 2e6) return toast(T`La hoja de cálculo es muy grande`);
   let plan;
-  try { plan = planImport(parseCsv(await f.text())); } catch (err) { return toast(err.message || T`No pude leer la planilla`); }
+  try { plan = planImport(parseCsv(await f.text())); } catch (err) { return toast(err.message || T`No pude leer la hoja de cálculo`); }
   const n = plan.payments.length + plan.income.length;
-  if (!n) return toast(T`La planilla no trae montos nuevos`);
+  if (!n) return toast(T`La hoja de cálculo no trae montos nuevos`);
   const months = [...plan.months].sort(), from = ymIn(months[0]), to = ymIn(months[months.length - 1]);
-  openSheet(T`Importar planilla`, `<p style="font-size:18px">${n === 1 ? T`Encontré <b>1 monto</b> entre ${from} y ${to}.` : T`Encontré <b>${n} montos</b> entre ${from} y ${to}.`}</p>
+  openSheet(T`Importar hoja de cálculo`, `<p style="font-size:18px">${n === 1 ? T`Encontré <b>1 monto</b> entre ${from} y ${to}.` : T`Encontré <b>${n} montos</b> entre ${from} y ${to}.`}</p>
     <ul class="sub" style="line-height:1.6;padding-left:20px">
       ${plan.payments.length ? `<li>${T`${plan.payments.length} montos de cuentas`}${plan.payments.some(p => p.ym < thisYm && p.amount) ? ` ${T`(los meses pasados quedan como pagados)`}` : ""}</li>` : ""}
       ${plan.income.length ? `<li>${T`${plan.income.length} montos de ingreso`}</li>` : ""}
       ${plan.newAccounts.length ? `<li>${T`Cuentas nuevas: <b>${plan.newAccounts.map(a => esc(a.name)).join(", ")}</b>`}</li>` : ""}
-      ${plan.replaced ? `<li>${plan.replaced === 1 ? T`<b>1 monto ya anotado cambia</b> por el de la planilla` : T`<b>${plan.replaced} montos ya anotados cambian</b> por el de la planilla`}</li>` : ""}
+      ${plan.replaced ? `<li>${plan.replaced === 1 ? T`<b>1 monto ya anotado cambia</b> por el de la hoja de cálculo` : T`<b>${plan.replaced} montos ya anotados cambian</b> por el de la hoja de cálculo`}</li>` : ""}
       ${plan.ignored ? `<li>${plan.ignored === 1 ? T`1 monto no se usa: cuentas anuales fuera de su mes, o después de que dejaste de pagarlas` : T`${plan.ignored} montos no se usan: cuentas anuales fuera de su mes, o después de que dejaste de pagarlas`}</li>` : ""}
     </ul>
     ${D.last_backup ? "" : `<p class="sub">${T`Consejo: guarda una copia antes, por si quieres volver atrás.`}</p>`}
@@ -1843,7 +2085,7 @@ function saveBackup() {
   };
   const json = () => JSON.stringify({ ...D, exported_at: new Date().toISOString() }, null, 1);
   openSheet(T`Guardar copia`, `
-    <p class="sub">${T`Se crea un archivo con todos tus datos. Guárdalo <b>fuera de la tablet</b> (Drive, iCloud, WhatsApp o correo): si la pierdes o se borra, con ese archivo recuperas todo.`}</p>
+    <p class="sub">${T`Se crea un archivo con todos tus datos. Guárdalo <b>fuera de este dispositivo</b> (Drive, iCloud, WhatsApp o correo): si lo pierdes o se borra, con ese archivo recuperas todo.`}</p>
     <div class="field"><span>${T`Contraseña (opcional)`}</span><input id="pw" type="password" autocomplete="new-password">
       <small>${T`Con contraseña, nadie más puede abrir el archivo aunque lo encuentre en tu correo o en la nube. Sin ella, cualquiera que tenga el archivo puede ver tus cuentas.`}</small></div>
     <div class="field" id="pw2f" hidden><span>${T`Repite la contraseña`}</span><input id="pw2" type="password" autocomplete="new-password">
@@ -1902,7 +2144,7 @@ $("#filein").onchange = async e => {
   migrateData(data);
   data = normalizeData(data);
   const when = data.exported_at ? new Date(data.exported_at).toLocaleDateString(LOCALE) : T`sin fecha`;
-  if (D && !confirm(T`¿Reemplazar los datos de esta tablet por la copia del ${when}? Lo que no esté en la copia se pierde.`)) return;
+  if (D && !confirm(T`¿Reemplazar los datos de este dispositivo por la copia del ${when}? Lo que no esté en la copia se pierde.`)) return;
   delete data.exported_at;
   D = data; await save(); state.view = "month"; state.ym = thisYm; render();
   toast(T`Copia abierta ✓`);
@@ -1915,6 +2157,7 @@ $("#filein").onchange = async e => {
   $$("[data-t]").forEach(el => el.textContent = tr(el.dataset.t));
   if (DEMO) $("#demobar").hidden = false;
   D = await store.get();
+  if (!D) markNewsSeen();  // a new install: nothing to tell yet
   if (D) {
     migrateData(D);
     const before = JSON.stringify(D);
@@ -1929,5 +2172,6 @@ $("#filein").onchange = async e => {
     state.view = "month";
   }
   render();
+  showNews();
   if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register(TT.createScriptURL("sw.js")).catch(() => {});
 })();

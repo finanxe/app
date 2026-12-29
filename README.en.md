@@ -65,7 +65,10 @@ Those are deliberate choices to keep it small and private.
 ## Features
 
 - **Month:** one card per bill with last month's amount as a hint; income, spending and what's left over; one-off
-  expenses kept apart so they don't distort normal months.
+  expenses kept apart so they don't distort normal months. Fixed-amount bills (insurance, a plan) come filled in each
+  month with what you paid last time, and things bought for next month (end-of-month groceries) carry a mark saying so.
+- **Pay in two halves (optional):** if your income comes twice a month, you write down each payment, choose which
+  half pays each bill and see what's left of each half.
 - **Due dates:** "due in 3 days" and "overdue" reminders, autopay bills, and an option for people who pay a month's
   bills early the next month.
 - **Savings:** savings accounts with a monthly target or a goal with a date ("set aside $74,000 a month until June").
@@ -86,6 +89,9 @@ Those are deliberate choices to keep it small and private.
 - **Backups** to a file you keep (Drive, iCloud, WhatsApp, email), with a reminder every 30 days, optionally locked
   with a password.
 - **Spanish and English**, chosen on first launch and changeable any time; a short tour for first-time users.
+- **The currencies of Spanish-speaking countries and the euro**, each with its sign and written as in its country,
+  with or without decimals.
+- **What's new:** after an update, people already using the app see once what changed. New installs don't.
 
 ## Supported browsers
 
@@ -108,9 +114,9 @@ iPhone, iPad and Mac. Firefox for computers can't install web apps, but the app 
 1. Open **[go.finanxe.app](https://go.finanxe.app/)** on the tablet or phone.
 2. Choose the language. The next screen offers to install it on the home screen, with the steps for that device.
 3. Tap the bills you pay and, optionally, enter your monthly income.
-4. Each month, type what you paid and tap **Pay**.
+4. Each month, type what you paid and tap **Paid**.
 5. Now and then, **More → Save backup**. Your data exists only on that device: the backup is what brings it back if
-   the tablet is lost or replaced.
+   the device is lost or replaced.
 
 > [!IMPORTANT]
 > On iPhone and iPad, install it before you start. The installed app and Safari keep separate data, and Safari may

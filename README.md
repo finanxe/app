@@ -39,7 +39,7 @@ Para verla con datos de ejemplo, abre la [demostración](https://go.finanxe.app/
 
 ## Por qué Finanxe
 
-Mucha gente lleva sus cuentas en una planilla Excel, o no las lleva. La planilla sirve, pero en una tablet es
+Mucha gente lleva sus cuentas en una hoja de Excel, o no las lleva. Excel sirve, pero en una tablet es
 incómoda, se desarma fácil y no te avisa de nada. Las apps de presupuesto se van al otro extremo: te piden anotar cada
 café, conectar tu banco y crear una cuenta en el servidor de otra empresa.
 
@@ -66,8 +66,12 @@ consejos financieros. Son decisiones a propósito, para que siga siendo pequeña
 ## Qué hace
 
 - **Mes:** una tarjeta por cuenta con el monto del mes pasado como referencia; ingreso, lo gastado y lo que te queda;
-  gastos puntuales aparte, para que no desordenen los meses normales.
-- **Vencimientos:** avisos de "vence en 3 días" y "venció", cuentas que se pagan solas (PAC) y una opción para quienes
+  gastos puntuales aparte, para que no desordenen los meses normales. Las cuentas de monto fijo (un seguro, un plan)
+  vienen anotadas cada mes con lo que pagaste la última vez, y las que compras para el mes siguiente (el supermercado
+  de fin de mes) llevan una marca que lo dice.
+- **Quincenas (opcional):** si tus ingresos llegan dos veces al mes, anotas cuánto llega en cada una, eliges con cuál pagas
+  cada cuenta y ves cuánto te queda de cada quincena.
+- **Vencimientos:** avisos de "vence en 3 días" y "venció", cuentas que se pagan solas (débito automático) y una opción para quienes
   pagan las cuentas de un mes a inicio del siguiente.
 - **Ahorro:** cuentas de ahorro con monto mensual o una meta con fecha ("aparta $74.000 al mes hasta junio").
 - **Cierre de mes:** cómo te fue el mes pasado, con la opción de ahorrar un poco más con un toque.
@@ -77,16 +81,20 @@ consejos financieros. Son decisiones a propósito, para que siga siendo pequeña
   mensaje de recordatorio para compartir por WhatsApp.
 - **Retiros del ahorro:** si sacas dinero de un ahorro, lo anotas con monto, fecha y para qué. Lo que llevas baja y la
   meta te dice cuánto apartar ahora, para que los números sigan siendo reales.
-- **Bancos (opcional):** si pagas desde varios bancos, cuánto transferir a cada uno al mes, con su mantención como una
+- **Bancos (opcional):** si pagas desde varios bancos, cuánto transferir a cada uno al mes, con su comisión como una
   cuenta más.
 - **Descargar en Excel o CSV:** todo lo que anotaste en un archivo `.xlsx` con un resumen (gráfico, por año y por
   categoría), una hoja con los meses, otra con cada pago y una por año. Las cifras son fórmulas: si cambias un monto en
   Excel, todo se vuelve a calcular. El CSV trae los mismos datos en filas simples, para llevarlos a otra app.
-- **Importar desde una planilla:** descargas una plantilla con tus cuentas y meses, la llenas en Excel, Numbers o
+- **Importar desde una hoja de cálculo:** descargas una plantilla con tus cuentas y meses, la llenas en Excel, Numbers o
   Google Sheets y la importas viendo antes qué cambia.
 - **Copias de seguridad** en un archivo que tú guardas (Drive, iCloud, WhatsApp, correo), con recordatorio cada 30 días
   y contraseña opcional.
 - **Español e inglés**, se elige al abrirla la primera vez y se cambia cuando quieras; un recorrido corto para empezar.
+- **Monedas de los países de habla hispana y el euro**, cada una con su signo y como se escribe en su país, con o sin
+  decimales.
+- **Novedades:** después de una actualización, quien ya usaba la app ve una vez qué cambió. Quien recién la instala,
+  no.
 
 ## Navegadores compatibles
 
@@ -109,9 +117,9 @@ en iPhone, iPad y Mac. Firefox para computador no puede instalar apps web, pero 
 1. Abre **[go.finanxe.app](https://go.finanxe.app/)** en la tablet o el teléfono.
 2. Elige el idioma. La pantalla siguiente ofrece instalarla en la pantalla de inicio, con los pasos para ese equipo.
 3. Toca las cuentas que pagas y, si quieres, anota tu ingreso mensual.
-4. Cada mes, escribe lo que pagaste y toca **Pagar**.
-5. De vez en cuando, **Más → Guardar copia**. Tus datos existen solo en ese equipo: la copia es lo que te los devuelve
-   si pierdes o cambias la tablet.
+4. Cada mes, escribe lo que pagaste y toca **Pagado**.
+5. De vez en cuando, **Más → Guardar copia**. Tus datos existen solo en ese dispositivo: la copia es lo que te los
+   devuelve si lo pierdes o lo cambias.
 
 > [!IMPORTANT]
 > En iPhone y iPad, instálala antes de empezar. La app instalada y Safari guardan sus datos por separado, y Safari
