@@ -125,7 +125,12 @@ button.sbox { cursor: pointer; }
 /* name (and its due date) on the left, marks and "Retirar" on the right of the same line: a long name wraps in its
    own column instead of pushing them down */
 .bill .who { grid-area: who; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 4px 10px; }
-.bill .title { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; min-height: 30px; }
+/* the title flows as text, so a badge (↻, ») stays right after the last word of a long name */
+.bill .title { display: block; min-width: 0; min-height: 30px; line-height: 1.2; }
+.bill .title .nm { display: inline; }
+.bill .title .badge { display: inline-flex; vertical-align: -3px; margin-left: 6px; }
+.bill .glue { white-space: nowrap; }
+.bill .title .due { display: inline-block; margin: 2px 0 0 8px; vertical-align: 2px; }
 .bill .nm { font-weight: 900; font-size: 19px; line-height: 1.2; overflow-wrap: anywhere; }
 .bill .hint { grid-column: 1 / -1; font-size: 14px; color: #333; }
 .bill .hint:empty { display: none; }
@@ -134,6 +139,7 @@ button.sbox { cursor: pointer; }
 /* what a bill is (fixed, for next month, yearly, bank): icon + word, no box, to the right of the name. Only real
    buttons have a border and a shadow. */
 .bill .marks { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 4px 14px; }
+.badge { display: inline-flex; align-items: center; color: #222; } .badge .si { font-size: 20px; }
 .mark { display: inline-flex; align-items: center; gap: 5px; font-size: 14px; font-weight: 700; color: #333; white-space: nowrap; }
 .mark .si { font-size: 17px; flex: none; }
 .bill .wd { min-height: 38px; padding: 4px 12px; font-size: 15px; gap: 6px; }
@@ -255,6 +261,7 @@ dialog.sheet::backdrop { background: #0008; }
   .sbox:nth-child(3) .v { margin-left: auto; }
   .sbox:nth-child(3) .d:empty { display: none; }
   .sbox:nth-child(3) .d { flex-basis: 100%; text-align: right; }
+  .progress-label { font-size: 14px; gap: 10px; }
   .bill { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "ic who who" "in in btn"; }
   .bill.has-goal { grid-template-areas: "ic who who" "goal goal goal" "in in btn"; }
   .monthnav h1 { min-width: 0; font-size: 22px; }
@@ -305,3 +312,7 @@ a.gh {display:inline-flex; vertical-align:middle; padding:6px; margin:-6px 0; co
 a.gh svg {width:18px; height:18px; fill:currentColor}
 /* the support button: a pink heart, so it reads as a donation at a glance */
 .heart .si { color: #e5259a; fill: #e5259a; }
+/* backups: the one-line tip, and the folder they go to (where the browser lets you choose one) */
+.tip { margin: 0 0 10px; font-size: 15px; }
+.dirline { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 12px; font-size: 15px; color: #333; }
+.dirline .btn { margin-left: auto; }

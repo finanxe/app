@@ -72,7 +72,7 @@ consejos financieros. Son decisiones a propósito, para que siga siendo pequeña
 - **Quincenas (opcional):** si tus ingresos llegan dos veces al mes, anotas cuánto llega en cada pago y el ingreso del
   mes es la suma de los dos.
 - **Vencimientos:** avisos de "vence en 3 días" y "venció", cuentas que se pagan solas (débito automático) y una opción para quienes
-  pagan las cuentas de un mes a inicio del siguiente.
+  pagan a mes vencido (la cuenta de diciembre, en enero).
 - **Ahorro:** cuentas de ahorro con monto mensual o una meta con fecha ("aparta $74.000 al mes hasta junio").
 - **Cierre de mes:** cómo te fue el mes pasado, con la opción de ahorrar un poco más con un toque.
 - **Resumen:** este mes contra el anterior, el año en barras, en qué se va más y cuánto apartar para los pagos de una
@@ -89,7 +89,7 @@ consejos financieros. Son decisiones a propósito, para que siga siendo pequeña
 - **Importar desde una hoja de cálculo:** descargas una plantilla con tus cuentas y meses, la llenas en Excel, Numbers o
   Google Sheets y la importas viendo antes qué cambia.
 - **Copias de seguridad** en un archivo que tú guardas (Drive, iCloud, WhatsApp, correo), con recordatorio cada 30 días
-  y contraseña opcional.
+  y contraseña opcional. En Chrome y Edge del computador puedes elegir una carpeta y la copia se guarda ahí directo.
 - **Español e inglés**, se elige al abrirla la primera vez y se cambia cuando quieras; un recorrido corto para empezar.
 - **Monedas de los países de habla hispana y el euro**, cada una con su signo y como se escribe en su país, con o sin
   decimales.

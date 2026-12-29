@@ -69,8 +69,8 @@ Those are deliberate choices to keep it small and private.
   taken from your pay) come filled in each month with the last amount, and things bought for next month (end-of-month groceries) carry a mark saying so.
 - **Pay twice a month (optional):** if your income comes twice a month, you write down each payment, and the
   month's income is the two added together.
-- **Due dates:** "due in 3 days" and "overdue" reminders, autopay bills, and an option for people who pay a month's
-  bills early the next month.
+- **Due dates:** "due in 3 days" and "overdue" reminders, autopay bills, and an option for people who pay in
+  arrears (December's bill, in January).
 - **Savings:** savings accounts with a monthly target or a goal with a date ("set aside $74,000 a month until June").
 - **Month review:** how last month went, with a one-tap offer to save a little more.
 - **Summary:** this month vs last, the year in bars, where most of the money goes, and how much to set aside for
@@ -87,7 +87,7 @@ Those are deliberate choices to keep it small and private.
 - **Spreadsheet import:** download a template with your bills and months, fill it in Excel, Numbers or Google Sheets,
   and import it with a preview.
 - **Backups** to a file you keep (Drive, iCloud, WhatsApp, email), with a reminder every 30 days, optionally locked
-  with a password.
+  with a password. In Chrome and Edge on a computer you can choose a folder and the backup is saved straight into it.
 - **Spanish and English**, chosen on first launch and changeable any time; a short tour for first-time users.
 - **The currencies of Spanish-speaking countries and the euro**, each with its sign and written as in its country,
   with or without decimals.

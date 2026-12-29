@@ -4,7 +4,7 @@ window.FX_STARTED = true;  // check.js: this file was understood by the browser
 // Donations: a Mercado Pago payment link where the donor picks the amount. Empty = the card is not shown. Only a link:
 // the app sends nothing to Mercado Pago.
 const DONATE_URL = "https://link.mercadopago.cl/finanxe";
-const VERSION = "2026.12.28.8";  // written by .githooks/pre-commit: YEAR.MONTH.DAY.N (same as sw.js)
+const VERSION = "2026.12.28.9";  // written by .githooks/pre-commit: YEAR.MONTH.DAY.N (same as sw.js)
 const MONTHS = MONTH_NAMES[LANG];  // i18n.js
 const MONTHS3 = MONTHS.map(m => m.slice(0, 3));
 const $ = (s, el = document) => el.querySelector(s);
@@ -87,7 +87,7 @@ const monIn = i => LANG === "es" ? MONTHS[i].toLowerCase() : MONTHS[i];
 const ymIn = ym => LANG === "es" ? ymLabel(ym).toLowerCase() : ymLabel(ym);
 
 // An open <dialog> sits in the browser's top layer, above any z-index: the message goes inside it to stay visible.
-function toast(msg) { const t = $("#toast"); ($("dialog.sheet[open]") || document.body).append(t); t.textContent = msg; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), 2600); }
+function toast(msg) { const t = $("#toast"); ($("dialog.sheet[open]") || document.body).append(t); t.textContent = msg; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), Math.max(2600, msg.length * 55)); }  // longer messages stay longer
 
 // ================================================================ storage (only on this device)
 const store = {
@@ -111,6 +111,17 @@ const store = {
     if (!db) { localStorage.setItem("finanxe", JSON.stringify(v)); return; }
     // "strict": written to disk before it counts as saved, so a power cut right after saving loses nothing
     return new Promise((res, rej) => { const tx = db.transaction("kv", "readwrite", { durability: "strict" }); tx.objectStore("kv").put(v, "data"); tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
+  },
+  // the folder chosen for backups: a handle that only means something on this device, so it's kept here, not in the data
+  async getDir() {
+    const db = !DEMO && await this.open();
+    if (!db) return null;
+    return new Promise(res => { const q = db.transaction("kv").objectStore("kv").get("backup_dir"); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); });
+  },
+  async putDir(h) {
+    const db = !DEMO && await this.open();
+    if (!db) return;
+    return new Promise(res => { const tx = db.transaction("kv", "readwrite"); tx.objectStore("kv").put(h, "backup_dir"); tx.oncomplete = res; tx.onerror = () => res(); });
   },
 };
 
@@ -925,7 +936,7 @@ function hintFor(a, ym) {
   if (a.is_savings) {
     const g = goalStatus(a, ym), w = withdrawalsOf(a).find(x => x.date.slice(0, 7) <= ym);
     const last = w ? `<span class="wdline">${T`Retiraste ${money(w.amount)} el ${dateCL(w.date)}`}${w.note ? ` (${esc(w.note)})` : ""}</span>` : "";
-    return (g ? "" : a.default_amount ? T`Meta: ${money(a.default_amount)} al mes` : T`Cuánto guardaste este mes`) + last;
+    return (g ? "" : a.default_amount ? T`Meta: ${money(a.default_amount)} al mes` : "") + last;  // no goal: the box and "Ahorrar" say it
   }
   const yearly = a.frequency === "yearly", last = () => yearly ? T`El año pasado: ${money(prev)}` : T`El mes pasado: ${money(prev)}`;
   if (p?.amount && prev) {
@@ -942,7 +953,7 @@ function billCard(a, ym) {
   const ahead = !p && a.kind === "fixed" && ym > thisYm && sug > 0;
   // a savings goal's bar has its own row: under the name on wide screens, across the card on phones (lined up with the amount)
   return `<div class="bill ${paid ? "paid" : ""} ${g ? "has-goal" : ""}" data-a="${a.id}">
-    ${accIcon(a.icon)}<div class="who"><span class="title"><span class="nm">${esc(a.name)}</span>${dueTag(dueInfo(a, ym))}</span>${billMarks(a, ym)}<div class="hint">${hintFor(a, ym)}</div></div>${g ? `<div class="goal">${goalBar(g)}</div>` : ""}
+    ${accIcon(a.icon)}<div class="who"><span class="title">${titleWithBadges(a, ym)}${dueTag(dueInfo(a, ym))}</span>${billMarks(a, ym)}<div class="hint">${hintFor(a, ym)}</div></div>${g ? `<div class="goal">${goalBar(g)}</div>` : ""}
     <input class="money" inputmode="${amtMode()}" aria-label="${T`Monto de ${esc(a.name)}`}" placeholder="${money(sug || 0)}" value="${p && p.amount ? money(p.amount) : ahead ? money(sug) : ""}">
       <button class="paybtn ${paid ? "on" : a.is_savings ? "save" : ""}" aria-pressed="${paid}">${paid ? (a.is_savings ? T`✓ Ahorrado` : T`✓ Pagado`) : a.is_savings ? T`Ahorrar` : `<span class="tick" aria-hidden="true"></span>${T`Pagado`}`}</button></div>`;
 }
@@ -1248,13 +1259,24 @@ const openBanks = () => (D.banks || []).filter(b => !b.closed).sort((a, b) => (b
 const mainBank = () => openBanks().find(b => b.is_main) || null;
 const bankOf = a => a.bank_id ? D.banks.find(b => b.id === a.bank_id) : mainBank();
 const feeBankOf = a => D.banks.find(b => b.fee_account_id === a.id) || null;
-// What a bill is, to the right of its name: an icon with a word, plain (no box), so it can't pass for a button; the
-// only button there is "Retirar" on savings. The word stays: icons alone are guessed wrong (NN/g, "Icon Usability").
+// What a bill is. Fixed amount (↻) and for next month (») are icons only, right after the name like a badge, to keep the
+// card short; the account form shows the same icon on that choice, so it's learned where it's set, and screen readers get
+// its name. Yearly and the bank need their words, and go to the right with "Retirar", the only button there.
+const badge = (icon, label) => `<span class="badge" role="img" aria-label="${label}" title="${label}">${svg(icon)}</span>`;
+function billBadges(a, ym) {
+  return (a.kind === "fixed" ? badge("repeat", T`monto fijo`) : "")
+    + (a.for_next_month && !a.is_savings ? badge("forward", T`para ${monIn(+ymAdd(ym, 1).slice(5) - 1)}`) : "");
+}
+// the badges are glued to the name's last word, so when the name wraps they go down with it, never alone on a line
+function titleWithBadges(a, ym) {
+  const b = billBadges(a, ym), name = a.name.trim();
+  if (!b) return `<span class="nm">${esc(name)}</span>`;
+  const cut = name.lastIndexOf(" ");
+  return `<span class="nm">${esc(name.slice(0, cut + 1))}<span class="glue">${esc(name.slice(cut + 1))}${b}</span></span>`;
+}
 const mark = (icon, text) => `<span class="mark">${svg(icon)}${text}</span>`;
 function billMarks(a, ym) {
   const m = [];
-  if (a.kind === "fixed") m.push(mark("repeat", T`monto fijo`));
-  if (a.for_next_month && !a.is_savings) m.push(mark("forward", T`para ${monIn(+ymAdd(ym, 1).slice(5) - 1)}`));
   if (a.frequency === "yearly") m.push(mark("calendar", T`1 vez al año`));
   if (openBanks().length > 1) {
     const f = feeBankOf(a), b = f || (a.bank_id && bankOf(a));
@@ -1396,12 +1418,14 @@ function viewMore() {
   const lastBackup = D.last_backup ? new Date(D.last_backup).toLocaleDateString(LOCALE, { day: "numeric", month: "long", year: "numeric" }) : null;
   let h = `<h1 style="margin-bottom:14px">${T`Más`}</h1>
   <div class="card"><h2>${svg("save")} ${T`Copia de seguridad`}</h2>
-    <p class="sub">${T`Tus datos están solo en este dispositivo. Guarda una copia de vez en cuando (en Google Drive, iCloud, o envíatela por WhatsApp o correo). Si cambias o pierdes tu dispositivo, con esa copia recuperas todo. Puedes protegerla con contraseña.`}</p>
+    <p class="sub">${T`Tus datos están solo en este dispositivo. Si lo cambias o lo pierdes, una copia te los devuelve.`}</p>
+    <p class="tip">${T`<b>Consejo:</b> guárdala en Drive, iCloud u OneDrive.`}</p>
     <p style="font-weight:700">${lastBackup ? T`Última copia: ${lastBackup}` : T`Aún no has guardado ninguna copia.`}</p>
     <p class="sub" id="persist" hidden></p>
-    <div class="row-btns"><button class="btn primary" id="save">${T`Guardar copia`}</button><button class="btn" id="open">${T`Abrir una copia`}</button></div></div>
+    <div class="row-btns"><button class="btn primary" id="save">${T`Guardar copia`}</button><button class="btn" id="open">${T`Abrir una copia`}</button></div>
+    ${canPickFolder ? `<div class="dirline"><span id="dirname">${T`Las copias van a Descargas.`}</span><button class="btn small" id="dir">${T`Elegir carpeta`}</button></div>` : ""}</div>
   <div class="card"><h2>${svg("receipt")} ${T`Hoja de cálculo`}</h2>
-    <p class="sub">${T`Descarga todo lo que has anotado en un archivo de Excel, con un gráfico, un resumen por año y por categoría y una hoja por año. El CSV trae los mismos datos en filas simples, para otras apps. ¿Llevas tus cuentas en otra hoja de cálculo? Descarga una para llenar e importar.`}</p>
+    <p class="sub">${T`Tus datos en Excel, con gráfico y resúmenes, o en CSV. ¿Llevas tus cuentas en otra hoja? Descarga una para llenar e importar.`}</p>
     <div class="row-btns"><button class="btn add" id="xlsx">${T`Descargar en Excel`}</button><button class="btn" id="csv">${T`Descargar CSV`}</button><button class="btn" id="tpl">${T`Hoja de cálculo para importar`}</button></div></div>
   <div class="section-title"><h2>${T`Mis cuentas`}</h2><span class="spacer"></span><button class="btn small add" id="add">${T`+ Cuenta`}</button></div>
   <p class="sub">${T`Toca una cuenta para cambiarla o dejar de pagarla.`}</p>
@@ -1409,10 +1433,10 @@ function viewMore() {
   ${ended.length ? `<details class="card" style="margin-top:18px"><summary style="font-weight:800;cursor:pointer">${T`Cuentas que ya no pagas (${ended.length})`}</summary><div class="list settings" style="margin-top:12px">${ended.map(a => `<div class="item" data-a="${a.id}" role="button" tabindex="0">${accIcon(a.icon)}<span class="nm">${esc(a.name)}<small>${T`hasta ${ymIn(a.end_ym)}`}</small></span><span>›</span></div>`).join("")}</div></details>` : ""}
   <div style="height:22px"></div>
   <div class="card"><h2>${T`Cuándo pagas`}</h2>
-    <div class="field"><span>${T`Las cuentas de un mes las pago…`}</span><div class="seg" id="dnext"><button data-v="0">${T`En el mismo mes`}</button><button data-v="1">${T`A fin de mes o inicio del siguiente`}</button></div>
-    <small>${T`Ej.: la cuenta de diciembre llega el 27 y la pagas el 5 de enero. Con "inicio del siguiente", el vencimiento cae en el mes siguiente: diciembre no aparece vencido y en enero te avisa lo que falta de diciembre. El monto se sigue anotando en diciembre.`}</small></div>
-    <div class="field"><span>${T`Mis ingresos llegan…`}</span><div class="seg" id="halves"><button data-v="0">${T`Una vez al mes`}</button><button data-v="1">${T`Dos veces al mes (quincenas)`}</button></div>
-    <small>${T`Si llegan dos veces al mes, anotas cuánto llega en cada pago. Tu ingreso del mes es la suma de los dos.`}</small></div></div>
+    <div class="field"><span>${T`Cuentas`}</span><div class="seg" id="dnext"><button data-v="0">${T`Mismo mes`}</button><button data-v="1">${T`Mes vencido`}</button></div>
+    <small>${T`Mes vencido: la cuenta de diciembre la pagas en enero, y el aviso llega en enero.`}</small></div>
+    <div class="field"><span>${T`Ingresos`}</span><div class="seg" id="halves"><button data-v="0">${T`Mensual`}</button><button data-v="1">${T`Quincenal`}</button></div>
+    <small>${T`Quincenal: anotas los dos pagos y se suman.`}</small></div></div>
   ${budgetCard()}
   ${banksCard()}
   <div style="height:22px"></div>
@@ -1429,6 +1453,10 @@ function viewMore() {
   <p class="muted" style="text-align:center;font-size:14px">Finanxe ${VERSION}<br><a href="legal/#${LANG}">${T`Privacidad y términos`}</a><br>${T`Software libre (AGPL-3.0)`} <a class="gh" href="https://github.com/finanxe/app" target="_blank" rel="noopener" aria-label="${T`Código fuente`} (GitHub)" title="${T`Código fuente`} (GitHub)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656"/></svg></a></p>`;
   setHtml($("#app"), h);
   $("#save").onclick = saveBackup;
+  if ($("#dir")) {
+    store.getDir().then(d => { if (d && $("#dirname")) { setHtml($("#dirname"), T`Las copias van a <b>${esc(d.name)}</b>.`); $("#dir").textContent = T`Cambiar carpeta`; } });
+    $("#dir").onclick = pickBackupFolder;
+  }
   paintPersist();
   $("#tpl").onclick = sheetTemplate;
   $("#xlsx").onclick = exportExcel;
@@ -1462,7 +1490,7 @@ function viewMore() {
     if (!confirm(T`¿Borrar TODOS tus datos de este dispositivo? No se puede deshacer.`)) return;
     const word = T`BORRAR`;
     if (prompt(T`Para confirmar escribe ${word}`) !== word) return toast(T`No se borró nada`);
-    D = null; await store.put(null); state.step = 1; render();
+    D = null; await store.put(null); await store.putDir(null); state.step = 1; render();
   };
 }
 function accountForm(a, startYm = thisYm) {
@@ -1479,8 +1507,8 @@ function accountForm(a, startYm = thisYm) {
     ${a ? `<div class="field"><span>${T`¿Desde qué mes la pagas?`}</span><select id="from">${monthOptions(f.start_ym, -36, 12)}</select><small>${T`Aparece en ese mes y en los siguientes. Para anotar meses más atrás, usa "‹" en el mes.`}</small></div>` : ""}
     <div class="field" id="duef"><span>${T`¿Qué día vence? (opcional)`}</span><select id="due"><option value="">${T`No sé / no importa`}</option>${Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}" ${f.due_day === i + 1 ? "selected" : ""}>${T`Día ${i + 1}`}</option>`).join("")}</select>
       <div class="seg" id="auto" style="margin-top:8px"><button data-v="0">${T`Lo pago yo`}</button><button data-v="1">${T`Se paga solo (débito automático)`}</button></div><small>${T`Con el día, el mes te avisa "vence en 3 días" o "venció". Si se paga solo, no te avisa.`}</small></div>
-    <div class="field" id="fixf"><span>${T`¿El monto se repite cada mes?`}</span><div class="seg" id="fix"><button data-v="0">${T`No, cambia`}</button><button data-v="1">${T`Sí, es fijo`}</button></div><small>${T`Si es fijo (un seguro, un plan, un ahorro que te descuentan del sueldo), cada mes viene anotado con el último monto. Si cambia, solo corriges el monto.`}</small><small id="fixsav">${T`Si te lo descuentan del sueldo, anota como ingreso tu sueldo antes de ese descuento: así no se resta dos veces.`}</small></div>
-    <div class="field" id="nmf"><span>${T`¿Para cuándo es?`}</span><div class="seg" id="nm"><button data-v="0">${T`Para este mes`}</button><button data-v="1">${T`Para el mes siguiente`}</button></div><small>${T`Como el supermercado que compras a fin de mes para el mes que viene: se anota en el mes en que lo pagas, con una marca que dice para qué mes es.`}</small></div>
+    <div class="field" id="fixf"><span>${T`¿El monto se repite cada mes?`}</span><div class="seg" id="fix"><button data-v="0">${T`No, cambia`}</button><button data-v="1">${svg("repeat")} ${T`Sí, es fijo`}</button></div><small>${T`Si es fijo (un seguro, un plan, un ahorro que te descuentan del sueldo), cada mes viene anotado con el último monto. Si cambia, solo corriges el monto.`}</small><small id="fixsav">${T`Si te lo descuentan del sueldo, anota como ingreso tu sueldo antes de ese descuento: así no se resta dos veces.`}</small></div>
+    <div class="field" id="nmf"><span>${T`¿Para cuándo es?`}</span><div class="seg" id="nm"><button data-v="0">${T`Para este mes`}</button><button data-v="1">${svg("forward")} ${T`Para el mes siguiente`}</button></div><small>${T`Como el supermercado que compras a fin de mes para el mes que viene: se anota en el mes en que lo pagas, con una marca que dice para qué mes es.`}</small></div>
     <div class="field"><span>${T`¿Es un ahorro?`}</span><div class="seg" id="sav"><button data-v="0">${T`No, es un gasto`}</button><button data-v="1">${T`Sí, es ahorro`}</button></div><small>${T`El ahorro no se suma a tus gastos.`}</small></div>
     <div class="field" id="gtotf"><span>${T`¿Para qué ahorras? Meta total (opcional)`}</span><input id="gtot" class="money" inputmode="${amtMode()}" placeholder="${T`Ej.: ${money(CURRENCIES[currency()].ex * unit(), true)} para vacaciones`}" value="${f.goal_total ? money(f.goal_total) : ""}">
       <div style="display:flex;gap:10px;margin-top:8px"><select id="gym" aria-label="${T`Para cuándo`}"><option value="">${T`Sin fecha`}</option>${monthOptions(f.goal_ym, 0, 60)}</select>
@@ -2083,11 +2111,35 @@ async function unlockBackup(file, password) {  // the file is untrusted: check w
   const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(e.iv) }, key, unb64(file.data));  // wrong password → throws
   return JSON.parse(new TextDecoder().decode(plain));
 }
+// ---- a fixed folder for backups (Chrome and Edge on computers: the File System Access API; Safari and Firefox don't
+// have it, and there everything stays as it was). Chosen once in More; then "Guardar copia" writes the file straight
+// into it. Installed, Chrome keeps the permission; in a tab it may ask once per visit. If the folder is gone or not
+// allowed, the backup is downloaded as before. Only the backup file (already encrypted when it has a password) goes there.
+const canPickFolder = "showDirectoryPicker" in window && !DEMO;
+async function pickBackupFolder() {
+  try {
+    const d = await window.showDirectoryPicker({ id: "finanxe-backups", mode: "readwrite", startIn: "documents" });
+    await store.putDir(d); render(); toast(T`Las copias se guardarán en ${d.name}`);
+  } catch (e) { if (e.name !== "AbortError") toast(T`No se pudo usar esa carpeta`); }
+}
+async function saveToFolder(blob, name) {
+  if (!canPickFolder) return false;
+  const dir = await store.getDir();
+  if (!dir) return false;
+  try {
+    // asking needs the tap that got here ("Guardar copia" / "Guardar archivo")
+    if (await dir.queryPermission({ mode: "readwrite" }) !== "granted" && await dir.requestPermission({ mode: "readwrite" }) !== "granted") return false;
+    const w = await (await dir.getFileHandle(name, { create: true })).createWritable();
+    await w.write(blob); await w.close();
+    toast(T`Copia guardada en ${dir.name}`);
+    return true;
+  } catch { return false; }
+}
 function saveBackup() {
   if (DEMO) return demoUndo(demoNoBackups());
   const name = T`finanxe-copia-${todayISO}.json`;
   const done = async blob => {
-    if (!await shareOrDownload(blob, name, T`Copia de Finanxe`, T`Copia guardada en Descargas`)) return;
+    if (!await saveToFolder(blob, name) && !await shareOrDownload(blob, name, T`Copia de Finanxe`, T`Copia guardada en Descargas: muévela a Drive, iCloud u OneDrive.`)) return;
     closeSheet(); D.last_backup = new Date().toISOString(); save(); render();
   };
   const json = () => JSON.stringify({ ...D, exported_at: new Date().toISOString() }, null, 1);
