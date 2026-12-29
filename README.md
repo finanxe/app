@@ -197,12 +197,16 @@ npx wrangler dev --port 8770
 
 ```bash
 node tests/check-sample.mjs
+node tests/check-storage.mjs
 ```
 
 Abre `tests/sample-backup.json` (datos inventados) con el código de la propia app, en una fecha fija, y compara los
 números con `tests/sample-expected.json`: cuentas activas, montos sugeridos, ingreso, metas de ahorro, préstamos y
 transferencias. No necesita navegador ni dependencias. Cualquier app que lea copias de Finanxe puede correr la misma
 prueba sobre los mismos archivos.
+
+`tests/check-storage.mjs` prueba el guardado con una base de datos simulada que falla a propósito: un guardado cancelado no
+bloquea los siguientes, un error de lectura no se confunde con una app vacía y dos ventanas no se pisan los cambios.
 
 ### Traducciones
 
@@ -253,7 +257,7 @@ Los reportes de errores y las sugerencias son bienvenidos en
 [GitHub Issues](https://github.com/finanxe/app/issues). Nunca adjuntes una copia real ni capturas con montos
 reales: usa el ejemplo inventado de `tests/sample-backup.json`.
 
-Antes de abrir un pull request, corre `node tests/check-sample.mjs` y agrega el inglés de cada texto nuevo en
+Antes de abrir un pull request, corre las dos pruebas (ver [Pruebas](#pruebas)) y agrega el inglés de cada texto nuevo en
 `i18n.js`. Las contribuciones se aceptan bajo la licencia del proyecto (AGPL-3.0 o posterior).
 
 ## Apoyar Finanxe

@@ -190,11 +190,15 @@ npx wrangler dev --port 8770
 
 ```bash
 node tests/check-sample.mjs
+node tests/check-storage.mjs
 ```
 
 Opens `tests/sample-backup.json` (made-up data) with the app's own code, on a fixed date, and checks the numbers
 against `tests/sample-expected.json`: active bills, suggested amounts, income, savings goals, loans and transfers.
 No browser or dependencies needed. Any app that reads Finanxe backups can run the same check against the same files.
+
+`tests/check-storage.mjs` checks saving against a simulated database that fails on purpose: a canceled save doesn't block
+the next ones, a read error isn't taken for an empty app, and two windows don't erase each other's changes.
 
 ### Translations
 
@@ -244,7 +248,7 @@ goals, loans, transfers) are in [docs/data-format.md](docs/data-format.md).
 Bug reports and suggestions are welcome in [GitHub Issues](https://github.com/finanxe/app/issues). Please never
 attach a real backup or screenshots with real amounts: use the made-up sample in `tests/sample-backup.json`.
 
-Before opening a pull request, run `node tests/check-sample.mjs` and add the English text of any new on-screen text
+Before opening a pull request, run both checks (see [Tests](#tests)) and add the English text of any new on-screen text
 to `i18n.js`. Contributions are accepted under the project's license (AGPL-3.0-or-later).
 
 ## Supporting Finanxe

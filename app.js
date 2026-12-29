@@ -4,7 +4,7 @@ window.FX_STARTED = true;  // check.js: this file was understood by the browser
 // Donations: a Mercado Pago payment link where the donor picks the amount. Empty = the card is not shown. Only a link:
 // the app sends nothing to Mercado Pago.
 const DONATE_URL = "https://link.mercadopago.cl/finanxe";
-const VERSION = "2026.12.28.10";  // written by .githooks/pre-commit: YEAR.MONTH.DAY.N (same as sw.js)
+const VERSION = "2026.12.29.1";  // written by .githooks/pre-commit: YEAR.MONTH.DAY.N (same as sw.js)
 const MONTHS = MONTH_NAMES[LANG];  // i18n.js
 const MONTHS3 = MONTHS.map(m => m.slice(0, 3));
 const $ = (s, el = document) => el.querySelector(s);
@@ -90,40 +90,101 @@ const ymIn = ym => LANG === "es" ? ymLabel(ym).toLowerCase() : ymLabel(ym);
 function toast(msg) { const t = $("#toast"); ($("dialog.sheet[open]") || document.body).append(t); t.textContent = msg; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), Math.max(2600, msg.length * 55)); }  // longer messages stay longer
 
 // ================================================================ storage (only on this device)
+// Every write is checked against what's on the disk: modified_at changes with each save, so it says whether another
+// window saved since this one last read. If it did, the write is refused (ConflictError) instead of erasing that change.
+class ConflictError extends Error {}
+const stampOf = v => v?.modified_at ?? v?.modificado ?? null;  // "modificado": format 1
 const store = {
+  base: null,  // the stamp of the data this window last read or wrote
   async open() {
     if (this.db !== undefined) return this.db;
-    this.db = await new Promise(res => {
-      try { const r = indexedDB.open("finanxe", 1); r.onupgradeneeded = () => r.result.createObjectStore("kv"); r.onsuccess = () => res(r.result); r.onerror = () => res(null); }
-      catch { res(null); }
+    let db = null, failure = null;
+    try {
+      db = await new Promise((res, rej) => {
+        const r = indexedDB.open("finanxe", 1);
+        r.onupgradeneeded = () => r.result.createObjectStore("kv");
+        r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+      });
+      db.onclose = () => { this.db = undefined; };  // the browser closed it: the next use opens it again
+      db.onversionchange = () => { db.close(); this.db = undefined; };
+    } catch (e) { failure = e; }
+    // Without IndexedDB, only data already kept in localStorage can be used. With none there, this is a failure and not
+    // "no data yet": taking it for an empty app would let the welcome write over the person's data.
+    if (!db && localStorage.getItem("finanxe") == null) throw failure || new Error("IndexedDB");
+    return this.db = db;
+  },
+  // runs work(objectStore, finish) in one transaction: resolves with what was given to finish() once it's complete.
+  // "abort" matters as much as "error": a full disk may only fire that one, and nobody would find out.
+  async run(mode, work) {
+    const start = db => new Promise((res, rej) => {
+      const tx = db.transaction("kv", mode, mode === "readwrite" ? { durability: "strict" } : {});
+      let result, reason = null;
+      tx.oncomplete = () => res(result);
+      tx.onabort = tx.onerror = () => rej(reason || tx.error || new Error(T`el navegador canceló el guardado`));
+      work(tx.objectStore("kv"), v => { result = v; }, e => { reason = e; tx.abort(); });
     });
-    return this.db;
+    const db = await this.open();
+    try { return await start(db); }
+    catch (e) {
+      if (e.name !== "InvalidStateError") throw e;
+      this.db = undefined;  // the connection was closed under the app (iOS does it in the background): open it once more
+      return start(await this.open());
+    }
   },
   async get() {
     if (DEMO) return demoData(LANG, thisYm);
-    const db = await this.open();
-    if (!db) { const s = localStorage.getItem("finanxe"); return s ? JSON.parse(s) : null; }
-    return new Promise(res => { const q = db.transaction("kv").objectStore("kv").get("data"); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); });
+    const v = await this.open()
+      ? await this.run("readonly", (kv, finish) => { const q = kv.get("data"); q.onsuccess = () => finish(q.result || null); })
+      : JSON.parse(localStorage.getItem("finanxe"));
+    this.base = stampOf(v);
+    return v;
   },
-  async put(v) {
+  // force: write even if another window saved in between (only to erase everything)
+  async put(v, force = false) {
     if (DEMO) return;
-    const db = await this.open();
-    if (!db) { localStorage.setItem("finanxe", JSON.stringify(v)); return; }
-    // "strict": written to disk before it counts as saved, so a power cut right after saving loses nothing
-    return new Promise((res, rej) => { const tx = db.transaction("kv", "readwrite", { durability: "strict" }); tx.objectStore("kv").put(v, "data"); tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
+    let stamp;
+    if (await this.open()) {
+      // "strict": written to disk before it counts as saved, so a power cut right after saving loses nothing
+      await this.run("readwrite", (kv, finish, fail) => {
+        const q = kv.get("data");  // read and write in the same transaction: no other window can get in between
+        q.onsuccess = () => {
+          if (!force && stampOf(q.result) !== this.base) return fail(new ConflictError());
+          stamp = stampOf(v); kv.put(v, "data");
+        };
+      });
+    } else {
+      if (!force && stampOf(JSON.parse(localStorage.getItem("finanxe"))) !== this.base) throw new ConflictError();
+      stamp = stampOf(v); localStorage.setItem("finanxe", JSON.stringify(v));
+    }
+    this.base = stamp;
+    windows?.postMessage("saved");
   },
   // the folder chosen for backups: a handle that only means something on this device, so it's kept here, not in the data
   async getDir() {
-    const db = !DEMO && await this.open();
-    if (!db) return null;
-    return new Promise(res => { const q = db.transaction("kv").objectStore("kv").get("backup_dir"); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); });
+    if (DEMO) return null;
+    try { return await this.open() ? await this.run("readonly", (kv, finish) => { const q = kv.get("backup_dir"); q.onsuccess = () => finish(q.result || null); }) : null; }
+    catch { return null; }
   },
   async putDir(h) {
-    const db = !DEMO && await this.open();
-    if (!db) return;
-    return new Promise(res => { const tx = db.transaction("kv", "readwrite"); tx.objectStore("kv").put(h, "backup_dir"); tx.oncomplete = res; tx.onerror = () => res(); });
+    if (DEMO || !await this.open()) return;
+    await this.run("readwrite", kv => { kv.put(h, "backup_dir"); });
   },
 };
+// Other open windows of the app hear about each save and load it, so they rarely get to a conflict.
+const windows = !DEMO && typeof BroadcastChannel === "function" ? new BroadcastChannel("finanxe") : null;
+if (windows) windows.onmessage = () => { saving = saving.then(async () => {
+  if (state.readError) return;
+  const sheet = $("dialog.sheet[open]");
+  await reloadData();
+  if (sheet) toast(T`Los datos cambiaron en otra ventana: se cargó lo último.`);
+}).catch(() => {}); };  // couldn't read now: the check in put() still protects what the other window saved
+async function loadData() {
+  const d = await store.get();
+  if (!d) return null;
+  migrateData(d);
+  return normalizeData(d);
+}
+async function reloadData() { D = await loadData(); closeSheet(); render(); }
 
 // Same tables and columns as desktop Finanxe (categories, accounts, payments, income, purchases, repayments, banks, transfers).
 let D = null;
@@ -144,13 +205,21 @@ function catId(name) {
   if (!c) { c = { id: nextId(D.categories), name: catLocal(name), sort: D.categories.length + 1 }; D.categories.push(c); }
   return c.id;
 }
-let saving = Promise.resolve();
+let saving = Promise.resolve();  // one write at a time, in order; it never rejects, so a failure can't stop the next ones
+// resolves to true once it's on the disk; false if it couldn't be saved (the person has already been told)
 function save() {
-  if (DEMO) { demoUndo(); return Promise.resolve(); }
+  if (DEMO) { demoUndo(); return Promise.resolve(true); }
   D.modified_at = new Date().toISOString();
-  saving = saving.then(() => store.put(D)).catch(e => toast(T`No se pudo guardar: ${e.message}`));
+  saving = saving.then(() => store.put(D)).then(() => true).catch(saveFailed);
   if (!save.persist && navigator.storage?.persist) { save.persist = true; navigator.storage.persist().catch(() => {}); }
   return saving;
+}
+async function saveFailed(e) {
+  try {
+    if (e instanceof ConflictError) { await reloadData(); toast(T`Los datos cambiaron en otra ventana: se cargó lo último. Repite tu último cambio.`); return false; }
+  } catch (e2) { e = e2; }
+  toast(T`No se pudo guardar: ${e?.message || e?.name || ""}`);
+  return false;
 }
 
 // The demo lets people open every screen and form, but a change is undone right away: the data goes back to the demo's,
@@ -567,6 +636,7 @@ $$("#tabs button").forEach(b => b.onclick = () => go(b.dataset.v));
 
 function render() {
   if (window.FX_UNSUPPORTED) return;  // check.js's message stays (an install prompt event must not draw over it)
+  if (state.readError) return viewReadError();  // never the welcome: there may be data that couldn't be read
   const onboarding = !D || state.view === "welcome";
   document.body.classList.toggle("no-nav", onboarding);
   $("#tabs").hidden = onboarding;
@@ -577,6 +647,16 @@ function render() {
     setHtml($("#dot"), overdueCount ? ` <span class="dot">${overdueCount}</span>` : "");
   }
   ({ welcome: viewWelcome, month: viewMonth, summary: viewSummary, loans: viewLoans, more: viewMore })[onboarding ? "welcome" : state.view]();
+}
+
+// The data couldn't be read. It's still there, so nothing can be entered (it would be saved over it) until it can.
+function viewReadError() {
+  document.body.classList.add("no-nav");
+  $("#tabs").hidden = true;
+  setHtml($("#app"), `<div class="welcome"><div class="card" role="alert"><h1>${T`No se pudieron leer tus datos`}</h1>
+    <p>${T`No se borró nada. Suele arreglarse al intentar otra vez, o al cerrar Finanxe y volver a abrirla.`}</p>
+    <button class="btn primary big" id="retry">${T`Intentar otra vez`}</button></div></div>`);
+  $("#retry").onclick = () => location.reload();
 }
 
 // ================================================================ WHAT'S NEW
@@ -1493,7 +1573,10 @@ function viewMore() {
     if (!confirm(T`¿Borrar TODOS tus datos de este dispositivo? No se puede deshacer.`)) return;
     const word = T`BORRAR`;
     if (prompt(T`Para confirmar escribe ${word}`) !== word) return toast(T`No se borró nada`);
-    D = null; await store.put(null); await store.putDir(null); state.step = 1; render();
+    const erased = saving.then(async () => { await store.put(null, true); D = null; await store.putDir(null); });
+    saving = erased.catch(() => {});
+    try { await erased; } catch (e) { if (D) return toast(T`No se pudieron borrar los datos: ${e?.message || e?.name || ""}`); }
+    state.step = 1; render();
   };
 }
 function accountForm(a, startYm = thisYm) {
@@ -2208,8 +2291,10 @@ $("#filein").onchange = async e => {
   const when = data.exported_at ? new Date(data.exported_at).toLocaleDateString(LOCALE) : T`sin fecha`;
   if (D && !confirm(T`¿Reemplazar los datos de este dispositivo por la copia del ${when}? Lo que no esté en la copia se pierde.`)) return;
   delete data.exported_at;
-  D = data; await save(); state.view = "month"; state.ym = thisYm; render();
-  toast(T`Copia abierta ✓`);
+  D = data;
+  const saved = await save();
+  state.view = "month"; state.ym = thisYm; render();
+  if (saved) toast(T`Copia abierta ✓`);
 };
 
 // ================================================================ startup
@@ -2218,19 +2303,13 @@ $("#filein").onchange = async e => {
   document.documentElement.lang = LANG;
   $$("[data-t]").forEach(el => el.textContent = tr(el.dataset.t));
   if (DEMO) $("#demobar").hidden = false;
-  D = await store.get();
+  try { D = await loadData(); } catch { state.readError = true; render(); return; }
   if (!D) markNewsSeen();  // a new install: nothing to tell yet
-  if (D) {
-    migrateData(D);
-    const before = JSON.stringify(D);
-    D = normalizeData(D);
-    if (JSON.stringify(D) !== before) await store.put(D);
-  }
   if (D) {
     // keep the language: a device that never chose one takes the data's, or fixes the one it's showing now
     if (!LANG_CHOSEN && D.lang && D.lang !== LANG) { rememberLang(D.lang); location.reload(); return; }
     if (!LANG_CHOSEN) rememberLang(LANG);
-    if (D.lang !== LANG) { D.lang = LANG; await store.put(D); }
+    D.lang = LANG;
     state.view = "month";
   }
   render();
