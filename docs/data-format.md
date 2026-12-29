@@ -89,7 +89,7 @@ The decrypted document is then validated like any other backup. Only `exported_a
 | Field | Type | Meaning |
 |---|---|---|
 | `id`, `name`, `category_id`, `sort`, `note` | | |
-| `kind` | `"variable"` / `"fixed"` / `"automatic"` | `variable` suggests the previous amount. `fixed` suggests `default_amount` when it has one (bank fees), otherwise the previous amount, and in the current month that suggestion is written in by itself (unpaid, editable). Savings can be fixed too (a saving taken from the pay): they repeat the last amount saved. |
+| `kind` | `"variable"` / `"fixed"` / `"automatic"` | `variable` suggests the previous amount. `fixed` suggests the last amount actually paid, even months back (a bank fee: the fee; no payments yet: `default_amount`), and in the current month that suggestion is written in by itself (unpaid, editable). Savings can be fixed too (a saving taken from the pay): they repeat the last amount saved. |
 | `default_amount` | integer | Fixed amount, or the monthly goal for a savings account. |
 | `start_ym`, `end_ym` | `YYYY-MM`, `YYYY-MM` or `null` | First and last month it applies. |
 | `frequency` | `"monthly"` / `"yearly"` | |
@@ -132,7 +132,8 @@ month (`halves = 1`), so the 2nd payment is `amount − first`.
 ### Months and bills
 - A bill applies in month M when `start_ym <= M` and `end_ym` is empty or `>= M`; a yearly bill only in `yearly_month`.
 - The records start at the earliest `start_ym`. Later months follow on their own; earlier months are added one at a time.
-- Suggested amount: the goal's monthly need (savings with a goal), else `default_amount` for `fixed`, else last month's
+- Suggested amount: the goal's monthly need (savings with a goal), else for `fixed` the last amount paid in any earlier
+  month (a bank fee: `default_amount`; with no payments, `default_amount`), else last month's
   amount (last year's for yearly bills). If last month was marked "doesn't apply" (amount 0), the last amount actually
   paid.
 

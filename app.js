@@ -4,7 +4,7 @@ window.FX_STARTED = true;  // check.js: this file was understood by the browser
 // Donations: a Mercado Pago payment link where the donor picks the amount. Empty = the card is not shown. Only a link:
 // the app sends nothing to Mercado Pago.
 const DONATE_URL = "https://link.mercadopago.cl/finanxe";
-const VERSION = "2026.12.28.9";  // written by .githooks/pre-commit: YEAR.MONTH.DAY.N (same as sw.js)
+const VERSION = "2026.12.28.10";  // written by .githooks/pre-commit: YEAR.MONTH.DAY.N (same as sw.js)
 const MONTHS = MONTH_NAMES[LANG];  // i18n.js
 const MONTHS3 = MONTHS.map(m => m.slice(0, 3));
 const $ = (s, el = document) => el.querySelector(s);
@@ -254,13 +254,16 @@ function goalBar(g, meta = true) {
 function suggested(a, ym) {
   const g = goalStatus(a, ym);
   if (g?.need) return g.need;
-  if (a.kind === "fixed" && a.default_amount) return a.default_amount;
+  // fixed: the last amount actually paid, even months back, so it never has to be typed again (same rule as Finanxe+);
+  // a bank's fee is the bank's fee; with no history yet, the amount set on the bill
+  const lastPaid = () => D.payments.filter(x => x.account_id === a.id && x.ym < ym && x.amount > 0).sort((x, y) => y.ym.localeCompare(x.ym))[0]?.amount;
+  if (a.kind === "fixed") return (!D.banks.some(b => b.fee_account_id === a.id) && lastPaid()) || a.default_amount || null;
   const p = prevAmount(a, ym);
   if (p) return p;
   // last month was marked "doesn't apply" (0): suggest the last amount actually paid, as Finanxe+ does
   if (p === 0 && a.frequency !== "yearly") {
-    const last = D.payments.filter(x => x.account_id === a.id && x.ym < ym && x.amount > 0).sort((x, y) => y.ym.localeCompare(x.ym))[0];
-    if (last) return last.amount;
+    const last = lastPaid();
+    if (last) return last;
   }
   return a.default_amount || null;
 }
