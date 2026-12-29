@@ -4,7 +4,7 @@ window.FX_STARTED = true;  // check.js: this file was understood by the browser
 // Donations: a Mercado Pago payment link where the donor picks the amount. Empty = the card is not shown. Only a link:
 // the app sends nothing to Mercado Pago.
 const DONATE_URL = "https://link.mercadopago.cl/finanxe";
-const VERSION = "2026.12.29.1";  // written by .githooks/pre-commit: YEAR.MONTH.DAY.N (same as sw.js)
+const VERSION = "2026.12.29.2";  // written by .githooks/pre-commit: YEAR.MONTH.DAY.N (same as sw.js)
 const MONTHS = MONTH_NAMES[LANG];  // i18n.js
 const MONTHS3 = MONTHS.map(m => m.slice(0, 3));
 const $ = (s, el = document) => el.querySelector(s);
@@ -77,9 +77,14 @@ const sum = a => a.reduce((s, v) => s + (v || 0), 0);
 const pad2 = n => String(n).padStart(2, "0");
 const ymAdd = (ym, n) => { let [y, m] = ym.split("-").map(Number); m += n; y += Math.floor((m - 1) / 12); m = ((m - 1) % 12 + 12) % 12 + 1; return `${y}-${pad2(m)}`; };
 const ymLabel = ym => `${MONTHS[+ym.slice(5) - 1]} ${ym.slice(0, 4)}`;
-const now = new Date();
-const thisYm = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}`;
-const todayISO = `${thisYm}-${pad2(now.getDate())}`;
+// Today. An installed app can stay open for weeks, so it's read again on every render and when the day changes (freshDay).
+let now, thisYm, todayISO;
+function readToday() {
+  now = new Date();
+  thisYm = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}`;
+  todayISO = `${thisYm}-${pad2(now.getDate())}`;
+}
+readToday();
 const dateCL = f => f.split("-").reverse().join("-");
 const pct = (a, b) => b ? (a - b) / b * 100 : null;
 // a month name inside a sentence: lowercase in Spanish ("en marzo"), capitalized in English ("in March")
@@ -181,6 +186,7 @@ if (windows) windows.onmessage = () => { saving = saving.then(async () => {
 async function loadData() {
   const d = await store.get();
   if (!d) return null;
+  if (isNewer(d)) throw new Error(T`los datos son de una versión más nueva de Finanxe`);
   migrateData(d);
   return normalizeData(d);
 }
@@ -512,10 +518,32 @@ const toStr = v => v == null ? "" : String(v).slice(0, 500);
 const idOrNull = v => v == null || v === "" ? null : toInt(v, null);
 const flag = v => v ? 1 : 0;
 const isoOrNull = v => typeof v === "string" && /^\d{4}-\d{2}-\d{2}(T[\d:.]+(Z|[+-]\d{2}:?\d{2})?)?$/.test(v) && !Number.isNaN(Date.parse(v)) ? v : null;
+// Data written by a newer Finanxe may hold things this one doesn't know and would lose on the next save
+const isNewer = d => Number(d?.format) > DATA_FORMAT;
+// Things that point at each other (a payment at its bill) must find each other: a payment with no bill can't be shown,
+// and used to break the summary. What points at nothing is left out, and a repeated id gets a new one.
+function linkData(d) {
+  const ids = list => {
+    const seen = new Set();
+    let last = Math.max(0, ...list.map(x => x.id));
+    for (const x of list) { if (seen.has(x.id)) x.id = ++last; seen.add(x.id); }
+    return seen;
+  };
+  const accounts = ids(d.accounts), purchases = ids(d.purchases), banks = ids(d.banks);
+  for (const list of [d.categories, d.repayments, d.withdrawals]) ids(list);
+  d.payments = d.payments.filter(p => accounts.has(p.account_id));
+  d.withdrawals = d.withdrawals.filter(w => accounts.has(w.account_id));
+  d.repayments = d.repayments.filter(r => purchases.has(r.purchase_id));
+  d.transfers = d.transfers.filter(t => banks.has(t.bank_id));
+  for (const a of d.accounts) if (!banks.has(a.bank_id)) a.bank_id = null;  // paid from the main bank
+  for (const b of d.banks) if (!accounts.has(b.fee_account_id)) b.fee_account_id = null;
+  return d;
+}
+const recordCount = d => sum(["payments", "repayments", "transfers", "withdrawals"].map(k => Array.isArray(d[k]) ? d[k].length : 0));
 function normalizeData(d) {
   const arr = v => Array.isArray(v) ? v.filter(x => x && typeof x === "object" && !Array.isArray(x)) : [];
   const b = d.budget || {}, parts = ["need", "want", "save"].map(k => Math.min(100, Math.max(0, toInt(b[k], -1))));
-  return {
+  return linkData({
     app: "finanxe", format: DATA_FORMAT, owner_name: toStr(d.owner_name),
     created_at: isoOrNull(d.created_at), modified_at: isoOrNull(d.modified_at), last_backup: isoOrNull(d.last_backup),
     ...(isoOrNull(d.exported_at) ? { exported_at: d.exported_at } : {}),
@@ -549,7 +577,7 @@ function normalizeData(d) {
     due_next: flag(d.due_next), halves: flag(d.halves), currency: CURRENCIES[d.currency] ? d.currency : "CLP",
     decimals: [0, 2].includes(d.decimals) ? d.decimals : CURRENCIES[CURRENCIES[d.currency] ? d.currency : "CLP"].dec, review_done: YM_RE.test(d.review_done) ? d.review_done : null,
     lang: LANGS[d.lang] ? d.lang : null,
-  };
+  });
 }
 function migrateIcons(data) {
   let changed = false;
@@ -614,7 +642,7 @@ const monthOptions = (sel, from = -12, to = 14) => [...new Set([...Array.from({ 
   .map(ym => `<option value="${ym}" ${ym === sel ? "selected" : ""}>${ymLabel(ym)}</option>`).join("");
 
 // ================================================================ UI state
-const state = { view: "month", ym: thisYm, step: 1, picked: new Set([T`Luz`, T`Agua`, T`Internet`, T`Celular`, T`Supermercado`]) };
+const state = { view: "month", ym: thisYm, day: todayISO, step: 1, picked: new Set([T`Luz`, T`Agua`, T`Internet`, T`Celular`, T`Supermercado`]) };
 let installEvt = null;
 const UA = navigator.userAgent;
 // iPadOS reports itself as a Mac: a Mac with a touch screen is an iPad
@@ -636,6 +664,9 @@ $$("#tabs button").forEach(b => b.onclick = () => go(b.dataset.v));
 
 function render() {
   if (window.FX_UNSUPPORTED) return;  // check.js's message stays (an install prompt event must not draw over it)
+  readToday();
+  if (state.ym === state.day.slice(0, 7)) state.ym = thisYm;  // it was showing the current month: it still does
+  state.day = todayISO;
   if (state.readError) return viewReadError();  // never the welcome: there may be data that couldn't be read
   const onboarding = !D || state.view === "welcome";
   document.body.classList.toggle("no-nav", onboarding);
@@ -648,6 +679,15 @@ function render() {
   }
   ({ welcome: viewWelcome, month: viewMonth, summary: viewSummary, loans: viewLoans, more: viewMore })[onboarding ? "welcome" : state.view]();
 }
+
+// A new day with the app open: draw again, unless something is being typed or a window is open (then, a minute later).
+function freshDay() {
+  readToday();
+  if (!D || state.readError || state.day === todayISO || $("dialog.sheet[open]") || document.activeElement?.matches("input, select")) return;
+  render();
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) freshDay(); });
+setInterval(freshDay, 60000);  // left open and in view, nothing else tells
 
 // The data couldn't be read. It's still there, so nothing can be entered (it would be saved over it) until it can.
 function viewReadError() {
@@ -851,6 +891,12 @@ function dueInfo(a, ym) {
   return { diff, cls: "later", label: other ? T`vence el ${day} de ${mon}` : T`vence el ${day}` };
 }
 const dueTag = di => di ? `<span class="due due-${di.cls}">${di.label}</span>` : "";
+// How much more to save each month, as a first offer: 1% of the income in round steps for the currency (5.000 Chilean
+// pesos, 5 euros); without an income, a small part of the currency's example goal (10.000 Chilean pesos, 25 euros).
+function savingsStep(inc) {
+  const c = CURRENCIES[currency()], round = 5 * c.step * unit();
+  return Math.max(round, Math.round((inc ? inc * 0.01 : c.ex * unit() / 60) / round) * round);
+}
 // ---- the monthly review: once, when the current month starts, how last month went and a small step up in savings
 function reviewCard(ym) {
   const prev = ymAdd(ym, -1);
@@ -860,7 +906,7 @@ function reviewCard(ym) {
   const before = spentIn(ymAdd(prev, -1)), inc = incomeFor(prev).amount;
   const saved = sum(D.payments.filter(p => p.ym === prev && acc(p.account_id)?.is_savings).map(p => p.amount));
   const dp = before ? Math.round((spent - before) / before * 100) : 0, sp = inc ? Math.round(saved / inc * 100) : null;
-  const savs = activeAccounts(ym).filter(a => a.is_savings), step = inc ? Math.max(5000, Math.round(inc * 0.01 / 5000) * 5000) : 10000;
+  const savs = activeAccounts(ym).filter(a => a.is_savings), step = savingsStep(inc);
   const m = monIn(+prev.slice(5) - 1), now_ = monIn(+ym.slice(5) - 1);
   const vs = dp ? ` (${dp > 0 ? "▲" : "▼"} ${T`${Math.abs(dp)}% vs ${monIn(+ymAdd(prev, -1).slice(5) - 1)}`})` : "";
   const savedTxt = !saved ? T`no ahorraste` : sp != null ? T`guardaste <b>${money(saved)}</b>, el ${sp}% de tu ingreso` : T`guardaste <b>${money(saved)}</b>`;
@@ -1901,7 +1947,7 @@ function buildExcel() {
   for (let c = 6; c <= 11; c++) S.set(4, c, "", "section");
   const q = `'${H.name}'!`, loc = LANG === "es" ? "[$-340A]" : "[$-409]";
   S.lineChart([5, 5], [23, 12], T`Ingreso, pagos y lo que te queda`, `${q}$A$2:$A$${hlast}`,
-    [[T`Ingreso`, `${q}$C$2:$C$${hlast}`, "00B894"], [T`Pagos`, `${q}$E$2:$E$${hlast}`, "3D7DFF"], [T`Te queda`, `${q}$G$2:$G$${hlast}`, "FF6B35"]], loc + "mmm yy");
+    [[T`Ingreso`, `${q}$C$2:$C$${hlast}`, "00B894"], [T`Pagos`, `${q}$E$2:$E$${hlast}`, "3D7DFF"], [T`Te queda`, `${q}$G$2:$G$${hlast}`, "FF6B35"]], loc + "mmm yy", xlMoney().split(";")[0].replace(".00", ""));
   for (let rr = 6; rr <= 23; rr++) S.set(rr, 12, "", "shadow");
   for (let cc = 5; cc <= 12; cc++) S.set(24, cc, "", "shadow");
   S.heights[24] = 5;
@@ -1963,25 +2009,33 @@ function buildExcel() {
     [[1, T`Categoría`], [2, T`Cuenta`], [15, T`Total año`], [16, T`Promedio`]].forEach(([c, h]) => Y.set(HR, c, h, c <= 2 ? "head" : "headR"));
     for (let m = 1; m <= 12; m++) Y.set(HR, 2 + m, xlSerial(`${y}-${String(m).padStart(2, "0")}`), "headMonth");
     Y.freezeRow = HR;
-    const ids = [...new Set(mov.filter(m => m.ym.startsWith(y)).map(m => m.id))].sort((a, b) => order.get(a) - order.get(b));
+    // the formulas find a bill by its name, so the ones with the same name (two gifts in a year) share one row; if the
+    // name is also in another category, the formula asks for the category too
+    const bills = new Map(), catsOf = {};
+    for (const m of mov.filter(m => m.ym.startsWith(y)).sort((a, b) => order.get(a.id) - order.get(b.id))) {
+      const name = m.acc.toLowerCase(), key = JSON.stringify([m.cat, name]);
+      if (!bills.has(key)) bills.set(key, { name: m.acc, cat: m.cat, ids: new Set() });
+      bills.get(key).ids.add(m.id);
+      (catsOf[name] ||= new Set()).add(m.cat);
+    }
     let r = HR, prevCat = null;
-    for (const id of ids) {
+    for (const { name, cat, ids } of bills.values()) {
       r++;
-      const a = acc(id), cat = a.is_savings ? saveWord : catOf(a)?.name || "", g = cat !== prevCat ? "_g" : "";
+      const g = cat !== prevCat ? "_g" : "", only = catsOf[name.toLowerCase()].size > 1 ? `,${CAT},"${cat.replace(/"/g, '""')}"` : "";
       Y.set(r, 1, g ? cat : "", g ? "catFirst_g" : "catRest");
       prevCat = cat;
-      Y.set(r, 2, a.name, "acc" + g);
+      Y.set(r, 2, name, "acc" + g);
       const vals = [];
       for (let m = 1; m <= 12; m++) {
-        const ym = `${y}-${String(m).padStart(2, "0")}`, v = sum(mov.filter(x => x.id === id && x.ym === ym).map(x => x.amount));
+        const ym = `${y}-${String(m).padStart(2, "0")}`, v = sum(mov.filter(x => ids.has(x.id) && x.ym === ym).map(x => x.amount));
         vals.push(v);
-        Y.set(r, 2 + m, { f: `SUMIFS(${AMT},${ACC},$B${r},${MONTH},${xlCol(2 + m)}$${HR})`, v }, (isActive(a, ym) ? "grid" : "gridOff") + g);
+        Y.set(r, 2 + m, { f: `SUMIFS(${AMT},${ACC},$B${r},${MONTH},${xlCol(2 + m)}$${HR}${only})`, v }, ([...ids].some(id => isActive(acc(id), ym)) ? "grid" : "gridOff") + g);
       }
       const nz = vals.filter(v => v);
       Y.set(r, 15, { f: `SUM(C${r}:N${r})`, v: sum(vals) }, "rowTotal" + g);
       Y.set(r, 16, { f: `IFERROR(O${r}/COUNTIF(C${r}:N${r},"<>0"),0)`, v: nz.length ? Math.round(sum(nz) / nz.length) : 0 }, "rowAvg" + g);
     }
-    if (ids.length) Y.colorScale(`C${HR + 1}:N${r}`, "FFFFFF", "FFD23F");
+    if (bills.size) Y.colorScale(`C${HR + 1}:N${r}`, "FFFFFF", "FFD23F");
     for (const [k, label, colRef, ls, vs] of [["pay", T`Pagos`, HPAY, "sumLabel", "sum"], ["sav", saveWord, HSAV, "sumPlainLabel", "sumPlain"],
       ["coll", T`Cobrado`, HCOL, "sumPlainLabel", "sumPlain"], ["inc", T`Ingreso`, HINC, "sumPlainLabel", "sumPlain"], ["left", T`Te queda`, HLEFT, "balanceLabel", "balance"]]) {
       r++;
@@ -2284,17 +2338,22 @@ $("#filein").onchange = async e => {
   if (DEMO) return demoUndo(demoNoBackups());
   let data;
   try { data = JSON.parse(await f.text()); } catch { return toast(T`Ese archivo no es una copia de Finanxe`); }
+  const newer = () => toast(T`Esta copia es de una versión más nueva de Finanxe: actualiza la app y ábrela otra vez.`);
+  if (data?.app === "finanxe" && isNewer(data)) return newer();
   if (data?.app === "finanxe" && data.encrypted && !(data = await askPassword(data))) return;
   if (data?.app !== "finanxe" || !Array.isArray(data.accounts) || !Array.isArray(data.payments)) return toast(T`Ese archivo no es una copia de Finanxe`);
+  if (isNewer(data)) return newer();
   migrateData(data);
+  const records = recordCount(data);
   data = normalizeData(data);
+  const lost = records - recordCount(data);
   const when = data.exported_at ? new Date(data.exported_at).toLocaleDateString(LOCALE) : T`sin fecha`;
   if (D && !confirm(T`¿Reemplazar los datos de este dispositivo por la copia del ${when}? Lo que no esté en la copia se pierde.`)) return;
   delete data.exported_at;
   D = data;
   const saved = await save();
   state.view = "month"; state.ym = thisYm; render();
-  if (saved) toast(T`Copia abierta ✓`);
+  if (saved) toast(lost ? T`Copia abierta. Registros dañados que no se cargaron: ${lost}` : T`Copia abierta ✓`);
 };
 
 // ================================================================ startup

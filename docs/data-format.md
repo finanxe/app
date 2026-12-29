@@ -152,7 +152,8 @@ month (`halves = 1`), so the 2nd payment is `amount − first`.
 
 ### Month review
 - In the current month, if the previous one has spending and `review_done` isn't the current month, a card compares
-  spending and savings with the month before and offers a small raise of the monthly savings.
+  spending and savings with the month before and offers a small raise of the monthly savings: 1% of the income, in round
+  steps that depend on the currency (5,000 Chilean pesos, 5 euros).
 
 ### 50/30/20 rule
 - Each category belongs to a part (`bucket`); savings accounts always count as `save`. Shares are of the month's income;
@@ -183,7 +184,8 @@ the Excel download. Open it with More → Open a backup, in a browser whose data
 
 A backup is a file anyone could edit, so opening one never trusts it: every field is converted to its type
 (`normalizeData` in `app.js`). Wrong types, unknown values and malformed dates are dropped or replaced by a default,
-and texts are cut to 500 characters. Names are always shown escaped, so a backup can't inject markup into the page.
+and texts are cut to 500 characters. Payments, withdrawals, repayments and transfers whose bill, loan or bank isn't in the
+file are left out, and a repeated `id` gets a new one. A file with a `format` newer than the app's isn't opened. Names are always shown escaped, so a backup can't inject markup into the page.
 
 ## Older formats
 

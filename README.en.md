@@ -191,6 +191,7 @@ npx wrangler dev --port 8770
 ```bash
 node tests/check-sample.mjs
 node tests/check-storage.mjs
+node tests/check-app.mjs
 ```
 
 Opens `tests/sample-backup.json` (made-up data) with the app's own code, on a fixed date, and checks the numbers
@@ -199,6 +200,9 @@ No browser or dependencies needed. Any app that reads Finanxe backups can run th
 
 `tests/check-storage.mjs` checks saving against a simulated database that fails on purpose: a canceled save doesn't block
 the next ones, a read error isn't taken for an empty app, and two windows don't erase each other's changes.
+
+`tests/check-app.mjs` checks a new day with the app open, the suggested savings in each currency, the Excel formulas, and
+backups that are damaged or from a newer version.
 
 ### Translations
 
@@ -248,7 +252,7 @@ goals, loans, transfers) are in [docs/data-format.md](docs/data-format.md).
 Bug reports and suggestions are welcome in [GitHub Issues](https://github.com/finanxe/app/issues). Please never
 attach a real backup or screenshots with real amounts: use the made-up sample in `tests/sample-backup.json`.
 
-Before opening a pull request, run both checks (see [Tests](#tests)) and add the English text of any new on-screen text
+Before opening a pull request, run the checks (see [Tests](#tests)) and add the English text of any new on-screen text
 to `i18n.js`. Contributions are accepted under the project's license (AGPL-3.0-or-later).
 
 ## Supporting Finanxe

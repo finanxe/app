@@ -42,7 +42,7 @@ class XlsxSheet {
     this.validations.push(`<dataValidation type="list" allowBlank="1" showErrorMessage="1"${msg} sqref="${sqref}"><formula1>"${xlEsc(options.join(","))}"</formula1></dataValidation>`);
   }
   // a line chart over the cells topLeft..bottomRight ([row, col] from 1); categories and values are ranges, so it follows the cells
-  lineChart(topLeft, bottomRight, title, categories, series, catNum = "mmm yy") { this.charts.push({ topLeft, bottomRight, title, categories, series, catNum }); }
+  lineChart(topLeft, bottomRight, title, categories, series, catNum = "mmm yy", valNum = "#,##0") { this.charts.push({ topLeft, bottomRight, title, categories, series, catNum, valNum }); }
   dataBar(sqref, color) { this.conditions.push({ sqref, rule: `<cfRule type="dataBar" priority="{prio}"><dataBar><cfvo type="num" val="0"/><cfvo type="max"/><color rgb="FF${color}"/></dataBar></cfRule>` }); }
 }
 
@@ -149,7 +149,7 @@ class XlsxBook {
       + `${axisLine}${axisText}<c:crossAx val="500000002"/><c:crosses val="autoZero"/><c:auto val="1"/><c:lblAlgn val="ctr"/><c:lblOffset val="100"/><c:noMultiLvlLbl val="0"/></c:catAx>`
       + '<c:valAx><c:axId val="500000002"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="l"/>'
       + '<c:majorGridlines><c:spPr><a:ln w="6350"><a:solidFill><a:srgbClr val="E3E3E3"/></a:solidFill></a:ln></c:spPr></c:majorGridlines>'
-      + `<c:numFmt formatCode="${xlEsc('"$"#,##0')}" sourceLinked="0"/><c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/>`
+      + `<c:numFmt formatCode="${xlEsc(ch.valNum)}" sourceLinked="0"/><c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/>`
       + `${axisLine}${axisText}<c:crossAx val="500000001"/><c:crosses val="autoZero"/><c:crossBetween val="between"/></c:valAx>`
       + '</c:plotArea><c:legend><c:legendPos val="t"/><c:overlay val="0"/>'
       + '<c:txPr><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="1000" b="1"/></a:pPr><a:endParaRPr lang="es-CL"/></a:p></c:txPr></c:legend>'

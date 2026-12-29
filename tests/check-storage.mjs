@@ -63,7 +63,7 @@ async function openWindow(dev, { heard = true } = {}) {
   const ctx = vm.createContext({
     document: page, window: {}, navigator: { language: "es-CL" }, location: { protocol: "file:", reload() {} }, indexedDB: dev.indexedDB, BroadcastChannel: Channel,
     localStorage: { getItem: k => local[k] ?? null, setItem: (k, v) => { local[k] = String(v); }, removeItem: k => { delete local[k]; } },
-    setTimeout, clearTimeout, console, Intl, URL, Blob: class {}, File: class {}, addEventListener() {}, matchMedia: () => ({ matches: false }), scrollTo() {},
+    setTimeout, clearTimeout, setInterval: () => 0, console, Intl, URL, Blob: class {}, File: class {}, addEventListener() {}, matchMedia: () => ({ matches: false }), scrollTo() {},
   });
   for (const f of ["i18n.js", "app.js"]) vm.runInContext(fs.readFileSync(path.join(root, f), "utf8"), ctx, { filename: f });
   const run = x => vm.runInContext(x, ctx);
