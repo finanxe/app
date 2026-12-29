@@ -12,6 +12,39 @@ is_app_file() {
 }
 set -e
 
+# Working hours: no commits Monday to Friday in the hours set, Chile time (nights and weekends are free).
+# Off unless this clone asks for it: git config finanxe.workHours 0800-1900
+# On holiday, for both apps, up to and including that day (31 days ahead at most):
+#   git config --global finanxe.holidayUntil 2027-01-05
+# It ends by itself: after that day commits are blocked again, with nothing to undo.
+hours=$(git config finanxe.workHours || echo "")
+if [ -n "$hours" ]; then
+  case "$hours" in
+    [0-2][0-9][0-5][0-9]-[0-2][0-9][0-5][0-9]) ;;
+    *) echo "pre-commit: finanxe.workHours must look like 0800-1900, not \"$hours\"." >&2; exit 1 ;;
+  esac
+  export TZ=America/Santiago
+  dow=$(date +%u); hm=$(date +%H%M); today=$(date +%Y%m%d)
+  limit=$(date -v+31d +%Y%m%d 2>/dev/null || date -d "+31 days" +%Y%m%d)
+  until=$(git config finanxe.holidayUntil || true); day=0
+  case "$until" in
+    "") ;;
+    [0-9][0-9][0-9][0-9]-[0-1][0-9]-[0-3][0-9]) day=$(echo "$until" | tr -d -) ;;
+    *) echo "pre-commit: finanxe.holidayUntil must be a date like 2027-01-05, not \"$until\": ignored." >&2 ;;
+  esac
+  if [ "$day" -gt "$limit" ]; then echo "pre-commit: finanxe.holidayUntil ($until) is more than 31 days away: ignored." >&2; day=0; fi
+  if [ "$dow" -le 5 ] && [ "$hm" -ge "${hours%-*}" ] && [ "$hm" -lt "${hours#*-}" ]; then
+    if [ "$day" -ge "$today" ]; then
+      echo "pre-commit: on holiday until $until, so working hours don't apply." >&2
+    else
+      echo "pre-commit: it's $(date +%H:%M) in Chile, working hours ($hours); commits wait until they end." >&2
+      [ -z "$until" ] || echo "pre-commit: the holiday set until $until isn't valid today." >&2
+      exit 1
+    fi
+  fi
+  unset TZ
+fi
+
 # Is this commit changing the app? Files that aren't part of it don't bump the version.
 bump=0
 for f in $(git diff --cached --name-only); do
