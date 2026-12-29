@@ -184,17 +184,22 @@ npx wrangler dev --port 8770
 | `docs/badges/` | The READMEs' badges, as SVG files in the repository (no outside services); `make.py` makes them, in Spanish and in `en/`. |
 | `tests/` | A sample backup with made-up data, its expected results, and the check that compares them. |
 | `.githooks/pre-commit` | Writes the new version into `app.js` and `sw.js` on every commit that changes the app. |
+| `package.json`, `eslint.config.mjs`, `.nvmrc` | Development tools: test commands, ESLint rules and the Node.js version. Not published. |
+| `.github/workflows/check.yml` | Runs the linter and the tests in GitHub Actions. |
 | `LICENSE` | The GNU Affero General Public License, version 3. |
 
 ### Tests
 
 ```bash
-node tests/check-sample.mjs
-node tests/check-storage.mjs
-node tests/check-app.mjs
+npm test          # the three checks; nothing to install
+npm ci            # once, only for the linter
+npm run lint      # ESLint: common mistakes, and syntax the supported browsers don't understand
 ```
 
-Opens `tests/sample-backup.json` (made-up data) with the app's own code, on a fixed date, and checks the numbers
+`package.json` only has development tools: the published app has no dependencies. GitHub Actions runs the linter and the
+tests on every pull request and every push to `main` ([`check.yml`](.github/workflows/check.yml)); it publishes nothing.
+
+`tests/check-sample.mjs` opens `tests/sample-backup.json` (made-up data) with the app's own code, on a fixed date, and checks the numbers
 against `tests/sample-expected.json`: active bills, suggested amounts, income, savings goals, loans and transfers.
 No browser or dependencies needed. Any app that reads Finanxe backups can run the same check against the same files.
 
@@ -252,7 +257,7 @@ goals, loans, transfers) are in [docs/data-format.md](docs/data-format.md).
 Bug reports and suggestions are welcome in [GitHub Issues](https://github.com/finanxe/app/issues). Please never
 attach a real backup or screenshots with real amounts: use the made-up sample in `tests/sample-backup.json`.
 
-Before opening a pull request, run the checks (see [Tests](#tests)) and add the English text of any new on-screen text
+Before opening a pull request, run the checks and the linter (see [Tests](#tests)) and add the English text of any new on-screen text
 to `i18n.js`. Contributions are accepted under the project's license (AGPL-3.0-or-later).
 
 ## Supporting Finanxe

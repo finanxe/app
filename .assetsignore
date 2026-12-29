@@ -6,6 +6,10 @@
 .wrangler
 node_modules
 wrangler.jsonc
+package.json
+package-lock.json
+eslint.config.mjs
+.nvmrc
 README.md
 README.en.md
 docs

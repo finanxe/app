@@ -18,6 +18,7 @@ const XLSX_RELS = "http://schemas.openxmlformats.org/officeDocument/2006/relatio
 const XLSX_PKG = "http://schemas.openxmlformats.org/package/2006/relationships";
 const XLSX_CT = "application/vnd.openxmlformats-officedocument.spreadsheetml";
 const xlEsc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]))
+  // eslint-disable-next-line no-control-regex -- those are the characters to remove
   .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "");  // characters XML can't hold
 const xlCol = c => { let s = ""; while (c) { const r = (c - 1) % 26; s = String.fromCharCode(65 + r) + s; c = (c - 1 - r) / 26; } return s; };
 const xlRef = (r, c) => xlCol(c) + r;

@@ -6,7 +6,7 @@ VERSION_FILES="app.js sw.js"
 # Files that aren't published (see .assetsignore) don't change the app.
 is_app_file() {
   case "$1" in
-    *.md|LICENSE|docs/*|tests/*|.githooks/*|.gitignore|.assetsignore|wrangler.jsonc) return 1 ;;
+    *.md|LICENSE|docs/*|tests/*|.githooks/*|.github/*|package.json|package-lock.json|eslint.config.mjs|.nvmrc|.gitignore|.assetsignore|wrangler.jsonc) return 1 ;;
   esac
   return 0
 }

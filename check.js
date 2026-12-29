@@ -6,7 +6,7 @@
 // Its two texts live here and not in i18n.js, because i18n.js may be what this browser can't run.
 (function () {
   "use strict";
-  var w = window, ok = false;
+  var w = window, ok;
   try {
     ok = typeof Array.prototype.at === "function"                       // Chrome 92, Firefox 90, Safari 15.4
       && typeof w.HTMLDialogElement === "function"

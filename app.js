@@ -4,7 +4,7 @@ window.FX_STARTED = true;  // check.js: this file was understood by the browser
 // Donations: a Mercado Pago payment link where the donor picks the amount. Empty = the card is not shown. Only a link:
 // the app sends nothing to Mercado Pago.
 const DONATE_URL = "https://link.mercadopago.cl/finanxe";
-const VERSION = "2026.12.29.3";  // written by .githooks/pre-commit: YEAR.MONTH.DAY.N (same as sw.js)
+const VERSION = "2026.12.29.4";  // written by .githooks/pre-commit: YEAR.MONTH.DAY.N (same as sw.js)
 const MONTHS = MONTH_NAMES[LANG];  // i18n.js
 const MONTHS3 = MONTHS.map(m => m.slice(0, 3));
 const $ = (s, el = document) => el.querySelector(s);
@@ -1097,7 +1097,7 @@ function billCard(a, ym) {
   const ahead = !p && a.kind === "fixed" && ym > thisYm && sug > 0;
   // a savings goal's bar has its own row: under the name on wide screens, across the card on phones (lined up with the amount)
   return `<div class="bill ${paid ? "paid" : ""} ${g ? "has-goal" : ""}" data-a="${a.id}">
-    ${accIcon(a.icon)}<div class="who"><span class="title">${titleWithBadges(a, ym)}${dueTag(dueInfo(a, ym))}</span>${billMarks(a, ym)}<div class="hint">${hintFor(a, ym)}</div></div>${g ? `<div class="goal">${goalBar(g)}</div>` : ""}
+    ${accIcon(a.icon)}<div class="who"><span class="title">${titleWithBadges(a, ym)}${dueTag(dueInfo(a, ym))}</span>${billMarks(a)}<div class="hint">${hintFor(a, ym)}</div></div>${g ? `<div class="goal">${goalBar(g)}</div>` : ""}
     <input class="money" inputmode="${amtMode()}" aria-label="${T`Monto de ${esc(a.name)}`}" placeholder="${money(sug || 0)}" value="${p && p.amount ? money(p.amount) : ahead ? money(sug) : ""}">
       <button class="paybtn ${paid ? "on" : a.is_savings ? "save" : ""}" aria-pressed="${paid}">${paid ? (a.is_savings ? T`✓ Ahorrado` : T`✓ Pagado`) : a.is_savings ? T`Ahorrar` : `<span class="tick" aria-hidden="true"></span>${T`Pagado`}`}</button></div>`;
 }
@@ -1420,7 +1420,7 @@ function titleWithBadges(a, ym) {
   return `<span class="nm">${esc(name.slice(0, cut + 1))}<span class="glue">${esc(name.slice(cut + 1))}${b}</span></span>`;
 }
 const mark = (icon, text) => `<span class="mark">${svg(icon)}${text}</span>`;
-function billMarks(a, ym) {
+function billMarks(a) {
   const m = [];
   if (a.frequency === "yearly") m.push(mark("calendar", T`1 vez al año`));
   if (openBanks().length > 1) {
@@ -1785,12 +1785,12 @@ function parseYmHeader(h) {
   const x = h.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/^'/, "").trim();
   const ok = (y, m) => { y = +y; m = +m; if (y < 100) y += 2000; return y >= 1990 && y <= 2100 && m >= 1 && m <= 12 ? `${y}-${pad2(m)}` : null; };
   let r;
-  if ((r = x.match(/^(\d{4})[-\/.](\d{1,2})([-\/.]\d{1,2})?$/))) return ok(r[1], r[2]);
-  if ((r = x.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})$/))) return ok(r[3], r[2]);
-  if ((r = x.match(/^(\d{1,2})[-\/.](\d{4})$/))) return ok(r[2], r[1]);
-  if ((r = x.match(/^([a-z]{3})[a-z]*\.?[\s\-\/.]*(de\s+)?(\d{2}|\d{4})$/)) && MON_KEYS[r[1]]) return ok(r[3], MON_KEYS[r[1]]);
-  if ((r = x.match(/^(\d{1,2})[\s\-\/.]+([a-z]{3})[a-z]*\.?[\s\-\/.]+(\d{2}|\d{4})$/)) && MON_KEYS[r[2]]) return ok(r[3], MON_KEYS[r[2]]);
-  if ((r = x.match(/^\d{5}$/))) { const d = new Date(Date.UTC(1899, 11, 30) + +x * 864e5); return ok(d.getUTCFullYear(), d.getUTCMonth() + 1); }
+  if ((r = x.match(/^(\d{4})[-/.](\d{1,2})([-/.]\d{1,2})?$/))) return ok(r[1], r[2]);
+  if ((r = x.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})$/))) return ok(r[3], r[2]);
+  if ((r = x.match(/^(\d{1,2})[-/.](\d{4})$/))) return ok(r[2], r[1]);
+  if ((r = x.match(/^([a-z]{3})[a-z]*\.?[\s\-/.]*(de\s+)?(\d{2}|\d{4})$/)) && MON_KEYS[r[1]]) return ok(r[3], MON_KEYS[r[1]]);
+  if ((r = x.match(/^(\d{1,2})[\s\-/.]+([a-z]{3})[a-z]*\.?[\s\-/.]+(\d{2}|\d{4})$/)) && MON_KEYS[r[2]]) return ok(r[3], MON_KEYS[r[2]]);
+  if (/^\d{5}$/.test(x)) { const d = new Date(Date.UTC(1899, 11, 30) + +x * 864e5); return ok(d.getUTCFullYear(), d.getUTCMonth() + 1); }
   return null;
 }
 const sameName = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
@@ -1909,7 +1909,7 @@ function buildExcel() {
 
   // ---- Months: one row per month
   const hcols = [T`Mes`, T`Año`, T`Ingreso`, T`Cobrado`, T`Pagos`, T`Ahorro`, T`Te queda`, T`Pagadas`, T`Cuentas`];
-  const [HMONTH, HYEAR, HINC, HCOL, HPAY, HSAV, HLEFT] = hcols.map((h, i) => `History[${h}]`);
+  const [HMONTH, HYEAR, HINC, HCOL, HPAY, HSAV, HLEFT] = hcols.map(h => `History[${h}]`);
   hcols.forEach((h, i) => { H.set(1, i + 1, h, i < 2 ? "head" : "headR"); H.widths[i + 1] = [13, 7, 15, 13, 15, 13, 15, 10, 10][i]; });
   H.freezeRow = 1;
   const hv = {};
@@ -2236,7 +2236,7 @@ $("#csvin").onchange = async e => {
 async function paintPersist() {
   const el = $("#persist");
   if (!el || !navigator.storage?.persisted) return;
-  let ok = false;
+  let ok;
   try { ok = await navigator.storage.persisted() || await navigator.storage.persist(); } catch { return; }
   if (!$("#persist")) return;
   setHtml(el, ok ? T`✓ El navegador protege tus datos: no los borrará por falta de espacio.`

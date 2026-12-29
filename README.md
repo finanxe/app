@@ -191,17 +191,22 @@ npx wrangler dev --port 8770
 | `docs/badges/` | Los badges de los README, como SVG del repo (no consultan servicios externos); los genera `make.py`, en español y en `en/`. |
 | `tests/` | Una copia de ejemplo con datos inventados, sus resultados esperados y la prueba que los compara. |
 | `.githooks/pre-commit` | Escribe la versión nueva en `app.js` y `sw.js` en cada commit que cambia la app. |
+| `package.json`, `eslint.config.mjs`, `.nvmrc` | Herramientas de desarrollo: comandos de prueba, reglas de ESLint y versión de Node.js. No se publican. |
+| `.github/workflows/check.yml` | Corre el linter y las pruebas en GitHub Actions. |
 | `LICENSE` | La Licencia Pública General Affero de GNU, versión 3. |
 
 ### Pruebas
 
 ```bash
-node tests/check-sample.mjs
-node tests/check-storage.mjs
-node tests/check-app.mjs
+npm test          # las tres pruebas; no hay que instalar nada
+npm ci            # una vez, solo para el linter
+npm run lint      # ESLint: errores comunes y sintaxis que los navegadores compatibles no entienden
 ```
 
-Abre `tests/sample-backup.json` (datos inventados) con el código de la propia app, en una fecha fija, y compara los
+`package.json` trae solo herramientas de desarrollo: la app publicada no tiene dependencias. GitHub Actions corre el linter
+y las pruebas en cada pull request y en cada push a `main` ([`check.yml`](.github/workflows/check.yml)); no publica nada.
+
+`tests/check-sample.mjs` abre `tests/sample-backup.json` (datos inventados) con el código de la propia app, en una fecha fija, y compara los
 números con `tests/sample-expected.json`: cuentas activas, montos sugeridos, ingreso, metas de ahorro, préstamos y
 transferencias. No necesita navegador ni dependencias. Cualquier app que lea copias de Finanxe puede correr la misma
 prueba sobre los mismos archivos.
@@ -261,7 +266,7 @@ Los reportes de errores y las sugerencias son bienvenidos en
 [GitHub Issues](https://github.com/finanxe/app/issues). Nunca adjuntes una copia real ni capturas con montos
 reales: usa el ejemplo inventado de `tests/sample-backup.json`.
 
-Antes de abrir un pull request, corre las pruebas (ver [Pruebas](#pruebas)) y agrega el inglés de cada texto nuevo en
+Antes de abrir un pull request, corre las pruebas y el linter (ver [Pruebas](#pruebas)) y agrega el inglés de cada texto nuevo en
 `i18n.js`. Las contribuciones se aceptan bajo la licencia del proyecto (AGPL-3.0 o posterior).
 
 ## Apoyar Finanxe
