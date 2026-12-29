@@ -65,10 +65,10 @@ Those are deliberate choices to keep it small and private.
 ## Features
 
 - **Month:** one card per bill with last month's amount as a hint; income, spending and what's left over; one-off
-  expenses kept apart so they don't distort normal months. Fixed-amount bills (insurance, a plan) come filled in each
-  month with what you paid last time, and things bought for next month (end-of-month groceries) carry a mark saying so.
-- **Pay in two halves (optional):** if your income comes twice a month, you write down each payment, choose which
-  half pays each bill and see what's left of each half.
+  expenses kept apart so they don't distort normal months. Fixed-amount bills and savings (insurance, a plan, a saving
+  taken from your pay) come filled in each month with the last amount, and things bought for next month (end-of-month groceries) carry a mark saying so.
+- **Pay twice a month (optional):** if your income comes twice a month, you write down each payment, and the
+  month's income is the two added together.
 - **Due dates:** "due in 3 days" and "overdue" reminders, autopay bills, and an option for people who pay a month's
   bills early the next month.
 - **Savings:** savings accounts with a monthly target or a goal with a date ("set aside $74,000 a month until June").

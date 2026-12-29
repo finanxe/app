@@ -53,7 +53,7 @@ One JSON object, current format **2**. Names in the data are in English; texts t
 | `due_next` | 0 / 1 | "When you pay": 1 = a month's bills are paid at month end or early next month (see [Due dates](#due-dates)). |
 | `currency` | ISO 4217 code | Currency of every amount: `ARS`, `BOB`, `CLP`, `COP`, `CRC`, `CUP`, `DOP`, `EUR`, `GTQ`, `HNL`, `MXN`, `NIO`, `PAB`, `PEN`, `PYG`, `UYU`, `VES`. Missing or unknown = `CLP`. |
 | `decimals` | 0 / 2 | Whether amounts have decimals (cents). Missing = the currency's default (0 for `ARS`, `CLP`, `COP`, `CRC`, `PYG`, `UYU`; 2 for the rest). Changing the currency or the decimals in More doesn't convert: each amount keeps its figure, so the stored numbers are multiplied by 100 when decimals are added, and divided by 100 and rounded when they're removed. |
-| `halves` | 0 / 1 | 1 = the pay comes in two halves (quincenas): the month shows what comes in, what's paid and what's left of each one. Missing = 0. |
+| `halves` | 0 / 1 | 1 = the income comes twice a month (quincenas): it's entered as two payments, and the month's income is their sum. Missing = 0. |
 | `review_done` | `YYYY-MM` or `null` | Last month whose "How it went" card was closed. |
 | `budget` | object | The 50/30/20 rule: `on`, and the three percentages (they add up to 100). |
 
@@ -89,7 +89,7 @@ The decrypted document is then validated like any other backup. Only `exported_a
 | Field | Type | Meaning |
 |---|---|---|
 | `id`, `name`, `category_id`, `sort`, `note` | | |
-| `kind` | `"variable"` / `"fixed"` / `"automatic"` | `variable` suggests the previous amount. `fixed` suggests `default_amount` when it has one (bank fees), otherwise the previous amount, and in the current month that suggestion is written in by itself (unpaid, editable). |
+| `kind` | `"variable"` / `"fixed"` / `"automatic"` | `variable` suggests the previous amount. `fixed` suggests `default_amount` when it has one (bank fees), otherwise the previous amount, and in the current month that suggestion is written in by itself (unpaid, editable). Savings can be fixed too (a saving taken from the pay): they repeat the last amount saved. |
 | `default_amount` | integer | Fixed amount, or the monthly goal for a savings account. |
 | `start_ym`, `end_ym` | `YYYY-MM`, `YYYY-MM` or `null` | First and last month it applies. |
 | `frequency` | `"monthly"` / `"yearly"` | |
@@ -98,7 +98,6 @@ The decrypted document is then validated like any other backup. Only `exported_a
 | `goal_total`, `goal_ym`, `goal_base` | integer or `null`, `YYYY-MM` or `null`, integer | Savings goal: total, target month, amount already saved before. |
 | `due_day` | 1–31 or `null` | Due day of the month. |
 | `autopay` | 0 / 1 | Paid automatically: shows the date, never as overdue. |
-| `half` | 1 / 2 or `null` | With `halves = 1`, the half (quincena) it's paid with; `null` = the 1st. |
 | `for_next_month` | 0 / 1 | Bought now for next month (groceries at the end of the month): only a mark in the month, it doesn't move the amount. Missing = 0. |
 | `bank_id` | integer or `null` | Bank it's paid from; `null` = the main bank. |
 | `icon` | string | Key of a built-in icon: `house`, `building`, `light`, `water`, `gas`, `internet`, `tv`, `streaming`, `phone`, `groceries`, `cleaning`, `repairs`, `fuel`, `highway`, `bus`, `car`, `parking`, `bank`, `card`, `loan`, `insurance`, `taxes`, `savings`, `receipt`, `school`, `studies`, `health`, `medicine`, `gym`, `pet`, `baby`, `haircut`, `clothes`, `food`, `coffee`, `fun`, `travel`, `gift`, `donation`, `store`, `other`. An unknown key is read as `other`. |
@@ -110,8 +109,8 @@ The decrypted document is then validated like any other backup. Only `exported_a
 
 ### `income`
 `{ ym, amount, first }`: one row per month. A month without a row uses the previous month's amount. `amount` is
-always the month's total; `first` (optional) is the part that came with the 1st half when the pay comes in two
-halves (`halves = 1`), so the 2nd half is `amount − first`.
+always the month's total; `first` (optional) is what came with the 1st payment when the income comes twice a
+month (`halves = 1`), so the 2nd payment is `amount − first`.
 
 ### `purchases` and `repayments` (loans)
 - `purchases`: `{ id, person, description, total, installments, first_month, note, created_at, account_id }`:

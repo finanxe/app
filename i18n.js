@@ -403,31 +403,26 @@ const EN = {
   // fixed amounts
   "monto fijo": "fixed amount", "¿El monto se repite cada mes?": "Is it the same amount every month?", "No, cambia": "No, it changes",
   "Sí, es fijo": "Yes, it's fixed",
-  "Si es fijo (un seguro, un plan), cada mes viene anotado con lo que pagaste la última vez. Si cambia, solo corriges el monto.": "If it's fixed (insurance, a plan), each month it comes already filled in with what you paid last time. If it changes, just correct the amount.",
+  "Si es fijo (un seguro, un plan, un ahorro que te descuentan del sueldo), cada mes viene anotado con el último monto. Si cambia, solo corriges el monto.": "If it's fixed (insurance, a plan, a saving taken from your pay), each month it comes filled in with the last amount. If it changes, just correct it.",
   // for next month
   "para {0}": "for {0}", "¿Para cuándo es?": "What month is it for?", "Para este mes": "This month", "Para el mes siguiente": "Next month",
   "Como el supermercado que compras a fin de mes para el mes que viene: se anota en el mes en que lo pagas, con una marca que dice para qué mes es.": "Like groceries bought at the end of the month for the next one: it's written in the month you pay it, with a mark saying which month it's for.",
   // income in two halves (quincenas)
-  "1ª quincena": "1st half", "2ª quincena": "2nd half", "Con la 1ª quincena": "With the 1st half", "Con la 2ª quincena": "With the 2nd half",
-  "Ninguna cuenta: elige la quincena al editar cada cuenta.": "No bills: choose the half when you edit each bill.",
-  "Entra {0}": "In {0}", "Sale {0}": "Out {0}", "Te queda {0}": "Left {0}",
-  "¿Con qué quincena la pagas?": "Which half do you pay it with?",
   "Una vez al mes": "Once a month",
-  "Pagar todo con la 1ª quincena": "Pay everything with the 1st half",
-  "¿Pagar todas las cuentas con la 1ª quincena? Después puedes cambiar cada una.": "Pay every bill with the 1st half? You can change each one later.",
-  "Todas con la 1ª quincena": "All with the 1st half",
   // currency
   "Moneda": "Currency", "¿Tus montos llevan decimales?": "Do your amounts have decimals?", "No: {0}": "No: {0}", "Sí: {0}": "Yes: {0}",
   "¿Mostrar tus montos en {0}? No se convierten: cada monto mantiene su número y cambia el signo.": "Show your amounts in {0}? They aren't converted: each keeps its number and changes its sign.",
   "¿Quitar los decimales? Cada monto se redondea al número entero más cercano.": "Remove the decimals? Each amount is rounded to the nearest whole number.",
-  "Mis ingresos llegan…": "My income comes…", "Dos veces al mes (quincenas)": "Twice a month",
-  "Si llegan dos veces al mes, anotas cuánto llega en cada quincena, eliges con cuál pagas cada cuenta y ves cuánto te queda de cada una.": "If it comes twice a month, you write down how much comes in each half, choose which one pays each bill and see what's left of each.",
-  "<b>Quincenas</b>: si tus ingresos llegan dos veces al mes, actívalo en <b>Más</b> y ve cuánto te queda de cada quincena.": "<b>Pay in two halves</b>: if your income comes twice a month, turn it on in <b>More</b> and see what's left of each half.",
+  "Mis ingresos llegan…": "My income comes…", "1º {0}": "1st {0}", "2º {0}": "2nd {0}", "1º ingreso": "1st income", "2º ingreso": "2nd income",
+  "Como tus ingresos llegan dos veces al mes, anotas cada uno por separado (se cambia en <b>Más → Cuándo pagas</b>).": "Since your income comes twice a month, you enter each one separately (change it in <b>More → When you pay</b>).",
+  "Si te lo descuentan del sueldo, anota como ingreso tu sueldo antes de ese descuento: así no se resta dos veces.": "If it's taken from your pay, enter your pay before that deduction as income: that way it isn't subtracted twice.", "Dos veces al mes (quincenas)": "Twice a month",
+  "Si llegan dos veces al mes, anotas cuánto llega en cada pago. Tu ingreso del mes es la suma de los dos.": "If it comes twice a month, you write down how much comes with each payment. Your income for the month is the two added together.",
+  "<b>Quincenas</b>: si tus ingresos llegan dos veces al mes, actívalo en <b>Más</b> y anota cuánto llega en cada pago.": "<b>Pay twice a month</b>: if your income comes twice a month, turn it on in <b>More</b> and write down how much comes with each payment.",
   "<b>Monedas</b>: además del peso chileno, puedes usar la moneda de cualquier país de habla hispana o el euro, con o sin decimales. Cámbiala en <b>Más</b>.": "<b>Currencies</b>: besides Chilean pesos, you can use the currency of any Spanish-speaking country or the euro, with or without decimals. Change it in <b>More</b>.", "Moneda cambiada": "Currency changed",
   "Cambiarla no convierte tus montos: cada uno mantiene su número y cambia el signo.": "Changing it doesn't convert your amounts: each keeps its number and changes its sign.",
   // what's new
   "<b>Para el mes siguiente</b>: marca lo que compras a fin de mes para el mes que viene, como el supermercado.": "<b>For next month</b>: mark what you buy at the end of the month for the next one, like groceries.",
   "Novedades": "What's new",
   "<b>Más íconos</b> para tus cuentas: tiendas, seguros, créditos, impuestos, suscripciones y más. Al elegir uno, ves su nombre.": "<b>More icons</b> for your bills: shops, insurance, loans, taxes, subscriptions and more. When you pick one, you see its name.",
-  "<b>Montos fijos</b>: marca una cuenta como fija y cada mes viene anotada con lo que pagaste la última vez. Si cambia, solo corriges el monto.": "<b>Fixed amounts</b>: mark a bill as fixed and each month it comes filled in with what you paid last time. If it changes, just correct the amount.",
+  "<b>Montos fijos</b>: marca una cuenta o un ahorro como fijo y cada mes viene anotado con el último monto. Si cambia, solo corriges el monto.": "<b>Fixed amounts</b>: mark a bill or a saving as fixed and each month it comes filled in with the last amount. If it changes, just correct it.",
 };

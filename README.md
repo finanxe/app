@@ -66,11 +66,11 @@ consejos financieros. Son decisiones a propósito, para que siga siendo pequeña
 ## Qué hace
 
 - **Mes:** una tarjeta por cuenta con el monto del mes pasado como referencia; ingreso, lo gastado y lo que te queda;
-  gastos puntuales aparte, para que no desordenen los meses normales. Las cuentas de monto fijo (un seguro, un plan)
-  vienen anotadas cada mes con lo que pagaste la última vez, y las que compras para el mes siguiente (el supermercado
+  gastos puntuales aparte, para que no desordenen los meses normales. Las cuentas y los ahorros de monto fijo (un seguro,
+  un plan, un ahorro que te descuentan del sueldo) vienen anotados cada mes con el último monto, y las que compras para el mes siguiente (el supermercado
   de fin de mes) llevan una marca que lo dice.
-- **Quincenas (opcional):** si tus ingresos llegan dos veces al mes, anotas cuánto llega en cada una, eliges con cuál pagas
-  cada cuenta y ves cuánto te queda de cada quincena.
+- **Quincenas (opcional):** si tus ingresos llegan dos veces al mes, anotas cuánto llega en cada pago y el ingreso del
+  mes es la suma de los dos.
 - **Vencimientos:** avisos de "vence en 3 días" y "venció", cuentas que se pagan solas (débito automático) y una opción para quienes
   pagan las cuentas de un mes a inicio del siguiente.
 - **Ahorro:** cuentas de ahorro con monto mensual o una meta con fecha ("aparta $74.000 al mes hasta junio").

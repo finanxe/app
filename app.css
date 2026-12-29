@@ -80,12 +80,6 @@ input::placeholder { color: #777; font-style: italic; }
 .monthnav .btn { min-width: 60px; font-size: 26px; padding: 4px 12px; }
 .summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 8px; }
 .summary .paidbar { grid-column: 1 / -1; margin-top: 4px; }
-/* income in two halves (quincenas): what comes in, what's paid and what's left of each */
-.halves { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.half { border: var(--bw) solid #000; background: var(--paper); padding: 10px 14px; display: grid; gap: 2px; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.half b { font-size: 15px; font-weight: 800; text-transform: uppercase; letter-spacing: .03em; }
-.half .neg { color: var(--bad); font-weight: 800; }
-.half-title { margin: 20px 0 10px; font-size: 17px; font-weight: 800; }
 .sbox { border: var(--bw) solid #000; border-radius: var(--r); box-shadow: var(--sh); padding: 12px 14px; background: var(--paper); text-align: left; font: inherit; color: #000; }
 /* ingreso: entra; gastaste: sale; te queda: el resultado, invertido en negro como en la versión de escritorio */
 .sbox:nth-child(1) { background: var(--c-in); } .sbox:nth-child(2) { background: var(--c-out); }
@@ -238,6 +232,13 @@ dialog.sheet::backdrop { background: #0008; }
   .sbox .k { font-size: 11px; }
   .sbox .v { font-size: clamp(13px, 3.9vw, 22px); letter-spacing: -.03em; }  /* $12.345.678 fits a third of a 360px screen */
   .sbox .d { font-size: 12px; line-height: 1.25; }
+  /* phone: income and spending side by side; what's left below, a thin strip across */
+  .summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sbox .v { font-size: clamp(18px, 6vw, 26px); }
+  .sbox:nth-child(3) { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 10px; padding: 6px 12px; }
+  .sbox:nth-child(3) .v { margin-left: auto; }
+  .sbox:nth-child(3) .d:empty { display: none; }
+  .sbox:nth-child(3) .d { flex-basis: 100%; text-align: right; }
   .bill { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "ic who who" "in in btn"; }
   .monthnav h1 { min-width: 0; font-size: 22px; }
   nav.tabs button { font-size: 13px; }
