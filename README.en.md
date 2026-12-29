@@ -202,7 +202,7 @@ No browser or dependencies needed. Any app that reads Finanxe backups can run th
 the next ones, a read error isn't taken for an empty app, and two windows don't erase each other's changes.
 
 `tests/check-app.mjs` checks a new day with the app open, the suggested savings in each currency, the Excel formulas, and
-backups that are damaged or from a newer version.
+backups that are damaged or from a newer version, and that every field has a name for screen readers.
 
 ### Translations
 

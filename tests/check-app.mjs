@@ -90,5 +90,25 @@ await check("a backup from a newer version is refused and changes nothing", asyn
   is(run("JSON.stringify(D)") === before, true, "same data");
 });
 await check("the sample opens whole", async () => is(await open(JSON.parse(fs.readFileSync(path.join(here, "sample-backup.json"), "utf8"))), "Copia abierta ✓", "message"));
+await check("every field has a name for screen readers, and what can be pressed is a real button", () => {
+  run(`var drawn = []; TT.createHTML = h => { drawn.push(h); return h; };
+    D.banks = [{ id: 1, name: "Uno", is_main: 1, sort: 1 }, { id: 2, name: "Dos", sort: 2 }]; D.halves = 1; D.budget.on = true; state.installSeen = true;
+    const saving_ = newAccount({ name: "Viaje", is_savings: true });
+    for (const v of ["month", "summary", "loans", "more"]) go(v);
+    accountForm(); accountForm(D.accounts[0]); bankForm(); loanForm(); repaymentForm(D.purchases[0].id); oneOffForm(thisYm); withdrawalForm(saving_);
+    sheetTemplate(); addPrevMonth(); saveBackup(); askPassword({});
+    const kept = D; D = null; for (state.step = 1; state.step < 4; state.step++) render(); D = kept;`);
+  const drawn = run("drawn"), bad = [];
+  for (const h of drawn) {
+    for (const [tag] of h.matchAll(/<(?:input|select)\b[^>]*>/g)) {
+      const id = /\bid="([^"]+)"/.exec(tag)?.[1];
+      if (!/aria-label="[^"]+"/.test(tag) && !(id && h.includes(`<label for="${id}">`))) bad.push(tag);
+    }
+    for (const [, ids] of h.matchAll(/aria-(?:labelledby|describedby)="([^"]+)"/g)) if (!h.includes(`id="${ids}"`)) bad.push(`missing #${ids}`);
+    for (const [tag] of h.matchAll(/<(?!button)\w+[^>]*role="button"[^>]*>/g)) bad.push(tag);
+  }
+  if (drawn.length < 15) throw new Error(`only ${drawn.length} screens drawn`);
+  is(bad, [], "without a name");
+});
 console.log(failed ? `\n${failed} check(s) failed` : "\nall checks passed");
 process.exit(failed ? 1 : 0);

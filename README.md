@@ -210,7 +210,7 @@ prueba sobre los mismos archivos.
 bloquea los siguientes, un error de lectura no se confunde con una app vacía y dos ventanas no se pisan los cambios.
 
 `tests/check-app.mjs` prueba el cambio de día con la app abierta, el ahorro sugerido en cada moneda, las fórmulas de Excel y las
-copias dañadas o de una versión más nueva.
+copias dañadas o de una versión más nueva, y que todos los campos tengan nombre para los lectores de pantalla.
 
 ### Traducciones
 

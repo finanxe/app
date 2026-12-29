@@ -60,14 +60,19 @@ h2 { font-size: 21px; font-weight: 900; text-transform: uppercase; letter-spacin
 /* campos */
 input, select { font: inherit; font-size: 20px; color: #000; border: var(--bw) solid #000; border-radius: var(--r); padding: 10px 12px;
   background: var(--paper); min-height: 54px; width: 100%; }
-input:focus, select:focus { outline: none; box-shadow: var(--sh-sm); background: #fffbe6; }
+/* El foco siempre se ve: con teclado en todo, y en los campos también al tocarlos. */
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.seg button:focus-visible, nav.tabs button:focus-visible { outline-offset: -6px; }  /* el borde las recortaría */
+.seg button.on:focus-visible, nav.tabs button.on:focus-visible, .btn.primary:focus-visible { outline-color: var(--yellow); outline-offset: -6px; }
+.chart .hit:focus-visible { outline: none; stroke: var(--accent); stroke-width: 4; }
+input:focus, select:focus { box-shadow: var(--sh-sm); background: #fffbe6; }
 input::placeholder { color: #777; font-style: italic; }
 .money { font-family: var(--mono); font-weight: 800; text-align: right; }
 /* Upright, not italic: right-aligned, an italic last digit leans past the field's text area and the browser cuts it
    ("$0" looked clipped on Android). The gray already says it's only a hint. */
 .money::placeholder { font-style: normal; }
 .field { display: grid; gap: 6px; margin-bottom: 16px; }
-.field > span { font-weight: 800; font-size: 17px; }
+.field > span, .field > label { font-weight: 800; font-size: 17px; }
 .field small { color: #444; font-size: 15px; }
 .seg { display: flex; border: var(--bw) solid #000; border-radius: var(--r); overflow: hidden; box-shadow: var(--sh-sm); }
 .seg button { flex: 1; border: 0; background: var(--paper); font: inherit; font-weight: 800; min-height: 54px; cursor: pointer; color: #000; }
@@ -199,7 +204,7 @@ button.sbox { cursor: pointer; }
 .up { color: var(--bad); font-weight: 800; } .down { color: var(--good); font-weight: 800; }
 
 /* más */
-.settings .item { cursor: pointer; }
+.settings .item { cursor: pointer; width: 100%; font: inherit; color: inherit; text-align: left; }
 .iconpick { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 8px; }
 
 

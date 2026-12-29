@@ -33,7 +33,7 @@ function T(strs, ...vals) {
   return tr(key).replace(/\{(\d+)\}/g, (m, i) => i < vals.length ? vals[+i] : m);
 }
 function rememberLang(l) { if (DEMO) return; try { localStorage.setItem("fx-lang", l); } catch {} }
-const langSwitch = () => `<div class="seg" id="lang">${Object.entries(LANGS).map(([k, n]) => `<button data-v="${k}" lang="${k}" class="${k === LANG ? "on" : ""}">${n}</button>`).join("")}</div>`;
+const langSwitch = () => `<div class="seg" id="lang" role="group" aria-label="Idioma · Language">${Object.entries(LANGS).map(([k, n]) => `<button data-v="${k}" lang="${k}" class="${k === LANG ? "on" : ""}" aria-pressed="${k === LANG}">${n}</button>`).join("")}</div>`;
 
 // The default categories exist in both languages: "Ahorro" and "Savings" are the same one, so changing
 // language never duplicates them. catNames gives both spellings; catLocal the one to create now.
@@ -379,6 +379,12 @@ const EN = {
   "{0} montos no se usan: cuentas anuales fuera de su mes, o después de que dejaste de pagarlas": "{0} amounts aren't used: yearly bills outside their month, or after you stopped paying them",
   "Consejo: guarda una copia antes, por si quieres volver atrás.": "Tip: save a backup first, in case you want to go back.",
   "Importar": "Import", "Listo: 1 monto importado": "Done: 1 amount imported", "Listo: {0} montos importados": "Done: {0} amounts imported",
+
+  // ---- names only screen readers say
+  "¿Cómo se paga?": "How is it paid?",
+  "¿En qué ahorro?": "Which savings?",
+  "Desde el mes": "From month",
+  "Hasta el mes": "To month",
 
   // ---- backup
   "finanxe-copia-{0}.json": "finanxe-backup-{0}.json", "Copia de Finanxe": "Finanxe backup",
