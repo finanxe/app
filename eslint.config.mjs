@@ -13,7 +13,7 @@ const rules = {
 const script = (file, ecmaVersion, names) => ({ files: [file], languageOptions: { ecmaVersion, sourceType: "script", globals: names }, rules });
 
 export default [
-  script("app.js", 2022, { ...globals.browser, ...uses("DEMO LANG LANGS LANG_CHOSEN LOCALE MONTH_NAMES T tr rememberLang langSwitch catNames catLocal demoData XlsxBook xlCol xlSerial") }),
+  script("app.js", 2022, { ...globals.browser, ...uses("DEMO LANG LANGS LANG_CHOSEN LOCALE XL_LOCALE MONTH_NAMES T tr rememberLang langSwitch catNames catLocal demoData XlsxBook xlCol xlSerial") }),
   script("i18n.js", 2022, globals.browser),
   script("xlsx.js", 2022, globals.browser),
   script("demo.js", 2022, {}),

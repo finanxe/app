@@ -7,20 +7,21 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="theme-color" content="#ffd23f">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
-<title>Finanxe · Privacidad y términos / Privacy and terms</title>
+<title>Finanxe · Privacidad y términos / Privacy and terms / Privacidade e termos</title>
 <link rel="stylesheet" href="../app.css">
 <style>
-  /* One page, two languages. legal/#en shows the English one; with no hash (or #es), the Spanish one.
-     Browsers without :has() show both, one after the other. */
-  body:has(#en:target) #es, body:not(:has(#en:target)) #en { display: none; }
+  /* One page, three languages. legal/#en shows the English one and legal/#pt the Portuguese one; with no hash (or #es),
+     the Spanish one. Browsers without :has() show all, one after the other. */
+  body:has(#en:target, #pt:target) #es, body:not(:has(#en:target)) #en, body:not(:has(#pt:target)) #pt { display: none; }
   .legal { max-width: 760px; }
+  .legal article { scroll-margin-top: 80px; }  /* below the fixed header, so the language buttons stay in view */
   .legal h1 { font-size: 30px; line-height: 1.15; margin: 6px 0 4px; letter-spacing: -.02em; }
   .legal h2 { font-size: 24px; margin: 0 0 6px; }
   .legal h3 { font-size: 19px; margin: 22px 0 6px; }
   .legal p, .legal li { line-height: 1.5; }
   .legal ul, .legal ol { padding-left: 22px; }
   .legal .meta { color: #333; font-size: 15px; margin: 0 0 18px; }
-  .legal .langs { display: flex; gap: 10px; margin: 0 0 14px; font-weight: 800; }
+  .legal .langs { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 14px; font-weight: 800; }
   .legal .langs a { color: #000; border: var(--bw) solid #000; border-radius: 999px; padding: 4px 14px; background: #fff;
     text-decoration: none; box-shadow: var(--sh-sm); }
   .legal .back { color: #000; font-weight: 800; }
@@ -32,9 +33,9 @@
 <main class="legal">
 
 <article id="es" lang="es">
-  <nav class="langs" aria-label="Idioma"><a href="#es" aria-current="page">Español</a><a href="#en" lang="en">English</a></nav>
+  <nav class="langs" aria-label="Idioma"><a href="#es" aria-current="page">Español</a><a href="#en" lang="en">English</a><a href="#pt" lang="pt">Português</a></nav>
   <h1>Privacidad y términos</h1>
-  <p class="meta">Versión 1.0 · 20 de diciembre de 2026</p>
+  <p class="meta">Versión 1.1 · 30 de diciembre de 2026</p>
 
   <section class="card">
     <h2>Privacidad</h2>
@@ -78,7 +79,8 @@
 
     <h3>Tus derechos</h3>
     <p>Puedes pedir acceso, rectificación, supresión, oposición y portabilidad de tus datos personales, y si no te
-      respondemos a tiempo, recurrir a la Agencia de Protección de Datos Personales. Como Finanxe no tiene cuentas, no
+      respondemos a tiempo, recurrir a la Agencia de Protección de Datos Personales de Chile. Si vives en otro país, también
+      puedes recurrir a su autoridad de protección de datos. Como Finanxe no tiene cuentas, no
       guarda nada que podamos asociar a ti; tus datos financieros los controlas tú en tu dispositivo.</p>
 
     <h3>Enlaces</h3>
@@ -117,9 +119,9 @@
 </article>
 
 <article id="en" lang="en">
-  <nav class="langs" aria-label="Language"><a href="#es" lang="es">Español</a><a href="#en" aria-current="page">English</a></nav>
+  <nav class="langs" aria-label="Language"><a href="#es" lang="es">Español</a><a href="#en" aria-current="page">English</a><a href="#pt" lang="pt">Português</a></nav>
   <h1>Privacy and terms</h1>
-  <p class="meta">Version 1.0 · 20 December 2026</p>
+  <p class="meta">Version 1.1 · 30 December 2026</p>
 
   <section class="card">
     <h2>Privacy</h2>
@@ -162,7 +164,8 @@
 
     <h3>Your rights</h3>
     <p>You can ask for access, correction, deletion, objection and portability of your personal data, and if we don't
-      answer in time, complain to Chile's Personal Data Protection Agency. Since Finanxe has no accounts, it keeps nothing
+      answer in time, complain to Chile's Personal Data Protection Agency. If you live in another country, you can also
+      complain to its data protection authority. Since Finanxe has no accounts, it keeps nothing
       we could link to you; your financial data is under your control on your device.</p>
 
     <h3>Links</h3>
@@ -199,6 +202,94 @@
   </section>
 
   <p><a class="back" href="../">← Back to Finanxe</a></p>
+</article>
+
+<article id="pt" lang="pt">
+  <nav class="langs" aria-label="Idioma"><a href="#es" lang="es">Español</a><a href="#en" lang="en">English</a><a href="#pt" aria-current="page">Português</a></nav>
+  <h1>Privacidade e termos</h1>
+  <p class="meta">Versão 1.1 · 30 de dezembro de 2026</p>
+
+  <section class="card">
+    <h2>Privacidade</h2>
+    <h3>Em resumo</h3>
+    <p>O que você anota no Finanxe (contas, valores, nomes, empréstimos) <b>fica só no seu dispositivo</b>. O Finanxe não
+      tem cadastro de usuários nem um servidor que receba seus dados, e não usa cookies, publicidade nem ferramentas de
+      rastreamento.</p>
+
+    <h3>Quem é o responsável</h3>
+    <p>O Finanxe é um projeto pessoal de Marcos Bucarey, no Chile. Para qualquer dúvida ou solicitação sobre privacidade,
+      escreva em <a href="https://github.com/finanxe/app/issues">github.com/finanxe/app/issues</a> (não coloque ali dados
+      pessoais nem financeiros).</p>
+
+    <h3>Seus dados financeiros</h3>
+    <ul>
+      <li>Ficam no armazenamento do navegador do seu dispositivo. Nunca são enviados pela internet: nem nós nem ninguém
+        mais pode vê-los.</li>
+      <li>As <b>cópias</b> são arquivos que você cria e guarda onde quiser (Drive, iCloud, WhatsApp, e-mail). Ali vale a
+        política desse serviço. Se você colocar uma senha, elas são criptografadas no seu dispositivo (AES-GCM, com a
+        chave derivada da sua senha); ninguém pode abri-las sem ela, e também não podemos recuperá-la se você esquecer.</li>
+      <li>Para apagá-los: <b>Mais → Apagar todos os meus dados</b>, ou apague os dados do site no seu navegador, ou
+        desinstale o app.</li>
+    </ul>
+
+    <h3>A única coisa que passa pela internet</h3>
+    <p>Para entregar o app, seu dispositivo baixa os arquivos de <b>go.finanxe.app</b>, hospedado na <b>Cloudflare</b>.
+      Como em qualquer site, em cada solicitação a Cloudflare recebe dados técnicos: seu endereço IP, data e hora, o
+      arquivo pedido, seu navegador e sistema, e o país aproximado.</p>
+    <ul>
+      <li><b>Para quê:</b> entregar o app, protegê-lo de abusos e medir seu uso em totais (quantidade de solicitações e
+        de visitantes, e países).</li>
+      <li><b>Base legal:</b> o interesse legítimo de operar e melhorar o serviço, sem afetar seus direitos.</li>
+      <li><b>Quem trata os dados:</b> Cloudflare, Inc., como provedora de hospedagem por conta do Finanxe, conforme seu
+        acordo de tratamento de dados. Sua rede é global, por isso os dados podem ser tratados fora do Chile, inclusive
+        nos Estados Unidos. Veja a <a href="https://www.cloudflare.com/privacypolicy/">política de privacidade da
+        Cloudflare</a>.</li>
+      <li><b>Por quanto tempo:</b> o Finanxe só olha totais, que a Cloudflare mostra por pelo menos 30 dias; não consulta
+        nem guarda registros de pessoas. A Cloudflare conserva seus registros técnicos conforme sua própria política.</li>
+      <li>Esses dados não são cruzados com mais nada. Não há perfis nem decisões automatizadas.</li>
+    </ul>
+
+    <h3>Seus direitos</h3>
+    <p>Você pode pedir acesso, correção, eliminação, oposição e portabilidade dos seus dados pessoais e, se não
+      respondermos a tempo, recorrer à Agência de Proteção de Dados Pessoais do Chile. Se você mora em outro país,
+      também pode recorrer à autoridade de proteção de dados de lá. Como o Finanxe não tem cadastro, não
+      guarda nada que possamos associar a você; seus dados financeiros são controlados por você, no seu dispositivo.</p>
+
+    <h3>Links</h3>
+    <p>O ícone do GitHub em <b>Mais</b> leva ao código-fonte no GitHub, que tem sua própria política de privacidade.</p>
+    <p><b>Doações:</b> o botão <b>Doar com Mercado Pago</b> em <b>Mais</b> abre uma página do Mercado Pago. Doar é
+      opcional e o app não envia nada: se você doar, o Mercado Pago processa o pagamento conforme sua própria política de
+      privacidade e nos informa a doação com os dados que você fornecer para pagar (por exemplo, seu nome ou e-mail). Só os
+      usamos para registrar a doação; eles não são cruzados com o que você anota no app, que continua só no seu
+      dispositivo.</p>
+
+    <h3>Alterações</h3>
+    <p>Se esta política mudar, a nova versão é publicada aqui com sua data.</p>
+  </section>
+
+  <section class="card">
+    <h2>Termos de uso</h2>
+    <ol>
+      <li><b>Grátis e livre.</b> O Finanxe é grátis e é software livre sob a licença
+        <a href="https://github.com/finanxe/app/blob/main/LICENSE">AGPL-3.0</a>. O nome e o logotipo do Finanxe
+        identificam este projeto: uma versão modificada deve usar outros.</li>
+      <li><b>Não é assessoria.</b> O Finanxe ajuda você a organizar seus pagamentos e receitas. Não é assessoria
+        financeira, tributária nem jurídica. Confira os valores antes de tomar decisões com eles.</li>
+      <li><b>Os artigos são experiências, não um guia.</b> Os artigos de finanxe.app contam experiências pessoais e
+        conselhos gerais para poupar e se organizar. Não são um guia, uma recomendação nem uma assessoria, e não se
+        adaptam à sua situação. O que você decide fazer com seu dinheiro é decisão e responsabilidade sua.</li>
+      <li><b>Seus dados são sua responsabilidade.</b> Como ficam só no seu dispositivo, se você o perder, se os dados do
+        navegador forem apagados ou se esquecer a senha de uma cópia, ninguém pode recuperá-los. Salve cópias de vez em
+        quando.</li>
+      <li><b>Sem garantia.</b> O Finanxe é entregue "como está", sem garantias. Na medida em que a lei permitir, não
+        respondemos por perdas de dados nem por decisões tomadas com o app.</li>
+      <li><b>Alterações.</b> O app pode mudar ou deixar de estar disponível. As cópias que você salvou continuam sendo
+        suas, em um formato aberto.</li>
+      <li><b>Lei aplicável.</b> Estes termos são regidos pelas leis do Chile.</li>
+    </ol>
+  </section>
+
+  <p><a class="back" href="../">← Voltar para o Finanxe</a></p>
 </article>
 
 </main>

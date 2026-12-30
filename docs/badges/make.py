@@ -12,7 +12,7 @@ BADGES = [  # file, (label, message) in Spanish, the same in English, colour (ap
     ("offline", ("sin internet", "tras abrirla una vez"), ("offline", "once opened"), "#7df9c7"),
     ("privacy", ("tus datos", "solo en tu equipo"), ("your data", "only on your device"), "#ffd23f"),
     ("dependencies", ("dependencias", "ninguna"), ("dependencies", "none"), "#fff4d6"),
-    ("languages", ("idiomas", "español · inglés"), ("languages", "Spanish · English"), "#9bd3ff"),
+    ("languages", ("idiomas", "español · inglés · portugués"), ("languages", "Spanish · English · Portuguese"), "#9bd3ff"),
     ("version", ("versión", "CalVer"), ("version", "CalVer"), "#fff4d6"),
     ("license", ("licencia", "AGPL-3.0-or-later"), ("license", "AGPL-3.0-or-later"), "#ffa898"),
 ]

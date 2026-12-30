@@ -1,29 +1,33 @@
 // Finanxe · Copyright (C) 2026 Marcos Bucarey · SPDX-License-Identifier: AGPL-3.0-or-later (see LICENSE)
 "use strict";
 // Languages: the UI is written in Spanish inside app.js, each text wrapped as T`…`. In Spanish it shows as is;
-// in English it is looked up in EN below, where {0}, {1}… stand for the ${…} values in their order.
+// in the other languages it is looked up in EN and PT below, where {0}, {1}… stand for the ${…} values in their order.
 // Data (account names, categories you typed) is never translated.
 
-const LANGS = { es: "Español", en: "English" };
-// The demo (?demo, or ?demo=en): made-up data, and nothing is read from or written to this device, not even the language.
+const LANGS = { es: "Español", en: "English", pt: "Português" };
+// the device's language, or English when the app doesn't speak it
+const deviceLang = () => { const l = (navigator.language || "").slice(0, 2).toLowerCase(); return LANGS[l] ? l : "en"; };
+// The demo (?demo, or ?demo=en, ?demo=pt): made-up data, and nothing is read from or written to this device, not even the language.
 const DEMO_ARG = (() => { try { const q = new URLSearchParams(location.search); return q.has("demo") ? q.get("demo") : null; } catch { return null; } })();
 const DEMO = DEMO_ARG !== null;
 const LANG = (() => {
-  if (DEMO) return LANGS[DEMO_ARG] ? DEMO_ARG : /^es\b/i.test(navigator.language || "") ? "es" : "en";
+  if (DEMO) return LANGS[DEMO_ARG] ? DEMO_ARG : deviceLang();
   try { const l = localStorage.getItem("fx-lang"); if (LANGS[l]) return l; } catch {}
-  return /^es\b/i.test(navigator.language || "") ? "es" : "en";
+  return deviceLang();
 })();
 const LANG_CHOSEN = DEMO || (() => { try { return !!LANGS[localStorage.getItem("fx-lang")]; } catch { return false; } })();
-const LOCALE = LANG === "es" ? "es-CL" : "en-US";
+const LOCALE = { es: "es-CL", en: "en-US", pt: "pt-BR" }[LANG];
+const XL_LOCALE = { es: "[$-340A]", en: "[$-409]", pt: "[$-416]" }[LANG];  // the language of the month names in the Excel export
 const MONTH_NAMES = {
   es: ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"],
   en: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+  pt: ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"],
 };
 const T_MISSING = new Set();  // texts with no translation (checked by the tests)
 
 function tr(key) {
   if (LANG === "es") return key;
-  const v = EN[key];
+  const v = { en: EN, pt: PT }[LANG][key];
   if (v === undefined) { T_MISSING.add(key); return key; }
   return v;
 }
@@ -35,14 +39,14 @@ function T(strs, ...vals) {
 function rememberLang(l) { if (DEMO) return; try { localStorage.setItem("fx-lang", l); } catch {} }
 const langSwitch = () => `<div class="seg" id="lang" role="group" aria-label="Idioma · Language">${Object.entries(LANGS).map(([k, n]) => `<button data-v="${k}" lang="${k}" class="${k === LANG ? "on" : ""}" aria-pressed="${k === LANG}">${n}</button>`).join("")}</div>`;
 
-// The default categories exist in both languages: "Ahorro" and "Savings" are the same one, so changing
-// language never duplicates them. catNames gives both spellings; catLocal the one to create now.
-const CAT_PAIRS = [["Casa", "Home"], ["Transporte", "Transport"], ["Personal", "Personal"], ["Tarjetas", "Cards"],
-  ["Ahorro", "Savings"], ["Otros gastos", "Other expenses"], ["Bancos", "Banks"]];
-// a category created through catLocal("Bancos") never goes through T, so it isn't in EN
-const catPair = name => CAT_PAIRS.find(p => p.includes(name));
-const catNames = name => catPair(name) || [name];
-const catLocal = name => { const p = catPair(name); return p ? p[LANG === "es" ? 0 : 1] : name; };
+// The default categories exist in every language: "Ahorro", "Savings" and "Poupança" are the same one, so changing
+// language never duplicates them. catNames gives every spelling; catLocal the one to create now.
+const CAT_NAMES = [["Casa", "Home", "Casa"], ["Transporte", "Transport", "Transporte"], ["Personal", "Personal", "Pessoal"], ["Tarjetas", "Cards", "Cartões"],
+  ["Ahorro", "Savings", "Poupança"], ["Otros gastos", "Other expenses", "Outros gastos"], ["Bancos", "Banks", "Bancos"]];  // es, en, pt
+// a category created through catLocal("Bancos") never goes through T, so it isn't in EN or PT
+const catRow = name => CAT_NAMES.find(p => p.includes(name));
+const catNames = name => catRow(name) || [name];
+const catLocal = name => catRow(name)?.[["es", "en", "pt"].indexOf(LANG)] ?? name;
 
 const EN = {
   // ---- navigation and common
@@ -155,7 +159,8 @@ const EN = {
   "Ingreso": "Income", "toca para cambiar": "tap to change", "igual que el mes pasado · toca para cambiar": "same as last month · tap to change", "igual que el mes pasado": "same as last month",
   "toca para anotarlo": "tap to enter it", "+ {0} que te pagaron": "+ {0} paid back to you",
   "Gastaste": "You spent", "faltan {0} por anotar": "{0} still to enter", "{0} vs mes pasado": "{0} vs last month", "este mes": "this month",
-  "guardaste {0}": "you saved {0}", "Te queda": "Left over", "gastaste más que tu ingreso": "you spent more than your income", "de tu ingreso": "of your income",
+  "guardaste {0}": "you saved {0}", "Te queda": "Left over", "Te quedarían": "You'd have left", "contando lo que falta por anotar": "counting what's still to enter",
+  "sin contar lo que falta por anotar": "without what's still to enter", "gastarías más que tu ingreso, contando lo que falta por anotar": "you'd spend more than your income, counting what's still to enter", "gastaste más que tu ingreso": "you spent more than your income", "de tu ingreso": "of your income",
   "Pagado {0} de ~{1}": "Paid {0} of ~{1}", "faltan {0} cuentas": "{0} bills left", "falta 1 cuenta": "1 bill left", "todo pagado ✓": "all paid ✓",
   "¿Cuál fue tu ingreso este mes?": "What was your income this month?", "Tu sueldo u otros ingresos de {0}.": "Your salary or other income for {0}.",
   "Ingreso guardado": "Income saved",
@@ -178,7 +183,6 @@ const EN = {
   "la fecha pasó, faltan {0}": "the date has passed, {0} to go", "aparta {0} al mes hasta {1}": "set aside {0} a month until {1}", "faltan {0}": "{0} to go",
 
   // ---- summary
-  "Basado en {0}. Cambia el mes en la pestaña <b>Mes</b>.": "Based on {0}. Change the month in the <b>Month</b> tab.",
   "Cuando anotes tus primeros pagos, aquí verás cuánto gastas, cómo cambia mes a mes y en qué se te va más.": "Once you enter your first payments, you'll see here how much you spend, how it changes month to month, and where most of it goes.",
   "Este mes vs el anterior": "This month vs last",
   "Aún faltan <b>{0} cuentas</b> por anotar en {1}. Cuando las anotes verás si gastaste más o menos que {2} ({3}).": "<b>{0} bills</b> are still to be entered for {1}. Once you do, you'll see whether you spent more or less than in {2} ({3}).",
@@ -188,11 +192,8 @@ const EN = {
   "Igual que {0} ({1})": "Same as {0} ({1})", "Sin datos de {0} para comparar.": "No data for {0} to compare.",
   "Incluye {0} en otros gastos puntuales.": "Includes {0} in one-off expenses.",
   "Tu {0}": "Your {0}",
-  "Lo que gastaste cada mes. La línea punteada es tu promedio. Toca una barra para ver el monto.": "What you spent each month. The dotted line is your average. Tap a bar to see the amount.",
-  "Promedio al mes": "Monthly average", "(sin el mes en curso)": "(without the current month)", "Mes más caro": "Priciest month", "Total del año": "Year total",
+  "Mes más caro": "Priciest month", "Total del año": "Year total",
   "¿En qué se va más?": "Where does most of it go?", "Lo que más pesó en {0}.": "The biggest items in {0}.",
-  "Tu {0} con la regla {1}/{2}/{3}": "Your {0} with the {1}/{2}/{3} rule",
-  "De todo tu ingreso en {0} meses.": "Of all your income over {0} months.", "De tu ingreso de 1 mes.": "Of your income for 1 month.",
   "Tu ahorro {0}": "Your savings {0}", "Meta a {0}: {1} ({2} al mes)": "Goal through {0}: {1} ({2} a month)",
   "Pagos de una vez al año": "Once-a-year payments",
   "Si apartas <b>{0}</b> cada mes, cuando lleguen no te van a desordenar.": "If you set aside <b>{0}</b> each month, they won't throw you off when they come.",
@@ -430,18 +431,475 @@ const EN = {
   "para {0}": "for {0}", "¿Para cuándo es?": "What month is it for?", "Para este mes": "This month", "Para el mes siguiente": "Next month",
   "Como el supermercado que compras a fin de mes para el mes que viene: se anota en el mes en que lo pagas, con una marca que dice para qué mes es.": "Like groceries bought at the end of the month for the next one: it's written in the month you pay it, with a mark saying which month it's for.",
   // income in two halves (quincenas)
-  // currency
-  "Moneda": "Currency", "¿Tus montos llevan decimales?": "Do your amounts have decimals?", "No: {0}": "No: {0}", "Sí: {0}": "Yes: {0}",
-  "¿Mostrar tus montos en {0}? No se convierten: cada monto mantiene su número y cambia el signo.": "Show your amounts in {0}? They aren't converted: each keeps its number and changes its sign.",
+  // country and format
+  "País": "Country",
+  "Otro país": "Another country",
+  "Ajustar formato": "Adjust the format",
+  "Símbolo": "Symbol",
+  "Separadores": "Separators",
+  "País cambiado": "Country changed",
+  "Así se verán tus montos y fechas: <b>{0}</b> · {1}": "How your amounts and dates will look: <b>{0}</b> · {1}",
+  "¿Cambiar el país a {0}? Tus montos no se convierten: cada uno mantiene su número y solo cambia cómo se escribe.": "Change the country to {0}? Your amounts aren't converted: each keeps its number and only the way it's written changes.",
+  "Cambiarlo no convierte tus montos: cada uno mantiene su número y solo cambia cómo se escribe.": "Changing it doesn't convert your amounts: each keeps its number and only the way it's written changes.",
+  "¿Tus montos llevan decimales?": "Do your amounts have decimals?",
   "¿Quitar los decimales? Cada monto se redondea al número entero más cercano.": "Remove the decimals? Each amount is rounded to the nearest whole number.",
 "1º {0}": "1st {0}", "2º {0}": "2nd {0}", "1º ingreso": "1st income", "2º ingreso": "2nd income",
   "Como tus ingresos llegan dos veces al mes, anotas cada uno por separado (se cambia en <b>Más → Cuándo pagas</b>).": "Since your income comes twice a month, you enter each one separately (change it in <b>More → When you pay</b>).",
   "Si te lo descuentan del sueldo, anota como ingreso tu sueldo antes de ese descuento: así no se resta dos veces.": "If it's taken from your pay, enter your pay before that deduction as income: that way it isn't subtracted twice.",  "<b>Quincenas</b>: si tus ingresos llegan dos veces al mes, actívalo en <b>Más</b> y anota cuánto llega en cada pago.": "<b>Pay twice a month</b>: if your income comes twice a month, turn it on in <b>More</b> and write down how much comes with each payment.",
-  "<b>Monedas</b>: además del peso chileno, puedes usar la moneda de cualquier país de habla hispana o el euro, con o sin decimales. Cámbiala en <b>Más</b>.": "<b>Currencies</b>: besides Chilean pesos, you can use the currency of any Spanish-speaking country or the euro, with or without decimals. Change it in <b>More</b>.", "Moneda cambiada": "Currency changed",
-  "Cambiarla no convierte tus montos: cada uno mantiene su número y cambia el signo.": "Changing it doesn't convert your amounts: each keeps its number and changes its sign.",
   // what's new
+  "El mes": "Month",
+  "El año": "Year",
+  "Año anterior": "Previous year",
+  "Año siguiente": "Next year",
+  "<b>Resumen</b> ahora tiene dos vistas, el mes y el año, y cambias de mes o de año con las flechas.": "<b>Summary</b> now has two views, the month and the year, and you change month or year with the arrows.",
+  "<b>País e idioma</b>: elige tu país en <b>Más</b> y tus montos y fechas se escriben como ahí. La app también está en portugués.": "<b>Country and language</b>: choose your country in <b>More</b> and your amounts and dates are written as they are there. The app is in Portuguese too.",
+  "casi igual que el mes pasado": "about the same as last month",
+  "Gastas {0} al mes en promedio": "You spend {0} a month on average",
+  "En {0} gastaste {1} al mes en promedio": "In {0} you spent {1} a month on average",
+  "Lo que gastaste cada mes de {0}. La línea punteada es tu promedio. Toca una barra para ver el monto.": "What you spent each month of {0}. The dotted line is your average. Tap a bar to see the amount.",
+  "Lo que gastaste cada mes de {0}. La línea punteada es tu promedio, sin el mes en curso. Toca una barra para ver el monto.": "What you spent each month of {0}. The dotted line is your average, without the current month. Tap a bar to see the amount.",
+  "En qué se va más: {0} ({1}%)": "Where most of it goes: {0} ({1}%)",
+  "{0}: de todo tu ingreso en {1} meses.": "{0}: of all your income over {1} months.",
+  "{0}: de tu ingreso de 1 mes.": "{0}: of your income for 1 month.",
+  "Monto fijo: viene anotado cada mes": "Fixed amount: it comes filled in each month",
+  "Se paga este mes, es para {0}": "Paid this month, for {0}",
+  "Nuevo": "New",
+  "<b>Te quedarían</b>: mientras falte algo por anotar, lo que te queda ya lo descuenta. Por eso puede verse más bajo que antes.": "<b>You'd have left</b>: while something is still to be entered, what's left already takes it off. That's why it may look lower than before.",
+  "<b>Por pagar</b>: las cuentas que te faltan van primero, y las pagadas, abajo.": "<b>To pay</b>: the bills you still have to pay go first, and the paid ones, below.",
+  "<b>Íconos nuevos</b> junto al nombre de una cuenta: monto fijo y para qué mes es. Tócalos y te dicen qué significan.": "<b>New icons</b> next to a bill's name: fixed amount, and which month it's for. Tap them and they tell you what they mean.",
+  "<b>Monedas</b>: además del peso chileno, puedes usar la moneda de cualquier país de habla hispana o el euro, con o sin decimales. Cámbiala en <b>Más</b>.": "<b>Currencies</b>: besides Chilean pesos, you can use the currency of any Spanish-speaking country or the euro, with or without decimals. Change it in <b>More</b>.",
   "<b>Para el mes siguiente</b>: marca lo que compras a fin de mes para el mes que viene, como el supermercado.": "<b>For next month</b>: mark what you buy at the end of the month for the next one, like groceries.",
   "Novedades": "What's new",
   "<b>Más íconos</b> para tus cuentas: tiendas, seguros, créditos, impuestos, suscripciones y más. Al elegir uno, ves su nombre.": "<b>More icons</b> for your bills: shops, insurance, loans, taxes, subscriptions and more. When you pick one, you see its name.",
   "<b>Montos fijos</b>: marca una cuenta o un ahorro como fijo y cada mes viene anotado con el último monto. Si cambia, solo corriges el monto.": "<b>Fixed amounts</b>: mark a bill or a saving as fixed and each month it comes filled in with the last amount. If it changes, just correct it.",
+};
+
+// Brazilian Portuguese, choosing words that also read well in Portugal: "poupança", "cópia de segurança" and "prestação
+// da casa"; never "renda", which is income in Brazil and rent in Portugal ("receita" instead).
+const PT = {
+  // ---- navigation and common
+  "Mes": "Mês", "Resumen": "Resumo", "Préstamos": "Empréstimos",
+  "Hola, {0}.": "Olá, {0}.", "Gracias.": "Agradeço!",
+  "Te recuerdo el pago de {0} por \"{1}\", comprometido para este mes.": "Só para lembrar do pagamento de {0} por \"{1}\", combinado para este mês.",
+  "Te recuerdo el pago de {0} por \"{1}\", comprometido para {2}.": "Só para lembrar do pagamento de {0} por \"{1}\", combinado para {2}.",
+  "Te recuerdo el pago de {0} por \"{1}\", la cuota {2} de {3}.": "Só para lembrar do pagamento de {0} por \"{1}\", a parcela {2} de {3}.",
+  "Te recuerdo el pago de {0} por \"{1}\": la cuota {2} de {3}, que está atrasada.": "Só para lembrar do pagamento de {0} por \"{1}\": a parcela {2} de {3}, que está atrasada.",
+  "Te recuerdo el pago de {0} por \"{1}\": las cuotas {2} de {3}, que están atrasadas.": "Só para lembrar do pagamento de {0} por \"{1}\": as parcelas {2} de {3}, que estão atrasadas.",
+  "Te recuerdo el pago de {0} por \"{1}\": la cuota {2}, que está atrasada, y la cuota {3} de {4}, de este mes.": "Só para lembrar do pagamento de {0} por \"{1}\": a parcela {2}, que está atrasada, e a parcela {3} de {4}, deste mês.",
+  "Te recuerdo el pago de {0} por \"{1}\": las cuotas {2}, que están atrasadas, y la cuota {3} de {4}, de este mes.": "Só para lembrar do pagamento de {0} por \"{1}\": as parcelas {2}, que estão atrasadas, e a parcela {3} de {4}, deste mês.",
+  "Te recuerdo el pago de {0} por \"{1}\", la cuota {2} de {3}, comprometida para {4}.": "Só para lembrar do pagamento de {0} por \"{1}\", a parcela {2} de {3}, combinada para {4}.",
+  "En la demostración los cambios no se guardan.": "Na demonstração, as alterações não são salvas.",
+  "En la demostración no se guardan ni se abren copias.": "Na demonstração, não é possível salvar nem abrir cópias.",
+  "Demostración con datos inventados": "Demonstração com dados inventados", "Usar Finanxe →": "Usar o Finanxe →", "Más": "Mais",
+  "Cerrar": "Fechar", "Guardar": "Salvar", "Guardado": "Salvo", "Borrar": "Apagar", "Borrar {0}": "Apagar {0}", "Editar": "Editar",
+  "Agregar": "Adicionar", "Atrás": "Voltar", "Sí": "Sim", "No": "Não", "Listo": "Pronto", "Ahora no": "Agora não", "Deshacer": "Desfazer",
+  "Opcional": "Opcional", "Nombre": "Nome", "Ícono": "Ícone", "Idioma": "Idioma", "a": "até",
+  "Mes anterior": "Mês anterior", "Mes siguiente": "Próximo mês", "Volver a {0}": "Voltar para {0}", "Ir a {0}": "Ir para {0}",
+  "No se pudo guardar: {0}": "Não foi possível salvar: {0}",
+  "el navegador canceló el guardado": "o navegador cancelou a gravação",
+  "Los datos cambiaron en otra ventana: se cargó lo último.": "Os dados mudaram em outra janela: a versão mais recente foi carregada.",
+  "Los datos cambiaron en otra ventana: se cargó lo último. Repite tu último cambio.": "Os dados mudaram em outra janela: a versão mais recente foi carregada. Repita sua última alteração.",
+  "No se pudieron borrar los datos: {0}": "Não foi possível apagar os dados: {0}",
+  "No se pudieron leer tus datos": "Não foi possível ler seus dados",
+  "No se borró nada. Suele arreglarse al intentar otra vez, o al cerrar Finanxe y volver a abrirla.": "Nada foi apagado. Normalmente se resolve tentando de novo, ou fechando o Finanxe e abrindo outra vez.",
+  "Intentar otra vez": "Tentar de novo",
+  "Elige al menos una cuenta": "Escolha pelo menos uma conta",
+  "¿Otra? Escríbela y toca Agregar": "Outra? Escreva e toque em Adicionar",
+  "Ej.: Clases de piano": "Ex.: Aulas de piano",
+
+  // ---- default categories and bill templates
+  "Casa": "Casa", "Transporte": "Transporte", "Personal": "Pessoal", "Tarjetas": "Cartões", "Ahorro": "Poupança", "Otros gastos": "Outros gastos",
+  "Arriendo": "Aluguel", "Dividendo": "Prestação da casa", "Gastos comunes": "Condomínio", "Luz": "Luz", "Agua": "Água", "Gas": "Gás",
+  "Internet": "Internet", "TV / streaming": "TV / streaming", "Celular": "Celular", "Supermercado": "Supermercado", "Bencina": "Combustível",
+  "TAG / autopista": "Pedágio / rodovia", "Transporte público": "Transporte público", "Tarjeta de crédito": "Cartão de crédito",
+  "Colegio / jardín": "Escola / creche", "Salud / Isapre": "Plano de saúde", "Seguro": "Seguro", "Gimnasio": "Academia", "Mascota": "Animal de estimação",
+  "Permiso de circulación": "Imposto do carro",
+
+  // ---- tour
+  "Cómo se usa": "Como usar", "Saltar": "Pular", "Siguiente": "Próximo", "Entendido": "Entendi",
+  "Anota lo que pagas": "Anote o que você paga",
+  "En <b>Mes</b> está cada cuenta. Escribe cuánto pagaste y toca <b>Pagado</b>. El número en gris es lo del mes pasado: si es igual, solo toca <b>Pagado</b>.": "Em <b>Mês</b> está cada conta. Escreva quanto pagou e toque em <b>Pago</b>. O número em cinza é o do mês passado: se for igual, basta tocar em <b>Pago</b>.",
+  "Mira cómo vas": "Veja como você está indo",
+  "Arriba ves tu <b>ingreso</b>, lo que <b>gastaste</b> y lo que <b>te queda</b>. En <b>Resumen</b> comparas con otros meses y ves en qué se te va más.": "No alto você vê sua <b>receita</b>, o que <b>gastou</b> e o que <b>sobra</b>. Em <b>Resumo</b> você compara com outros meses e vê para onde vai a maior parte.",
+  "Lo que prestas": "O que você empresta",
+  "En <b>Préstamos</b> anota lo que prestas, en cuotas o para pagar en una fecha, y cada pago que recibes. Así sabes quién está al día.": "Em <b>Empréstimos</b>, anote o que você empresta, em parcelas ou para pagar em uma data, e cada pagamento que recebe. Assim você sabe quem está em dia.",
+  "Guarda una copia": "Salve uma cópia",
+  "Ayuda": "Ajuda", "Un recorrido corto por lo principal.": "Um passeio rápido pelo principal.", "Ver cómo se usa": "Ver como usar",
+
+  // ---- welcome
+  "Cuentas de {0}": "Contas de {0}",
+  "¡Hola!": "Olá!",
+  "Finanxe te ayuda a anotar <b>las cuentas que pagas cada mes</b> y ver en qué se te va el dinero.": "O Finanxe ajuda você a anotar <b>as contas que paga todo mês</b> e a ver para onde vai o seu dinheiro.",
+  "Todo queda guardado <b>solo en este dispositivo</b>. Nada se envía a internet.": "Tudo fica salvo <b>só neste dispositivo</b>. Nada é enviado pela internet.",
+  "¿Cómo te llamas? (opcional)": "Como você se chama? (opcional)", "Ej.: Carmen": "Ex.: Carmen",
+  "Empezar": "Começar", "Ya tengo una copia guardada": "Já tenho uma cópia salva",
+  "¿Qué cuentas pagas?": "Quais contas você paga?",
+  "Toca las que pagas. Después puedes agregar o quitar las que quieras.": "Toque nas que você paga. Depois você pode adicionar ou tirar as que quiser.",
+  "Siguiente ({0})": "Próximo ({0})",
+  "¿Cuál es tu ingreso mensual?": "Qual é a sua receita mensal?",
+  "Tu sueldo u otros ingresos. Sirve para saber cuánto te queda. Puedes dejarlo en blanco.": "Seu salário ou outras receitas. Serve para saber quanto sobra. Você pode deixar em branco.",
+
+  // ---- months before the start
+  "Tu registro empieza en <b>{0}</b>.": "Suas anotações começam em <b>{0}</b>.",
+  "Si quieres anotar también {0}, agrégalo: empieza con las mismas cuentas de {1} y quitas o sumas las que quieras.": "Se quiser anotar também {0}, adicione: começa com as mesmas contas de {1}, e você tira ou inclui as que quiser.",
+  "Agregar {0}": "Adicionar {0}",
+  "Los meses anteriores se agregan uno por uno, empezando por {0}.": "Os meses anteriores são adicionados um por um, começando por {0}.",
+  "Estas son las cuentas de {0}. Quita las que no pagabas en {1} y suma las que falten.": "Estas são as contas de {0}. Tire as que você não pagava em {1} e inclua as que faltarem.",
+  "{0} agregado: anota lo que pagaste": "{0} adicionado: anote o que você pagou",
+
+  // ---- due dates
+  "automático el {0}": "automático no dia {0}", "automático el {0} de {1}": "automático em {0} de {1}", "vence el {0} de {1}": "vence em {0} de {1}",
+  "{0} de {1}": "{0} de {1}", "venció ayer": "venceu ontem", "venció hace {0} días": "venceu há {0} dias",
+  "vence hoy": "vence hoje", "vence mañana": "vence amanhã", "vence en {0} días": "vence em {0} dias", "vence el {0}": "vence no dia {0}",
+  "Tienes 1 cuenta vencida": "Você tem 1 conta vencida", "Tienes {0} cuentas vencidas": "Você tem {0} contas vencidas",
+  " y {0} por vencer": " e {0} a vencer",
+  "Te toca 1 cuenta esta semana": "1 conta vence nesta semana", "Te tocan {0} cuentas esta semana": "{0} contas vencem nesta semana",
+  "De {0} te falta 1 cuenta": "Falta 1 conta de {0}", "De {0} te faltan {1} cuentas": "Faltam {1} contas de {0}",
+
+  // ---- month view
+  "Aún no guardas una copia de tus datos.": "Você ainda não salvou uma cópia dos seus dados.",
+  "Hace {0} días que no guardas una copia.": "Faz {0} dias que você não salva uma cópia.",
+  "Si pierdes o cambias tu dispositivo, la copia te salva.": "Se você perder ou trocar o dispositivo, a cópia salva você.",
+  "Guardar copia": "Salvar cópia",
+  "Instala Finanxe en tu pantalla de inicio para abrirla como una app y que tus datos queden seguros.": "Instale o Finanxe na tela de início para abrir como um app e manter seus dados seguros.",
+  "Cómo instalar": "Como instalar",
+  "Te tienen que pagar": "Quem deve pagar você", "atrasado {0}": "{0} em atraso", "cuota {0} de {1}": "parcela {0} de {1}",
+  "Registrar pago": "Anotar pagamento", "Compartir": "Compartilhar",
+  "Cuentas del mes": "Contas do mês", "+ Cuenta": "+ Conta",
+  "No hay cuentas este mes.": "Não há contas neste mês.", "Agregar una cuenta": "Adicionar uma conta",
+  "Otros gastos de este mes": "Outros gastos deste mês",
+  "Algo que no se repite: un regalo, un arreglo, un viaje. Se muestra aparte para que no confunda tus meses normales.": "Algo que não se repete: um presente, um conserto, uma viagem. Aparece separado para não confundir seus meses normais.",
+  "+ Agregar gasto": "+ Adicionar gasto",
+  "Hasta el próximo mes": "Até o próximo mês", "Listo: {0} más al mes": "Pronto: mais {0} por mês",
+  "¿Borrar \"{0}\"?": "Apagar \"{0}\"?",
+  "Retiraste {0} en {1}: el ahorro neto del año es {2}.": "Você retirou {0} em {1}: a poupança líquida do ano é {2}.",
+  "Apoyar Finanxe": "Apoiar o Finanxe",
+  "Finanxe es gratis, sin publicidad y no vende tus datos. Si te sirve, puedes apoyarlo con lo que quieras. Es opcional y no cambia nada en la app.": "O Finanxe é grátis, sem publicidade e não vende seus dados. Se for útil para você, pode apoiar com quanto quiser. É opcional e não muda nada no app.",
+  "Donar con Mercado Pago": "Doar com Mercado Pago",
+  "Escribe primero cuánto guardaste": "Escreva primeiro quanto você guardou",
+  "Escribe primero cuánto pagaste": "Escreva primeiro quanto você pagou",
+  "Meta: {0} al mes": "Meta: {0} por mês", "Cuánto guardaste este mes": "Quanto você guardou neste mês",
+  "El año pasado: {0}": "Ano passado: {0}", "El mes pasado: {0}": "Mês passado: {0}",
+  "▲ subió {0}%": "▲ subiu {0}%", "▼ bajó {0}%": "▼ caiu {0}%",
+  "{0} vs el año pasado ({1})": "{0} vs. ano passado ({1})", "{0} vs el mes pasado ({1})": "{0} vs. mês passado ({1})",
+  "Escribe cuánto pagaste": "Escreva quanto você pagou",
+  "1 vez al año": "1 vez por ano", "Monto de {0}": "Valor de {0}", "✓ Pagado": "✓ Pago", "✓ Ahorrado": "✓ Guardado", "Pagado": "Pago", "Ahorrar": "Guardar",
+  "Ingreso": "Receita", "toca para cambiar": "toque para mudar", "igual que el mes pasado · toca para cambiar": "igual ao mês passado · toque para mudar", "igual que el mes pasado": "igual ao mês passado",
+  "toca para anotarlo": "toque para anotar", "+ {0} que te pagaron": "+ {0} que pagaram a você",
+  "Gastaste": "Você gastou", "faltan {0} por anotar": "faltam {0} por anotar", "{0} vs mes pasado": "{0} vs. mês passado", "este mes": "este mês",
+  "guardaste {0}": "você guardou {0}", "Te queda": "Sobra", "Te quedarían": "Sobrariam", "contando lo que falta por anotar": "contando o que falta anotar",
+  "sin contar lo que falta por anotar": "sem contar o que falta anotar", "gastarías más que tu ingreso, contando lo que falta por anotar": "você gastaria mais que a sua receita, contando o que falta anotar", "gastaste más que tu ingreso": "você gastou mais que a sua receita", "de tu ingreso": "da sua receita",
+  "Pagado {0} de ~{1}": "Pago {0} de ~{1}", "faltan {0} cuentas": "faltam {0} contas", "falta 1 cuenta": "falta 1 conta", "todo pagado ✓": "tudo pago ✓",
+  "¿Cuál fue tu ingreso este mes?": "Qual foi a sua receita neste mês?", "Tu sueldo u otros ingresos de {0}.": "Seu salário ou outras receitas de {0}.",
+  "Ingreso guardado": "Receita salva",
+  "Agregar gasto": "Adicionar gasto", "Algo puntual de {0} que no es una cuenta de todos los meses.": "Algo pontual de {0} que não é uma conta de todo mês.",
+  "¿En qué?": "Em quê?", "Ej.: Regalo cumpleaños, arreglo del auto": "Ex.: Presente de aniversário, conserto do carro", "¿Cuánto?": "Quanto?",
+  "Escribe en qué y cuánto": "Escreva em quê e quanto", "Gasto anotado": "Gasto anotado",
+
+  // ---- month review and goals
+  "Cómo te fue en {0}": "Como foi {0}",
+  "{0}% vs {1}": "{0}% vs. {1}",
+  "no ahorraste": "não guardou nada",
+  "guardaste <b>{0}</b>, el {1}% de tu ingreso": "guardou <b>{0}</b>, {1}% da sua receita",
+  "guardaste <b>{0}</b>": "guardou <b>{0}</b>",
+  "Gastaste <b>{0}</b>{1} y {2}.": "Você gastou <b>{0}</b>{1} e {2}.",
+  "¿Subes tu ahorro desde {0}?": "Aumentar sua poupança a partir de {0}?", "¿Empiezas a ahorrar desde {0}?": "Começar a poupar a partir de {0}?",
+  "Subir poco a poco casi no se nota en el mes, y en un año suma.": "Aumentar aos poucos quase não se nota no mês, e em um ano faz diferença.",
+  "Cuánto más al mes": "Quanto a mais por mês", "más al mes en {0}": "a mais por mês em {0}", "al mes": "por mês",
+  "Sí, subir": "Sim, aumentar", "Sí, empezar": "Sim, começar",
+  "Llevas {0} de {1} ({2}%)": "Você já tem {0} de {1} ({2}%)", "meta cumplida ✓": "meta cumprida ✓",
+  "la fecha pasó, faltan {0}": "a data passou, faltam {0}", "aparta {0} al mes hasta {1}": "separe {0} por mês até {1}", "faltan {0}": "faltam {0}",
+
+  // ---- summary
+  "Cuando anotes tus primeros pagos, aquí verás cuánto gastas, cómo cambia mes a mes y en qué se te va más.": "Quando você anotar seus primeiros pagamentos, aqui verá quanto gasta, como muda de um mês para o outro e para onde vai a maior parte.",
+  "Este mes vs el anterior": "Este mês vs. o anterior",
+  "Aún faltan <b>{0} cuentas</b> por anotar en {1}. Cuando las anotes verás si gastaste más o menos que {2} ({3}).": "Ainda faltam <b>{0} contas</b> por anotar em {1}. Quando anotar, você verá se gastou mais ou menos que em {2} ({3}).",
+  "Aún falta <b>1 cuenta</b> por anotar en {0}. Cuando la anotes verás si gastaste más o menos que {1} ({2}).": "Ainda falta <b>1 conta</b> por anotar em {0}. Quando anotar, você verá se gastou mais ou menos que em {1} ({2}).",
+  "<span class=\"up\">▲ {0} más</span> que {1} ({2})": "<span class=\"up\">▲ {0} a mais</span> que em {1} ({2})",
+  "<span class=\"down\">▼ {0} menos</span> que {1} ({2})": "<span class=\"down\">▼ {0} a menos</span> que em {1} ({2})",
+  "Igual que {0} ({1})": "Igual a {0} ({1})", "Sin datos de {0} para comparar.": "Sem dados de {0} para comparar.",
+  "Incluye {0} en otros gastos puntuales.": "Inclui {0} em outros gastos pontuais.",
+  "Tu {0}": "Seu {0}",
+  "Mes más caro": "Mês mais caro", "Total del año": "Total do ano",
+  "¿En qué se va más?": "Para onde vai a maior parte?", "Lo que más pesó en {0}.": "O que mais pesou em {0}.",
+  "Tu ahorro {0}": "Sua poupança {0}", "Meta a {0}: {1} ({2} al mes)": "Meta até {0}: {1} ({2} por mês)",
+  "Pagos de una vez al año": "Pagamentos de uma vez por ano",
+  "Si apartas <b>{0}</b> cada mes, cuando lleguen no te van a desordenar.": "Se você separar <b>{0}</b> todo mês, eles não vão apertar quando chegarem.",
+  "Gasto por mes": "Gasto por mês", "sobre el promedio": "acima da média", "bajo el promedio": "abaixo da média", "{0}: sin datos": "{0}: sem dados",
+
+  // ---- loans
+  "Pagado ✓": "Pago ✓", "Atrasado": "Atrasado", "Cuota del mes": "Parcela do mês", "Al día": "Em dia",
+  "Mensaje copiado: pégalo en WhatsApp": "Mensagem copiada: cole no WhatsApp", "Copia este mensaje:": "Copie esta mensagem:",
+  "Anota lo que prestas, en cuotas o para pagar en una fecha, y cada pago que recibes. Así sabes quién está al día.": "Anote o que você empresta, em parcelas ou para pagar em uma data, e cada pagamento que recebe. Assim você sabe quem está em dia.",
+  "+ Nuevo préstamo": "+ Novo empréstimo", "No tienes préstamos por cobrar.": "Você não tem empréstimos a receber.",
+  "te debe <b>{0}</b>": "deve <b>{0}</b> a você", "este mes {0}": "este mês {0}", "al día": "em dia",
+  "Ya pagados ({0})": "Já pagos ({0})", "¿Borrar este pago anotado?": "Apagar este pagamento anotado?",
+  "Atrasado {0}": "{0} em atraso", "cuota {0} de {1} este mes": "parcela {0} de {1} este mês",
+  "Este mes le toca la cuota {0} de {1}: {2}": "Este mês é a parcela {0} de {1}: {2}", "El pago es este mes: {0}": "O pagamento é neste mês: {0}",
+  "Próxima cuota: {0} ({1})": "Próxima parcela: {0} ({1})",
+  "{0} cuotas de {1} desde {2}": "{0} parcelas de {1} a partir de {2}", "Un solo pago de {0} en {1}": "Um único pagamento de {0} em {1}",
+  "Pagó <b>{0}</b> de {1}": "Pagou <b>{0}</b> de {1}", "faltan <b>{0}</b>": "faltam <b>{0}</b>",
+  "Pagos anotados ({0})": "Pagamentos anotados ({0})",
+  "Editar préstamo": "Editar empréstimo", "Nuevo préstamo": "Novo empréstimo", "¿A quién?": "Para quem?", "Ej.: Ana": "Ex.: Ana",
+  "¿Para qué fue?": "Para que foi?", "Pon 1 si es un solo pago.": "Coloque 1 se for um único pagamento.", "Ej.: Refrigerador": "Ex.: Geladeira", "¿Cuánto fue en total?": "Quanto foi no total?",
+  "¿En cuántas cuotas?": "Em quantas parcelas?", "¿En qué mes es el primer pago?": "Em que mês é o primeiro pagamento?",
+  "Si fue con tu tarjeta, el mes en que aparece en el estado de cuenta.": "Se foi com o seu cartão, o mês em que aparece na fatura.",
+  "Borrar este préstamo": "Apagar este empréstimo",
+  "{0} cuotas de {1}, de {2} a {3}.": "{0} parcelas de {1}, de {2} a {3}.", "Un solo pago de {0} en {1}.": "Um único pagamento de {0} em {1}.",
+  "Falta a quién, para qué o el monto": "Falta para quem, para que foi ou o valor", "Préstamo guardado": "Empréstimo salvo",
+  "¿Borrar \"{0}\" y sus pagos anotados?": "Apagar \"{0}\" e seus pagamentos anotados?",
+  "{0} te pagó": "{0} pagou você", "le faltan {0}": "faltam {0}", "¿Cuánto te pagó?": "Quanto pagou?", "¿Cuándo?": "Quando?",
+  "Nota (opcional)": "Nota (opcional)", "Ej.: transferencia": "Ex.: transferência", "Guardar pago": "Salvar pagamento",
+  "Escribe el monto y la fecha": "Escreva o valor e a data", "Pago de {0} anotado": "Pagamento de {0} anotado",
+
+  // ---- 50/30/20 rule
+  "Necesidades": "Necessidades", "Gustos": "Desejos", "Necesidad": "Necessidade", "Gusto": "Desejo",
+  "meta {0}% · {1}": "meta {0}% · {1}", "Regla {0}/{1}/{2}": "Regra {0}/{1}/{2}",
+  "Estimado con lo que falta por anotar.": "Estimado com o que falta anotar.", "Cómo se repartió tu ingreso.": "Como a sua receita foi dividida.",
+  "De cada {0}: <b>{1}</b> en necesidades, <b>{2}</b> en gustos y <b>{3}</b> ahorrados.": "De cada {0}: <b>{1}</b> em necessidades, <b>{2}</b> em desejos e <b>{3}</b> guardados.",
+  "{0} en categorías sin parte: elígela en <b>Más</b>.": "{0} em categorias sem grupo: escolha em <b>Mais</b>.",
+  "Anota tu ingreso del mes (en la pestaña <b>Mes</b>, en \"Ingreso\") para ver cómo se reparte.": "Anote a sua receita do mês (na aba <b>Mês</b>, em \"Receita\") para ver como ela se divide.",
+  "Una guía para repartir tu ingreso del mes: una parte para lo <b>necesario</b> (casa, cuentas, transporte, salud), otra para los <b>gustos</b> y otra para <b>ahorrar</b>. Opcional.": "Um guia para dividir a sua receita do mês: uma parte para o <b>necessário</b> (casa, contas, transporte, saúde), outra para os <b>desejos</b> e outra para <b>poupar</b>. Opcional.",
+  "¿Usar la regla?": "Usar a regra?", "Porcentajes (necesario / gustos / ahorro)": "Porcentagens (necessário / desejos / poupança)",
+  "50/30/20 es la más usada. Si la casa pesa mucho, 60/20/20 o 70/20/10.": "50/30/20 é a mais usada. Se a casa pesa muito, 60/20/20 ou 70/20/10.",
+  "¿A qué grupo va cada categoría?": "Em que grupo entra cada categoria?", "Las cuentas de ahorro cuentan siempre como ahorro.": "As contas de poupança sempre contam como poupança.",
+
+  // ---- banks
+  "comisión {0}": "tarifa {0}", "desde {0}": "via {0}", "Comisión {0}": "Tarifa {0}",
+  "Transferencias": "Transferências",
+  "Desde {0}, lo que necesita cada banco para pagar sus cuentas de {1}.": "De {0}, o que cada banco precisa para pagar suas contas de {1}.",
+  "A {0}": "Para {0}", "transferiste {0} el {1}": "você transferiu {0} em {1}", "ahora suma {0}": "agora soma {0}", "Transferido": "Transferido",
+  "¿Cuánto transferiste a {0}?": "Quanto você transferiu para {0}?", "Confirmar transferencia": "Confirmar transferência", "Transferencia anotada ✓": "Transferência anotada ✓",
+  "Mis bancos": "Meus bancos", "+ Banco": "+ Banco", "Toca un banco para cambiarlo.": "Toque em um banco para mudar.",
+  "Opcional. Si pagas tus cuentas desde más de un banco, anótalos: cada mes Finanxe te dice cuánto transferir a cada uno, y su comisión se suma como un gasto más.": "Opcional. Se você paga suas contas a partir de mais de um banco, anote todos: a cada mês o Finanxe diz quanto transferir para cada um, e a tarifa entra como mais um gasto.",
+  "principal": "principal", "aquí llega tu sueldo": "seu salário cai aqui", "comisión {0} al mes": "tarifa de {0} por mês", "cerrado": "encerrado",
+  "Cambiar banco": "Mudar banco", "Nuevo banco": "Novo banco", "Ej.: BancoEstado CuentaRUT": "Ex.: Caixa",
+  "Comisión al mes (opcional)": "Tarifa por mês (opcional)",
+  "Se suma cada mes como una cuenta más, para que la marques pagada.": "Entra todo mês como mais uma conta, para você marcar como paga.",
+  "La comisión se anota en": "A tarifa é anotada em", "una cuenta nueva": "uma conta nova", "la cuenta que ya tengo: {0}": "a conta que já tenho: {0}",
+  "¿Pagas casi todo desde este banco?": "Você paga quase tudo por este banco?", "Sí, es el principal": "Sim, é o principal",
+  "¿Aquí te llega el sueldo?": "Seu salário cai aqui?",
+  "Desde ese banco transfieres a los demás. Si no marcas ninguno, se supone que llega al principal.": "Desse banco você transfere para os outros. Se não marcar nenhum, consideramos que cai no principal.",
+  "Lo volví a usar": "Voltei a usar", "Ya no uso este banco": "Não uso mais este banco",
+  "Para cambiar el principal, marca otro banco como principal": "Para mudar o principal, marque outro banco como principal",
+  "Escribe el nombre del banco": "Escreva o nome do banco", "Banco actualizado": "Banco atualizado", "Banco agregado": "Banco adicionado",
+  "Primero cambia de banco: {0}": "Primeiro mude de banco: {0}",
+  "¿Ya no usas {0}? Su comisión deja de aparecer desde este mes.": "Não usa mais {0}? A tarifa deixa de aparecer a partir deste mês.",
+
+  // ---- more
+  "Tus datos están solo en este dispositivo. Si lo cambias o lo pierdes, una copia te los devuelve.": "Seus dados estão só neste dispositivo. Se você trocar ou perder o aparelho, uma cópia traz tudo de volta.",
+  "<b>Consejo:</b> guárdala en Drive, iCloud u OneDrive.": "<b>Dica:</b> guarde no Drive, iCloud ou OneDrive.",
+  "Las copias van a Descargas.": "As cópias vão para Downloads.", "Las copias van a <b>{0}</b>.": "As cópias vão para <b>{0}</b>.",
+  "Elegir carpeta": "Escolher pasta", "Cambiar carpeta": "Mudar pasta", "Las copias se guardarán en {0}": "As cópias serão salvas em {0}",
+  "No se pudo usar esa carpeta": "Não foi possível usar essa pasta", "Copia guardada en {0}": "Cópia salva em {0}",
+  "Copia guardada en Descargas: muévela a Drive, iCloud u OneDrive.": "Cópia salva em Downloads: mova para o Drive, iCloud ou OneDrive.",
+  "Copia de seguridad": "Cópia de segurança",
+  "Última copia: {0}": "Última cópia: {0}", "Aún no has guardado ninguna copia.": "Você ainda não salvou nenhuma cópia.", "Abrir una copia": "Abrir uma cópia",
+  "Hoja de cálculo": "Planilha",
+  "¿Llevas tus cuentas en Excel? Descarga una hoja de cálculo con las cuentas que elijas, llénala con los montos de cada mes e impórtala.": "Você anota suas contas no Excel? Baixe uma planilha com as contas que escolher, preencha com os valores de cada mês e importe.",
+  "Hoja de cálculo para importar": "Planilha para importar",
+  "Descargar en Excel": "Baixar em Excel",
+  "Descargar CSV": "Baixar CSV",
+  "Retirar": "Retirar", "Retiraste {0} el {1}": "Você retirou {0} em {1}", "Retirar de {0}": "Retirar de {0}",
+  "Anota lo que sacaste de este ahorro, para que lo que llevas sea real. Si lo usaste en algo, anota ese gasto aparte.": "Anote o que você tirou desta poupança, para que o total seja real. Se usou em algo, anote esse gasto separado.",
+  "¿Cuánto retiraste?": "Quanto você retirou?", "¿Para qué? (opcional)": "Para quê? (opcional)",
+  "Ej.: Dentista, arreglo del auto": "Ex.: Dentista, conserto do carro", "Guardar retiro": "Salvar retirada", "Retiros anteriores": "Retiradas anteriores",
+  "Borrar retiro": "Apagar retirada", "Elige la fecha": "Escolha a data", "Retiro anotado": "Retirada anotada",
+  "¿Borrar este retiro?": "Apagar esta retirada?", "Retiro de ahorro": "Retirada da poupança", "Te queda, promedio al mes": "Sobra, média por mês", "EVOLUCIÓN": "EVOLUÇÃO",
+  "Ingreso, pagos y lo que te queda": "Receita, pagamentos e o que sobra", "Pagos al mes": "Pagamentos por mês",
+  "Cada celda suma la hoja {0}. En gris, los meses en que esa cuenta no corre.": "Cada célula soma a aba {0}. Em cinza, os meses em que essa conta não vale.",
+  "Total año": "Total do ano", "Promedio": "Média", "sí": "sim", "no": "não",
+  "mes,categoria,cuenta,monto,pagado,nota,extraordinario,detalle_extraordinario": "mes,categoria,conta,valor,pago,nota,extraordinario,detalhe_extraordinario",
+  "Cobro recibido": "Pagamento recebido", "finanxe-datos-{0}.csv": "finanxe-dados-{0}.csv", "Archivo guardado en Descargas": "Arquivo salvo em Downloads",
+  // the Excel export: sheet names, column headers and labels
+  "Movimientos": "Movimentos", "Gasto": "Gasto", "Pagada": "Paga", "Por pagar": "A pagar", "No aplica": "Não se aplica",
+  "Año": "Ano", "Tipo": "Tipo", "Monto": "Valor", "Estado": "Situação", "Nota": "Nota", "Cobrado": "Recebido", "Pagos": "Pagamentos",
+  "Pagadas": "Pagas", "Cuentas": "Contas", "TUS CUENTAS": "SUAS CONTAS",
+  "{0}. Descargado el {1} desde Finanxe. Lo azul son tus datos (hoja {2}); lo negro se calcula.": "{0}. Baixado em {1} do Finanxe. Em azul, seus dados (aba {2}); em preto, o que é calculado.",
+  "Ingreso total": "Receita total", "Pagado en total": "Total pago", "Ahorrado en total": "Total guardado", "Pagos, promedio al mes": "Pagamentos, média por mês",
+  "POR AÑO": "POR ANO", "GASTO POR CATEGORÍA": "GASTO POR CATEGORIA",
+  "Si cambias un monto en {0}, todo se vuelve a calcular.": "Se você mudar um valor em {0}, tudo é recalculado.",
+  "Aún no hay nada anotado para descargar.": "Ainda não há nada anotado para baixar.",
+  "finanxe-cuentas-{0}.xlsx": "finanxe-contas-{0}.xlsx", "Cuentas de Finanxe": "Contas do Finanxe",
+  "Mis cuentas": "Minhas contas", "Toca una cuenta para cambiarla o dejar de pagarla.": "Toque em uma conta para mudar ou parar de pagar.",
+  "ahorro": "poupança", "meta {0}": "meta {0}", "una vez al año, en {0}": "uma vez por ano, em {0}", "todos los meses": "todo mês",
+  "comisión de {0}": "tarifa de {0}",
+  "Cuentas que ya no pagas ({0})": "Contas que você não paga mais ({0})", "hasta {0}": "até {0}",
+  "Mismo mes": "Mesmo mês", "Mes vencido": "Mês vencido", "Ingresos": "Receitas", "Mensual": "Mensal", "Quincenal": "Quinzenal",
+  "Mes vencido: la cuenta de diciembre la pagas en enero, y el aviso llega en enero.": "Mês vencido: a conta de dezembro você paga em janeiro, e o aviso chega em janeiro.",
+  "Quincenal: anotas los dos pagos y se suman.": "Quinzenal: você anota os dois pagamentos e eles são somados.",
+  "Tus datos en Excel, con gráfico y resúmenes, o en CSV. ¿Llevas tus cuentas en otra hoja? Descarga una para llenar e importar.": "Seus dados em Excel, com gráfico e resumos, ou em CSV. Anota suas contas em outra planilha? Baixe uma para preencher e importar.",
+  "Cuándo pagas": "Quando você paga", "Instalar en la pantalla de inicio": "Instalar na tela de início",
+  "Así se abre como una app, tus datos quedan más seguros y, después de abrirla una vez, funciona sin internet.": "Assim abre como um app, seus dados ficam mais seguros e, depois de aberto uma vez, funciona sem internet.",
+  "Instalar ahora": "Instalar agora", "Ver cómo instalar": "Ver como instalar",
+  "Privacidad": "Privacidade",
+  "Finanxe no tiene cuentas de usuario ni servidor: lo que anotas queda <b>solo en este dispositivo</b> y nunca se envía a internet. Por eso es importante guardar copias.": "O Finanxe não tem cadastro de usuários nem servidor: o que você anota fica <b>só neste dispositivo</b> e nunca é enviado pela internet. Por isso é importante salvar cópias.",
+  "Tu nombre": "Seu nome", "Borrar todo": "Apagar tudo",
+  "Elimina todos los datos de este dispositivo. Guarda una copia antes.": "Apaga todos os dados deste dispositivo. Salve uma cópia antes.",
+  "Borrar todos mis datos": "Apagar todos os meus dados",
+  "¿Borrar TODOS tus datos de este dispositivo? No se puede deshacer.": "Apagar TODOS os seus dados deste dispositivo? Não dá para desfazer.",
+  "BORRAR": "APAGAR", "Para confirmar escribe {0}": "Para confirmar, escreva {0}", "No se borró nada": "Nada foi apagado",
+
+  // ---- bill form
+  "Cambiar cuenta": "Mudar conta", "Nueva cuenta": "Nova conta", "Ej.: Estacionamiento": "Ex.: Estacionamento",
+  "¿Cada cuánto se paga?": "Com que frequência você paga?", "Todos los meses": "Todo mês", "Una vez al año": "Uma vez por ano", "¿En qué mes?": "Em que mês?",
+  "¿Desde qué mes la pagas?": "Desde que mês você paga?",
+  "Aparece en ese mes y en los siguientes. Para anotar meses más atrás, usa \"‹\" en el mes.": "Aparece nesse mês e nos seguintes. Para anotar meses mais antigos, use \"‹\" no mês.",
+  "¿Qué día vence? (opcional)": "Que dia vence? (opcional)", "No sé / no importa": "Não sei / não importa", "Día {0}": "Dia {0}",
+  "Lo pago yo": "Eu pago", "Se paga solo (débito automático)": "Débito automático",
+  "Con el día, el mes te avisa \"vence en 3 días\" o \"venció\". Si se paga solo, no te avisa.": "Com o dia, o mês avisa \"vence em 3 dias\" ou \"venceu\". Se for débito automático, não avisa.",
+  "¿Es un ahorro?": "É uma poupança?", "No, es un gasto": "Não, é um gasto", "Sí, es ahorro": "Sim, é poupança",
+  "El ahorro no se suma a tus gastos.": "A poupança não entra nos seus gastos.",
+  "¿Para qué ahorras? Meta total (opcional)": "Para que você está poupando? Meta total (opcional)",
+  "Ej.: {0} para vacaciones": "Ex.: {0} para as férias", "Para cuándo": "Para quando", "Sin fecha": "Sem data",
+  "Ya tengo {0}": "Já tenho {0}", "Ya tengo ahorrado": "Já tenho guardado",
+  "Con meta y fecha, Finanxe te dice cuánto apartar al mes para llegar. \"Ya tengo\" es lo que tenías ahorrado antes.": "Com meta e data, o Finanxe diz quanto separar por mês para chegar lá. \"Já tenho\" é o que você tinha guardado antes.",
+  "Meta de ahorro al mes (opcional)": "Meta de poupança por mês (opcional)",
+  "¿Desde qué banco la pagas?": "Por qual banco você paga?", "(principal)": "(principal)",
+  "Ya no la pago": "Não pago mais", "La volví a pagar": "Voltei a pagar",
+  "\"Ya no la pago\" la quita de los próximos meses, pero guarda lo que ya anotaste.": "\"Não pago mais\" tira a conta dos próximos meses, mas mantém o que você já anotou.",
+  "Escribe el nombre de la cuenta": "Escreva o nome da conta",
+  "Tu registro empieza en {0}: para ir más atrás usa \"‹\" en el mes y \"Agregar mes\"": "Suas anotações começam em {0}: para voltar mais, use \"‹\" no mês e \"Adicionar mês\"",
+  "Tiene pagos anotados desde {0}: elige ese mes o uno anterior": "Há pagamentos anotados desde {0}: escolha esse mês ou um anterior",
+  "Dejó de pagarse en {0}: elige un mes anterior": "Deixou de ser paga em {0}: escolha um mês anterior",
+  "Cuenta actualizada": "Conta atualizada", "Cuenta agregada": "Conta adicionada", "Cuenta agregada desde {0}": "Conta adicionada a partir de {0}",
+  "¿Ya no pagas \"{0}\"? Dejará de aparecer desde el próximo mes.": "Não paga mais \"{0}\"? Vai deixar de aparecer a partir do próximo mês.",
+  "Cuenta activa otra vez": "Conta ativa de novo",
+
+  // ---- install
+  "Instalar Finanxe": "Instalar o Finanxe",
+  "Software libre (AGPL-3.0)": "Software livre (AGPL-3.0)",
+  "Privacidad y términos": "Privacidade e termos",
+  "Código fuente": "Código-fonte",
+  "Instalada. Desde ahora abre Finanxe con su ícono.": "Instalado. A partir de agora, abra o Finanxe pelo ícone.",
+  "<li>Toca el botón <b>Compartir</b>: el cuadrado con una flecha hacia arriba ⬆️. Si no lo ves, toca primero <b>···</b></li><li>Busca y toca <b>\"Agregar a inicio\"</b>. Si aparece <b>\"Abrir como app web\"</b>, déjalo activado.</li><li>Toca <b>Agregar</b>.</li><li>Cierra esta página y abre Finanxe con su ícono.</li>": "<li>Toque no botão <b>Compartilhar</b>: o quadrado com uma seta para cima ⬆️. Se não aparecer, toque primeiro em <b>···</b></li><li>Procure e toque em <b>\"Adicionar à Tela de Início\"</b>. Se aparecer <b>\"Abrir como app web\"</b>, deixe ativado.</li><li>Toque em <b>Adicionar</b>.</li><li>Feche esta página e abra o Finanxe pelo ícone.</li>",
+  "<li>En la barra de arriba, abre el menú <b>Archivo</b>.</li><li>Elige <b>\"Agregar al Dock\"</b> y confirma.</li><li>Abre Finanxe desde su ícono en el Dock.</li>": "<li>Na barra de cima, abra o menu <b>Arquivo</b>.</li><li>Escolha <b>\"Adicionar ao Dock\"</b> e confirme.</li><li>Abra o Finanxe pelo ícone no Dock.</li>",
+  "<li>Toca el menú <b>⋮</b> del navegador (arriba a la derecha).</li><li>Toca <b>\"Instalar app\"</b> o <b>\"Agregar a pantalla principal\"</b>.</li><li>Confirma. Desde ahora abre Finanxe con su ícono.</li>": "<li>Toque no menu <b>⋮</b> do navegador (no alto, à direita).</li><li>Toque em <b>\"Instalar app\"</b> ou <b>\"Adicionar à tela inicial\"</b>.</li><li>Confirme. A partir de agora, abra o Finanxe pelo ícone.</li>",
+  "Se abre con su ícono, como cualquier app.": "Abre pelo ícone, como qualquer app.",
+  "Después de abrirla una vez, funciona sin internet.": "Depois de aberto uma vez, funciona sem internet.",
+  "Tus datos quedan a salvo: si solo usas el navegador, el iPad puede borrarlos cuando pasan días sin abrirla.": "Seus dados ficam a salvo: se você usar só o navegador, o iPad pode apagá-los depois de dias sem abrir.",
+  "Tus datos quedan a salvo: si solo usas el navegador, el iPhone puede borrarlos cuando pasan días sin abrirla.": "Seus dados ficam a salvo: se você usar só o navegador, o iPhone pode apagá-los depois de dias sem abrir.",
+  "Tus datos quedan más protegidos.": "Seus dados ficam mais protegidos.",
+  "Antes de empezar, instala la app": "Antes de começar, instale o app",
+  "<b>Hazlo antes de empezar:</b> lo que anotes aquí en el navegador no aparece en la app instalada.": "<b>Faça isso antes de começar:</b> o que você anotar aqui no navegador não aparece no app instalado.",
+  "Instalar": "Instalar",
+  "Ahora no, seguir aquí": "Agora não, continuar aqui",
+
+  // ---- spreadsheet
+  "Ingreso del mes": "Receita do mês", "(ingreso)": "(receita)", "Cuenta": "Conta", "Categoría": "Categoria",
+  "Descarga una hoja de cálculo con tus cuentas en filas y los meses en columnas, llénala en Excel, Numbers o Google Sheets y vuelve a importarla aquí. Sirve para pasar tu historia desde otra hoja de cálculo.": "Baixe uma planilha com suas contas em linhas e os meses em colunas, preencha no Excel, Numbers ou Google Sheets e importe de volta aqui. Serve para trazer seu histórico de outra planilha.",
+  "Meses": "Meses", "Cuentas (toca para quitar o sumar)": "Contas (toque para tirar ou incluir)",
+  "¿Incluir el ingreso de cada mes?": "Incluir a receita de cada mês?", "Descargar hoja de cálculo": "Baixar planilha", "Cómo llenarla": "Como preencher",
+  "<li>Escribe el monto pagado en cada mes (con o sin {0} y puntos). Lo que ya tenías anotado viene lleno.</li>\n      <li>Vacío = no se toca. <b>0</b> = \"no aplica este mes\".</li>\n      <li>Los meses pasados quedan como <b>pagados</b>; el mes en curso y los siguientes, solo anotados.</li>\n      <li>Puedes agregar filas con cuentas nuevas (nombre y categoría) o columnas de otros meses.</li>\n      <li>Guárdala como <b>CSV</b> (en Excel: Guardar como → CSV; en Numbers: Exportar → CSV).</li>":
+    "<li>Escreva o valor pago em cada mês (com ou sem {0} e pontos). O que você já tinha anotado vem preenchido.</li>\n      <li>Vazio = não muda. <b>0</b> = \"não se aplica neste mês\".</li>\n      <li>Os meses passados ficam como <b>pagos</b>; o mês atual e os seguintes, só anotados.</li>\n      <li>Você pode adicionar linhas com contas novas (nome e categoria) ou colunas de outros meses.</li>\n      <li>Salve como <b>CSV</b> (no Excel: Salvar como → CSV; no Numbers: Exportar → CSV).</li>",
+  "Importar una hoja de cálculo llena": "Importar uma planilha preenchida",
+  "finanxe-planilla-{0}-a-{1}.csv": "finanxe-planilha-{0}-a-{1}.csv", "Hoja de cálculo de Finanxe": "Planilha do Finanxe", "Hoja de cálculo guardada en Descargas": "Planilha salva em Downloads",
+  "La hoja de cálculo está vacía": "A planilha está vazia",
+  "No encontré columnas de meses (ej: \"{0}\")": "Não encontrei colunas de meses (ex.: \"{0}\")",
+  "La hoja de cálculo es muy grande": "A planilha é grande demais", "No pude leer la hoja de cálculo": "Não consegui ler a planilha",
+  "La hoja de cálculo no trae montos nuevos": "A planilha não traz valores novos", "Importar hoja de cálculo": "Importar planilha",
+  "Encontré <b>1 monto</b> entre {0} y {1}.": "Encontrei <b>1 valor</b> entre {0} e {1}.",
+  "Encontré <b>{0} montos</b> entre {1} y {2}.": "Encontrei <b>{0} valores</b> entre {1} e {2}.",
+  "{0} montos de cuentas": "{0} valores de contas", "(los meses pasados quedan como pagados)": "(os meses passados ficam como pagos)",
+  "{0} montos de ingreso": "{0} valores de receita", "Cuentas nuevas: <b>{0}</b>": "Contas novas: <b>{0}</b>",
+  "<b>1 monto ya anotado cambia</b> por el de la hoja de cálculo": "<b>1 valor já anotado muda</b> para o da planilha",
+  "<b>{0} montos ya anotados cambian</b> por el de la hoja de cálculo": "<b>{0} valores já anotados mudam</b> para o da planilha",
+  "1 monto no se usa: cuentas anuales fuera de su mes, o después de que dejaste de pagarlas": "1 valor não é usado: contas anuais fora do seu mês, ou depois que você parou de pagar",
+  "{0} montos no se usan: cuentas anuales fuera de su mes, o después de que dejaste de pagarlas": "{0} valores não são usados: contas anuais fora do seu mês, ou depois que você parou de pagar",
+  "Consejo: guarda una copia antes, por si quieres volver atrás.": "Dica: salve uma cópia antes, caso queira voltar atrás.",
+  "Importar": "Importar", "Listo: 1 monto importado": "Pronto: 1 valor importado", "Listo: {0} montos importados": "Pronto: {0} valores importados",
+
+  // ---- names only screen readers say
+  "¿Cómo se paga?": "Como é pago?",
+  "¿En qué ahorro?": "Em qual poupança?",
+  "Desde el mes": "Do mês",
+  "Hasta el mes": "Até o mês",
+
+  // ---- backup
+  "finanxe-copia-{0}.json": "finanxe-copia-{0}.json", "Copia de Finanxe": "Cópia do Finanxe",
+  "Ese archivo no es una copia de Finanxe": "Esse arquivo não é uma cópia do Finanxe", "sin fecha": "sem data",
+  "¿Reemplazar los datos de este dispositivo por la copia del {0}? Lo que no esté en la copia se pierde.": "Substituir os dados deste dispositivo pela cópia de {0}? O que não estiver na cópia será perdido.",
+  "Copia abierta ✓": "Cópia aberta ✓",
+  "Copia abierta. Registros dañados que no se cargaron: {0}": "Cópia aberta. Registros danificados que não foram carregados: {0}",
+  "Esta copia es de una versión más nueva de Finanxe: actualiza la app y ábrela otra vez.": "Esta cópia é de uma versão mais nova do Finanxe: atualize o app e abra de novo.",
+  "los datos son de una versión más nueva de Finanxe": "os dados são de uma versão mais nova do Finanxe",
+  "En iPhone y iPad, la app instalada empieza vacía: no ve lo que anotaste aquí en el navegador. Guarda una copia, instala Finanxe y abre la copia en la app.": "No iPhone e no iPad, o app instalado começa vazio: ele não vê o que você anotou aqui no navegador. Salve uma cópia, instale o Finanxe e abra a cópia no app.",
+  "<b>Antes de instalar, guarda una copia.</b> La app instalada empieza vacía: ahí toca \"Ya tengo una copia guardada\" y ábrela.": "<b>Antes de instalar, salve uma cópia.</b> O app instalado começa vazio: nele, toque em \"Já tenho uma cópia salva\" e abra o arquivo.",
+  "¿Ya usabas Finanxe en el navegador? Abre aquí la copia que guardaste.": "Já usava o Finanxe no navegador? Abra aqui a cópia que você salvou.",
+  "✓ El navegador protege tus datos: no los borrará por falta de espacio.": "✓ O navegador protege seus dados: não vai apagá-los por falta de espaço.",
+  "⚠ El navegador aún no protege tus datos: podría borrarlos si le falta espacio. Guarda copias seguido.": "⚠ O navegador ainda não protege seus dados: pode apagá-los se faltar espaço. Salve cópias com frequência.",
+  "⚠ El navegador aún no protege tus datos: podría borrarlos si le falta espacio o pasan semanas sin abrir Finanxe. Instálala en la pantalla de inicio y guarda copias seguido.": "⚠ O navegador ainda não protege seus dados: pode apagá-los se faltar espaço ou se passarem semanas sem abrir o Finanxe. Instale na tela de início e salve cópias com frequência.",
+  "Contraseña (opcional)": "Senha (opcional)",
+  "Lo que anotas vive <b>solo en este dispositivo</b>. Si se pierde, se rompe o se borra, solo una copia te lo devuelve.": "O que você anota fica <b>só neste dispositivo</b>. Se ele for perdido, quebrar ou for apagado, só uma cópia traz tudo de volta.",
+  "<b>Más → Guardar copia</b> crea un archivo con todo.": "<b>Mais → Salvar cópia</b> cria um arquivo com tudo.",
+  "Guárdalo <b>fuera de este dispositivo</b>: Drive, iCloud, WhatsApp o correo.": "Guarde <b>fora deste dispositivo</b>: Drive, iCloud, WhatsApp ou e-mail.",
+  "Si quieres, ponle <b>contraseña</b>: nadie más podrá abrirlo. Si la olvidas, tú tampoco.": "Se quiser, coloque uma <b>senha</b>: ninguém mais poderá abrir. Se você esquecer, nem você.",
+  "Se crea un archivo con todos tus datos. Guárdalo <b>fuera de este dispositivo</b> (Drive, iCloud, WhatsApp o correo): si lo pierdes o se borra, con ese archivo recuperas todo.": "Será criado um arquivo com todos os seus dados. Guarde <b>fora deste dispositivo</b> (Drive, iCloud, WhatsApp ou e-mail): se você perder o aparelho ou ele for apagado, esse arquivo recupera tudo.",
+  "Con contraseña, nadie más puede abrir el archivo aunque lo encuentre en tu correo o en la nube. Sin ella, cualquiera que tenga el archivo puede ver tus cuentas.": "Com senha, ninguém mais pode abrir o arquivo, mesmo que o encontre no seu e-mail ou na nuvem. Sem ela, qualquer pessoa que tenha o arquivo pode ver suas contas.", "Repite la contraseña": "Repita a senha",
+  "Anótala en un lugar seguro: si la olvidas, nadie puede abrir esta copia, ni siquiera tú.": "Anote em um lugar seguro: se você esquecer, ninguém pode abrir esta cópia, nem mesmo você.",
+  "Proteger y guardar": "Proteger e salvar", "Usa una contraseña de al menos 8 caracteres": "Use uma senha de pelo menos 8 caracteres",
+  "Las contraseñas no coinciden": "As senhas não coincidem", "Protegiendo…": "Protegendo…",
+  "No se pudo proteger la copia": "Não foi possível proteger a cópia", "Guardar archivo": "Salvar arquivo", "Copia protegida lista ✓": "Cópia protegida pronta ✓",
+  "Copia protegida": "Cópia protegida", "Esta copia tiene contraseña. Escríbela para abrirla.": "Esta cópia tem senha. Escreva para abrir.",
+  "Contraseña": "Senha", "Abrir copia": "Abrir cópia", "Abriendo…": "Abrindo…", "Contraseña incorrecta": "Senha incorreta",
+  // account icon names (the ones not translated above)
+  "Edificio": "Prédio", "TV": "TV", "Suscripciones": "Assinaturas", "Teléfono": "Telefone", "Limpieza": "Limpeza",
+  "Reparaciones": "Consertos", "Combustible": "Combustível", "Autopista": "Rodovia", "Vehículo": "Veículo", "Estacionamiento": "Estacionamento",
+  "Banco": "Banco", "Tarjeta": "Cartão", "Créditos": "Créditos", "Seguros": "Seguros", "Impuestos y contribuciones": "Impostos e taxas",
+  "Recibos": "Recibos", "Colegio": "Escola", "Estudios": "Estudos", "Salud": "Saúde", "Medicamentos": "Medicamentos",
+  "Mascotas": "Animais de estimação", "Bebé": "Bebê", "Peluquería": "Cabeleireiro", "Ropa": "Roupa", "Comida": "Comida", "Café": "Café",
+  "Salidas y entretenimiento": "Passeios e lazer", "Viajes": "Viagens", "Regalos": "Presentes", "Donaciones": "Doações",
+  "Tiendas y casas comerciales": "Lojas", "Otro": "Outro",
+  // fixed amounts
+  "Llevas {0} de {1}": "Você já tem {0} de {1}", "la fecha pasó": "a data passou", "Meta {0}": "Meta {0}",
+  "monto fijo": "valor fixo", "¿El monto se repite cada mes?": "O valor se repete todo mês?", "No, cambia": "Não, muda",
+  "Sí, es fijo": "Sim, é fixo",
+  "Si es fijo (un seguro, un plan, un ahorro que te descuentan del sueldo), cada mes viene anotado con el último monto. Si cambia, solo corriges el monto.": "Se for fixo (um seguro, um plano, uma poupança descontada do salário), todo mês já vem anotado com o último valor. Se mudar, é só corrigir.",
+  // for next month
+  "para {0}": "para {0}", "¿Para cuándo es?": "Para quando é?", "Para este mes": "Para este mês", "Para el mes siguiente": "Para o próximo mês",
+  "Como el supermercado que compras a fin de mes para el mes que viene: se anota en el mes en que lo pagas, con una marca que dice para qué mes es.": "Como o supermercado que você compra no fim do mês para o mês que vem: é anotado no mês em que você paga, com uma marca que diz para qual mês é.",
+  // country and format
+  "País": "País",
+  "Otro país": "Outro país",
+  "Ajustar formato": "Ajustar formato",
+  "Símbolo": "Símbolo",
+  "Separadores": "Separadores",
+  "País cambiado": "País alterado",
+  "Así se verán tus montos y fechas: <b>{0}</b> · {1}": "Seus valores e datas ficarão assim: <b>{0}</b> · {1}",
+  "¿Cambiar el país a {0}? Tus montos no se convierten: cada uno mantiene su número y solo cambia cómo se escribe.": "Mudar o país para {0}? Seus valores não são convertidos: cada um mantém o número e só muda a forma de escrever.",
+  "Cambiarlo no convierte tus montos: cada uno mantiene su número y solo cambia cómo se escribe.": "Mudar o país não converte seus valores: cada um mantém o número e só muda a forma de escrever.",
+  "¿Tus montos llevan decimales?": "Seus valores têm centavos?",
+  "¿Quitar los decimales? Cada monto se redondea al número entero más cercano.": "Tirar os centavos? Cada valor é arredondado para o número inteiro mais próximo.",
+  // income in two halves (quincenas)
+  "1º {0}": "1º {0}", "2º {0}": "2º {0}", "1º ingreso": "1ª receita", "2º ingreso": "2ª receita",
+  "Como tus ingresos llegan dos veces al mes, anotas cada uno por separado (se cambia en <b>Más → Cuándo pagas</b>).": "Como suas receitas chegam duas vezes por mês, você anota cada uma em separado (mude em <b>Mais → Quando você paga</b>).",
+  "Si te lo descuentan del sueldo, anota como ingreso tu sueldo antes de ese descuento: así no se resta dos veces.": "Se for descontado do salário, anote como receita o salário antes desse desconto: assim não é subtraído duas vezes.",
+  // what's new
+  "El mes": "O mês",
+  "El año": "O ano",
+  "Año anterior": "Ano anterior",
+  "Año siguiente": "Próximo ano",
+  "<b>Resumen</b> ahora tiene dos vistas, el mes y el año, y cambias de mes o de año con las flechas.": "<b>Resumo</b> agora tem duas telas, o mês e o ano, e você muda de mês ou de ano com as setas.",
+  "<b>País e idioma</b>: elige tu país en <b>Más</b> y tus montos y fechas se escriben como ahí. La app también está en portugués.": "<b>País e idioma</b>: escolha o seu país em <b>Mais</b> e os valores e as datas são escritos como lá. O app também está em português.",
+  "casi igual que el mes pasado": "quase igual ao mês passado",
+  "Gastas {0} al mes en promedio": "Você gasta {0} por mês em média",
+  "En {0} gastaste {1} al mes en promedio": "Em {0} você gastou {1} por mês em média",
+  "Lo que gastaste cada mes de {0}. La línea punteada es tu promedio. Toca una barra para ver el monto.": "O que você gastou em cada mês de {0}. A linha pontilhada é a sua média. Toque em uma barra para ver o valor.",
+  "Lo que gastaste cada mes de {0}. La línea punteada es tu promedio, sin el mes en curso. Toca una barra para ver el monto.": "O que você gastou em cada mês de {0}. A linha pontilhada é a sua média, sem o mês atual. Toque em uma barra para ver o valor.",
+  "En qué se va más: {0} ({1}%)": "Para onde vai a maior parte: {0} ({1}%)",
+  "{0}: de todo tu ingreso en {1} meses.": "{0}: de toda a sua receita em {1} meses.",
+  "{0}: de tu ingreso de 1 mes.": "{0}: da sua receita de 1 mês.",
+  "Monto fijo: viene anotado cada mes": "Valor fixo: já vem anotado todo mês",
+  "Se paga este mes, es para {0}": "É pago neste mês, para {0}",
+  "Nuevo": "Novo",
+  "<b>Te quedarían</b>: mientras falte algo por anotar, lo que te queda ya lo descuenta. Por eso puede verse más bajo que antes.": "<b>Sobrariam</b>: enquanto faltar algo para anotar, o que sobra já desconta isso. Por isso pode parecer mais baixo do que antes.",
+  "<b>Por pagar</b>: las cuentas que te faltan van primero, y las pagadas, abajo.": "<b>A pagar</b>: as contas que faltam vêm primeiro, e as pagas, embaixo.",
+  "<b>Íconos nuevos</b> junto al nombre de una cuenta: monto fijo y para qué mes es. Tócalos y te dicen qué significan.": "<b>Ícones novos</b> ao lado do nome de uma conta: valor fixo e para qual mês é. Toque neles e eles dizem o que significam.",
+  "<b>Monedas</b>: además del peso chileno, puedes usar la moneda de cualquier país de habla hispana o el euro, con o sin decimales. Cámbiala en <b>Más</b>.": "<b>Moedas</b>: além do peso chileno, você pode usar a moeda de qualquer país de língua espanhola ou o euro, com ou sem decimais. Mude em <b>Mais</b>.",
+  "Novedades": "Novidades",
+  "<b>Quincenas</b>: si tus ingresos llegan dos veces al mes, actívalo en <b>Más</b> y anota cuánto llega en cada pago.": "<b>Quinzenas</b>: se suas receitas chegam duas vezes por mês, ative em <b>Mais</b> e anote quanto chega em cada pagamento.",
+
+  "<b>Para el mes siguiente</b>: marca lo que compras a fin de mes para el mes que viene, como el supermercado.": "<b>Para o próximo mês</b>: marque o que você compra no fim do mês para o mês que vem, como o supermercado.",
+  "<b>Más íconos</b> para tus cuentas: tiendas, seguros, créditos, impuestos, suscripciones y más. Al elegir uno, ves su nombre.": "<b>Mais ícones</b> para suas contas: lojas, seguros, créditos, impostos, assinaturas e mais. Ao escolher um, você vê o nome.",
+  "<b>Montos fijos</b>: marca una cuenta o un ahorro como fijo y cada mes viene anotado con el último monto. Si cambia, solo corriges el monto.": "<b>Valores fixos</b>: marque uma conta ou uma poupança como fixa e todo mês ela já vem anotada com o último valor. Se mudar, é só corrigir.",
 };

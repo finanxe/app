@@ -34,8 +34,11 @@ One JSON object, current format **2**. Names in the data are in English; texts t
   "exported_at": "2026-12-17T21:06:00.000Z",
   "due_next": 0,
   "halves": 0,
+  "country": "CL",
   "currency": "CLP",
   "decimals": 0,
+  "symbol": null,
+  "separators": null,
   "review_done": "2026-12",
   "budget": { "on": true, "need": 50, "want": 30, "save": 20 },
   "categories": [], "accounts": [], "payments": [], "income": [],
@@ -48,11 +51,14 @@ One JSON object, current format **2**. Names in the data are in English; texts t
 | `app` | `"finanxe"` | Marks the file as a Finanxe backup. |
 | `format` | integer | Data format version (2). |
 | `owner_name` | string | Optional name shown in the header. |
-| `lang` | `"es"` / `"en"` / `null` | Screen language last used with this data. |
+| `lang` | `"es"` / `"en"` / `"pt"` / `null` | Screen language last used with this data. |
 | `created_at`, `modified_at`, `last_backup`, `exported_at` | ISO date-time or `null` | Housekeeping. `last_backup` drives the 30-day backup reminder. |
 | `due_next` | 0 / 1 | "When you pay": 1 = a month's bills are paid at month end or early next month (see [Due dates](#due-dates)). |
-| `currency` | ISO 4217 code | Currency of every amount: `ARS`, `BOB`, `CLP`, `COP`, `CRC`, `CUP`, `DOP`, `EUR`, `GTQ`, `HNL`, `MXN`, `NIO`, `PAB`, `PEN`, `PYG`, `UYU`, `VES`. Missing or unknown = `CLP`. |
-| `decimals` | 0 / 2 | Whether amounts have decimals (cents). Missing = the currency's default (0 for `ARS`, `CLP`, `COP`, `CRC`, `PYG`, `UYU`; 2 for the rest). Changing the currency or the decimals in More doesn't convert: each amount keeps its figure, so the stored numbers are multiplied by 100 when decimals are added, and divided by 100 and rounded when they're removed. |
+| `country` | ISO 3166-1 alpha-2 code / `"other"` | How amounts and dates are written, and the usual decimals. The Spanish-speaking countries, Brazil, the United States and the euro countries; `"other"` = any other one. Missing or unknown = taken from `currency` (Spain for the euro, the United States for the dollar), so the amounts look as they did before this field existed. |
+| `currency` | ISO 4217 code | The country's currency; it follows `country` (`XXX`, "no currency", with `"other"`). Kept so earlier versions can read the data. Missing or unknown, with no `country` = `CLP`. |
+| `symbol` | string / `null` | The person's own symbol, up to 5 characters. `null` = the country's. Always set with `"other"`. |
+| `separators` | `".,"` / `",."` / `" ,"` / `null` | The person's own thousands and decimal marks, in that order. `null` = the country's. Always set with `"other"`. |
+| `decimals` | 0 / 2 | Whether amounts have decimals (cents). Missing = the currency's default (0 for `ARS`, `CLP`, `COP`, `CRC`, `PYG`, `UYU`; 2 for the rest). Changing the country or the decimals in More doesn't convert: each amount keeps its figure, so the stored numbers are multiplied by 100 when decimals are added, and divided by 100 and rounded when they're removed. |
 | `halves` | 0 / 1 | 1 = the income comes twice a month (quincenas): it's entered as two payments, and the month's income is their sum. Missing = 0. |
 | `review_done` | `YYYY-MM` or `null` | Last month whose "How it went" card was closed. |
 | `budget` | object | The 50/30/20 rule: `on`, and the three percentages (they add up to 100). |

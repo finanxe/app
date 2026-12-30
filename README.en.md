@@ -11,7 +11,7 @@
   <img src="docs/badges/en/offline.svg" alt="offline: once opened">
   <img src="docs/badges/en/privacy.svg" alt="your data: only on your device">
   <img src="docs/badges/en/dependencies.svg" alt="dependencies: none">
-  <img src="docs/badges/en/languages.svg" alt="languages: Spanish · English">
+  <img src="docs/badges/en/languages.svg" alt="languages: Spanish · English · Portuguese">
   <img src="docs/badges/en/version.svg" alt="version: CalVer">
   <a href="LICENSE"><img src="docs/badges/en/license.svg" alt="license: AGPL-3.0-or-later"></a>
 </p>
@@ -73,8 +73,8 @@ Those are deliberate choices to keep it small and private.
   arrears (December's bill, in January).
 - **Savings:** savings accounts with a monthly target or a goal with a date ("set aside $74,000 a month until June").
 - **Month review:** how last month went, with a one-tap offer to save a little more.
-- **Summary:** this month vs last, the year in bars, where most of the money goes, and how much to set aside for
-  once-a-year payments.
+- **Summary:** two views. The month: against the previous one and with the 50/30/20 rule. The year: month by month in
+  bars, where most of the money goes, your savings, and how much to set aside for once-a-year payments.
 - **Loans:** what you lend, in installments or due on a set date: who owes what, who's late, and a reminder
   message to share on WhatsApp.
 - **Savings withdrawals:** if you take money out of savings, record it with the amount, date and reason. What you have
@@ -88,10 +88,11 @@ Those are deliberate choices to keep it small and private.
   and import it with a preview.
 - **Backups** to a file you keep (Drive, iCloud, WhatsApp, email), with a reminder every 30 days, optionally locked
   with a password. In Chrome and Edge on a computer you can choose a folder and the backup is saved straight into it.
-- **Spanish and English**, chosen on first launch and changeable any time; a short tour for first-time users.
-- **The currencies of Spanish-speaking countries and the euro**, each with its sign and written as in its country,
-  with or without decimals.
-- **What's new:** after an update, people already using the app see once what changed. New installs don't.
+- **Spanish, English and Portuguese** (Brazilian, with words that also read well in Portugal), chosen on first launch and changeable any time; a short tour for first-time users.
+- **Your country:** amounts and dates are written as they are there, in any of the app's languages. If you need something
+  else, adjust the symbol, the decimals and the separators.
+- **What's new:** a dot on **More** says there's something new, without interrupting. The last three stay there, in case
+  you want to see them again.
 
 ## Supported browsers
 
@@ -170,9 +171,9 @@ npx wrangler dev --port 8770
 | File | What it is |
 |---|---|
 | `index.html` | The page shell and its security policy. |
-| `legal/index.html` | Privacy policy and terms of use, in Spanish and English (`legal/#en`). |
+| `legal/index.html` | Privacy policy and terms of use, in Spanish, English (`legal/#en`) and Portuguese (`legal/#pt`). |
 | `check.js` | Runs first, in old JavaScript: shows a message on browsers that can't run the app. |
-| `i18n.js` | Languages: the English dictionary and helpers. Loaded before `app.js`. |
+| `i18n.js` | Languages: the English and Portuguese dictionaries and helpers. Loaded before `app.js`. |
 | `app.js` | The whole app: data, views, rules. |
 | `app.css` | Styles. |
 | `sw.js` | Service worker: offline use and updates. |
@@ -206,18 +207,19 @@ No browser or dependencies needed. Any app that reads Finanxe backups can run th
 `tests/check-storage.mjs` checks saving against a simulated database that fails on purpose: a canceled save doesn't block
 the next ones, a read error isn't taken for an empty app, and two windows don't erase each other's changes.
 
-`tests/check-app.mjs` checks a new day with the app open, the suggested savings in each currency, the Excel formulas, and
+`tests/check-app.mjs` checks a new day with the app open, the suggested savings and the format of each country, the Excel formulas, and
 backups that are damaged or from a newer version, and that every field has a name for screen readers.
 
 ### Translations
 
 On-screen texts are written in Spanish inside `app.js`, each one as `` T`…` ``. In Spanish they show as is; in English
-they're looked up in the `EN` dictionary in `i18n.js`, where `{0}`, `{1}`… stand for the `${…}` values in order. A
+and Portuguese they're looked up in the `EN` and `PT` dictionaries in `i18n.js`, where `{0}`, `{1}`… stand for the `${…}` values in order. A
 missing translation falls back to Spanish and is listed in `T_MISSING` (check it in the browser console). Texts typed
-by the person are never translated. The only exception is `check.js`, which carries its own two texts because it must
+by the person are never translated. The only exception is `check.js`, which carries its own texts because it must
 work where `i18n.js` can't run.
 
-To add a text: write it as `` T`…` `` in `app.js` and add its translation to `EN`.
+To add a text: write it as `` T`…` `` in `app.js` and add its translation to `EN` and `PT`. `tests/check-app.mjs` fails if
+one is missing.
 
 ## Deployment
 
@@ -257,7 +259,7 @@ goals, loans, transfers) are in [docs/data-format.md](docs/data-format.md).
 Bug reports and suggestions are welcome in [GitHub Issues](https://github.com/finanxe/app/issues). Please never
 attach a real backup or screenshots with real amounts: use the made-up sample in `tests/sample-backup.json`.
 
-Before opening a pull request, run the checks and the linter (see [Tests](#tests)) and add the English text of any new on-screen text
+Before opening a pull request, run the checks and the linter (see [Tests](#tests)) and add the English and Portuguese text of any new on-screen text
 to `i18n.js`. Contributions are accepted under the project's license (AGPL-3.0-or-later).
 
 ## Supporting Finanxe

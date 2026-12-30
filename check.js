@@ -3,7 +3,7 @@
 // can't run Finanxe can run this and say so, instead of showing a blank page.
 // Finanxe needs Chrome or Edge 92, Firefox 98 or Safari 15.4 (iOS/iPadOS 15.4) or newer: JavaScript from 2022
 // (Array.prototype.at, ??=, ?.), the <dialog> element, IndexedDB and Web Crypto.
-// Its two texts live here and not in i18n.js, because i18n.js may be what this browser can't run.
+// Its texts live here and not in i18n.js, because i18n.js may be what this browser can't run.
 (function () {
   "use strict";
   var w = window, ok;
@@ -19,18 +19,24 @@
   function lang() {
     var l = "";
     try { l = w.localStorage.getItem("fx-lang") || ""; } catch (e) {}
-    return (l || navigator.language || "").toLowerCase().indexOf("es") === 0 ? "es" : "en";
+    l = (l || navigator.language || "").toLowerCase().slice(0, 2);
+    return l === "es" || l === "pt" ? l : "en";
   }
   function show() {
     if (w.FX_UNSUPPORTED_SHOWN) return;
     w.FX_UNSUPPORTED_SHOWN = true;
-    var es = lang() === "es", ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-    var title = es ? "Este navegador no puede abrir Finanxe" : "This browser can't open Finanxe";
-    var lines = es
+    var l = lang(), ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+    var title = l === "es" ? "Este navegador no puede abrir Finanxe" : l === "pt" ? "Este navegador não consegue abrir o Finanxe" : "This browser can't open Finanxe";
+    var lines = l === "es"
       ? ["Finanxe necesita un navegador más nuevo.",
          ios ? "Actualiza tu iPhone o iPad a iOS 15.4 o más reciente: Configuración → General → Actualización de software."
              : "Actualiza tu navegador, o abre esta página en uno al día: Chrome, Edge, Firefox o Safari.",
          "No se borró nada: lo que ya tenías anotado sigue en este equipo."]
+      : l === "pt"
+      ? ["O Finanxe precisa de um navegador mais novo.",
+         ios ? "Atualize seu iPhone ou iPad para o iOS 15.4 ou mais recente: Ajustes → Geral → Atualização de Software."
+             : "Atualize seu navegador, ou abra esta página em um atualizado: Chrome, Edge, Firefox ou Safari.",
+         "Nada foi apagado: o que você já tinha anotado continua neste dispositivo."]
       : ["Finanxe needs a newer browser.",
          ios ? "Update your iPhone or iPad to iOS 15.4 or later: Settings → General → Software Update."
              : "Update your browser, or open this page in an up-to-date one: Chrome, Edge, Firefox or Safari.",

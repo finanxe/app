@@ -11,7 +11,7 @@
   <img src="docs/badges/offline.svg" alt="sin internet: tras abrirla una vez">
   <img src="docs/badges/privacy.svg" alt="tus datos: solo en tu equipo">
   <img src="docs/badges/dependencies.svg" alt="dependencias: ninguna">
-  <img src="docs/badges/languages.svg" alt="idiomas: español · inglés">
+  <img src="docs/badges/languages.svg" alt="idiomas: español · inglés · portugués">
   <img src="docs/badges/version.svg" alt="versión: CalVer">
   <a href="LICENSE"><img src="docs/badges/license.svg" alt="licencia: AGPL-3.0-or-later"></a>
 </p>
@@ -75,8 +75,8 @@ consejos financieros. Son decisiones a propósito, para que siga siendo pequeña
   pagan a mes vencido (la cuenta de diciembre, en enero).
 - **Ahorro:** cuentas de ahorro con monto mensual o una meta con fecha ("aparta $74.000 al mes hasta junio").
 - **Cierre de mes:** cómo te fue el mes pasado, con la opción de ahorrar un poco más con un toque.
-- **Resumen:** este mes contra el anterior, el año en barras, en qué se va más y cuánto apartar para los pagos de una
-  vez al año.
+- **Resumen:** dos vistas. El mes: contra el anterior y con la regla 50/30/20. El año: mes a mes en barras, en qué se va
+  más, tu ahorro y cuánto apartar para los pagos de una vez al año.
 - **Préstamos:** lo que prestas, en cuotas o para pagar en una fecha: quién debe cuánto, quién está atrasado y un
   mensaje de recordatorio para compartir por WhatsApp.
 - **Retiros del ahorro:** si sacas dinero de un ahorro, lo anotas con monto, fecha y para qué. Lo que llevas baja y la
@@ -90,11 +90,11 @@ consejos financieros. Son decisiones a propósito, para que siga siendo pequeña
   Google Sheets y la importas viendo antes qué cambia.
 - **Copias de seguridad** en un archivo que tú guardas (Drive, iCloud, WhatsApp, correo), con recordatorio cada 30 días
   y contraseña opcional. En Chrome y Edge del computador puedes elegir una carpeta y la copia se guarda ahí directo.
-- **Español e inglés**, se elige al abrirla la primera vez y se cambia cuando quieras; un recorrido corto para empezar.
-- **Monedas de los países de habla hispana y el euro**, cada una con su signo y como se escribe en su país, con o sin
-  decimales.
-- **Novedades:** después de una actualización, quien ya usaba la app ve una vez qué cambió. Quien recién la instala,
-  no.
+- **Español, inglés y portugués** (de Brasil, con palabras que también se entienden en Portugal), se elige al abrirla la primera vez y se cambia cuando quieras; un recorrido corto para empezar.
+- **Tu país:** los montos y las fechas se escriben como ahí, en cualquier idioma de la app. Si necesitas otra cosa,
+  ajustas el símbolo, los decimales y los separadores.
+- **Novedades:** un punto en **Más** avisa que hay algo nuevo, sin interrumpir. Ahí quedan las últimas tres, por si
+  quieres volver a verlas.
 
 ## Navegadores compatibles
 
@@ -177,9 +177,9 @@ npx wrangler dev --port 8770
 | Archivo | Qué es |
 |---|---|
 | `index.html` | La página base y su política de seguridad. |
-| `legal/index.html` | Política de privacidad y términos de uso, en español e inglés (`legal/#en`). |
+| `legal/index.html` | Política de privacidad y términos de uso, en español, inglés (`legal/#en`) y portugués (`legal/#pt`). |
 | `check.js` | Se ejecuta primero, en JavaScript antiguo: muestra un mensaje en navegadores que no pueden ejecutar la app. |
-| `i18n.js` | Idiomas: el diccionario en inglés y sus funciones. Se carga antes de `app.js`. |
+| `i18n.js` | Idiomas: los diccionarios en inglés y portugués y sus funciones. Se carga antes de `app.js`. |
 | `app.js` | Toda la app: datos, pantallas, reglas. |
 | `app.css` | Estilos. |
 | `sw.js` | Service worker: uso sin internet y actualizaciones. |
@@ -214,18 +214,19 @@ prueba sobre los mismos archivos.
 `tests/check-storage.mjs` prueba el guardado con una base de datos simulada que falla a propósito: un guardado cancelado no
 bloquea los siguientes, un error de lectura no se confunde con una app vacía y dos ventanas no se pisan los cambios.
 
-`tests/check-app.mjs` prueba el cambio de día con la app abierta, el ahorro sugerido en cada moneda, las fórmulas de Excel y las
+`tests/check-app.mjs` prueba el cambio de día con la app abierta, el ahorro sugerido y el formato de cada país, las fórmulas de Excel y las
 copias dañadas o de una versión más nueva, y que todos los campos tengan nombre para los lectores de pantalla.
 
 ### Traducciones
 
 Los textos de la pantalla están escritos en español dentro de `app.js`, cada uno como `` T`…` ``. En español se muestran
-tal cual; en inglés se buscan en el diccionario `EN` de `i18n.js`, donde `{0}`, `{1}`… son los valores `${…}` en orden.
+tal cual; en inglés y portugués se buscan en los diccionarios `EN` y `PT` de `i18n.js`, donde `{0}`, `{1}`… son los valores `${…}` en orden.
 Si falta una traducción se muestra en español y queda en `T_MISSING` (revísalo en la consola del navegador). Lo que
-escribe la persona nunca se traduce. La única excepción es `check.js`, que lleva sus dos textos porque debe funcionar
+escribe la persona nunca se traduce. La única excepción es `check.js`, que lleva sus propios textos porque debe funcionar
 donde `i18n.js` no puede.
 
-Para agregar un texto: escríbelo como `` T`…` `` en `app.js` y agrega su traducción en `EN`.
+Para agregar un texto: escríbelo como `` T`…` `` en `app.js` y agrega su traducción en `EN` y en `PT`. `tests/check-app.mjs` falla si
+falta en alguno.
 
 ## Publicación
 
@@ -266,7 +267,7 @@ Los reportes de errores y las sugerencias son bienvenidos en
 [GitHub Issues](https://github.com/finanxe/app/issues). Nunca adjuntes una copia real ni capturas con montos
 reales: usa el ejemplo inventado de `tests/sample-backup.json`.
 
-Antes de abrir un pull request, corre las pruebas y el linter (ver [Pruebas](#pruebas)) y agrega el inglés de cada texto nuevo en
+Antes de abrir un pull request, corre las pruebas y el linter (ver [Pruebas](#pruebas)) y agrega el inglés y el portugués de cada texto nuevo en
 `i18n.js`. Las contribuciones se aceptan bajo la licencia del proyecto (AGPL-3.0 o posterior).
 
 ## Apoyar Finanxe

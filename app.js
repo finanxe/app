@@ -4,7 +4,7 @@ window.FX_STARTED = true;  // check.js: this file was understood by the browser
 // Donations: a Mercado Pago payment link where the donor picks the amount. Empty = the card is not shown. Only a link:
 // the app sends nothing to Mercado Pago.
 const DONATE_URL = "https://link.mercadopago.cl/finanxe";
-const VERSION = "2026.12.29.4";  // written by .githooks/pre-commit: YEAR.MONTH.DAY.N (same as sw.js)
+const VERSION = "2026.12.30.1";  // written by .githooks/pre-commit: YEAR.MONTH.DAY.N (same as sw.js)
 const MONTHS = MONTH_NAMES[LANG];  // i18n.js
 const MONTHS3 = MONTHS.map(m => m.slice(0, 3));
 const $ = (s, el = document) => el.querySelector(s);
@@ -36,53 +36,90 @@ function focusPath(el) {
   return row ? [at + own, at + "button"] : [own];
 }
 const press = (b, on) => { b.classList.toggle("on", on); b.setAttribute("aria-pressed", !!on); };  // a choice that stays marked
-// ---- money. Each amount is a whole number in the smallest unit in use: cents when the person uses decimals
-// (D.decimals = 2), whole units otherwise (0). D.currency is the ISO code (missing = CLP without decimals). Every currency
-// is written the way its own country writes it (its locale), in either language: 1,234.50 in Mexico, 1.234,50 in
-// Spain. Chilean pesos without decimals keep the app's original format ($45.000, -$1.250).
-// dec: the default (decimals used day to day there) · step: a monthly savings suggestion is rounded up to this many
-// units · ex: a round example of a savings goal. US dollars ($, also Ecuador, El Salvador, Puerto Rico): later.
-const CURRENCIES = {
-  ARS: { loc: "es-AR", dec: 0, step: 100, ex: 1000000 }, BOB: { loc: "es-BO", dec: 2, step: 1, ex: 5000 },
-  CLP: { loc: "es-CL", dec: 0, step: 1000, ex: 600000 }, COP: { loc: "es-CO", dec: 0, step: 1000, ex: 3000000 },
-  CRC: { loc: "es-CR", dec: 0, step: 100, ex: 400000 }, CUP: { loc: "es-CU", dec: 2, step: 1, ex: 20000 },
-  DOP: { loc: "es-DO", dec: 2, step: 1, ex: 40000 }, EUR: { loc: "es-ES", dec: 2, step: 1, ex: 1500 },
-  GTQ: { loc: "es-GT", dec: 2, step: 1, ex: 6000 }, HNL: { loc: "es-HN", dec: 2, step: 1, ex: 20000 },
-  MXN: { loc: "es-MX", dec: 2, step: 1, ex: 15000 }, NIO: { loc: "es-NI", dec: 2, step: 1, ex: 25000 },
-  PAB: { loc: "es-PA", dec: 2, step: 1, ex: 800 }, PEN: { loc: "es-PE", dec: 2, step: 1, ex: 3000 },
-  PYG: { loc: "es-PY", dec: 0, step: 1000, ex: 5000000 }, UYU: { loc: "es-UY", dec: 0, step: 10, ex: 30000 },
-  VES: { loc: "es-VE", dec: 2, step: 1, ex: 30000 },
+// ---- money and dates. Each amount is a whole number in the smallest unit in use: cents when the person uses decimals
+// (D.decimals = 2), whole units otherwise (0). The person chooses a country (D.country), never a currency by name: the
+// country gives the symbol, the separators, the usual decimals and how a date is written ($45.000 and 30-12-2026 in Chile,
+// $1,234.50 in El Salvador, $1.234,50 in Ecuador), in any app language. D.symbol and D.separators are the person's own
+// choice over it (null = the country's). "other" is any country not listed: there both are always set.
+// The device's country, from its language (es-MX → MX). Many phones in Latin America are set to plain "es" or to the United
+// States' Spanish, so then the time zone decides (its main city is enough for a first guess). It's read here, never sent.
+const ZONE_REGION = { "America/Santiago": "CL", "America/Punta_Arenas": "CL", "America/Coyhaique": "CL", "Pacific/Easter": "CL",
+  "America/Guayaquil": "EC", "Pacific/Galapagos": "EC", "America/El_Salvador": "SV", "America/Puerto_Rico": "PR", "America/Sao_Paulo": "BR",
+  "America/Mexico_City": "MX", "America/Bogota": "CO", "America/Lima": "PE", "America/Argentina/Buenos_Aires": "AR", "America/Buenos_Aires": "AR",
+  "America/Caracas": "VE", "America/La_Paz": "BO", "America/Asuncion": "PY", "America/Montevideo": "UY", "America/Guatemala": "GT",
+  "America/Tegucigalpa": "HN", "America/Managua": "NI", "America/Costa_Rica": "CR", "America/Panama": "PA", "America/Santo_Domingo": "DO", "America/Havana": "CU" };
+const REGION = (() => {
+  const r = ((navigator.language || "").match(/-([a-z]{2})\b/i)?.[1] || "").toUpperCase();
+  if (r && r !== "US") return r;
+  try { return ZONE_REGION[new Intl.DateTimeFormat().resolvedOptions().timeZone] || r; } catch { return r; }
+})();
+// country: [currency, locale the browser knows its formats by]
+const COUNTRIES = {
+  AR: ["ARS", "es-AR"], BO: ["BOB", "es-BO"], BR: ["BRL", "pt-BR"], CL: ["CLP", "es-CL"], CO: ["COP", "es-CO"], CR: ["CRC", "es-CR"],
+  CU: ["CUP", "es-CU"], DO: ["DOP", "es-DO"], EC: ["USD", "es-EC"], GT: ["GTQ", "es-GT"], HN: ["HNL", "es-HN"], MX: ["MXN", "es-MX"],
+  NI: ["NIO", "es-NI"], PA: ["PAB", "es-PA"], PE: ["PEN", "es-PE"], PR: ["USD", "es-PR"], PY: ["PYG", "es-PY"], SV: ["USD", "es-SV"],
+  US: ["USD", "en-US"], UY: ["UYU", "es-UY"], VE: ["VES", "es-VE"],
+  AD: ["EUR", "ca-AD"], AT: ["EUR", "de-AT"], BE: ["EUR", "nl-BE"], BG: ["EUR", "bg-BG"], CY: ["EUR", "el-CY"], DE: ["EUR", "de-DE"],
+  EE: ["EUR", "et-EE"], ES: ["EUR", "es-ES"], FI: ["EUR", "fi-FI"], FR: ["EUR", "fr-FR"], GR: ["EUR", "el-GR"], HR: ["EUR", "hr-HR"],
+  IE: ["EUR", "en-IE"], IT: ["EUR", "it-IT"], LT: ["EUR", "lt-LT"], LU: ["EUR", "fr-LU"], LV: ["EUR", "lv-LV"], MT: ["EUR", "en-MT"],
+  NL: ["EUR", "nl-NL"], PT: ["EUR", "pt-PT"], SI: ["EUR", "sl-SI"], SK: ["EUR", "sk-SK"],
 };
-let pending = null;  // { currency, decimals } chosen in the welcome, before there is data
-const currency = () => CURRENCIES[D?.currency] ? D.currency : CURRENCIES[pending?.currency] ? pending.currency : "CLP";
-const decimals = () => [0, 2].includes(D ? D.decimals : pending?.decimals) ? (D ? D.decimals : pending.decimals) : CURRENCIES[currency()].dec;
+const OTHER = ["XXX", "en-GB"];  // XXX is ISO's code for "no currency"; day/month/year, as in most of the world
+const isCountry = c => Object.keys(COUNTRIES).includes(c);
+// dec: the default (decimals used day to day there) · step: a monthly savings suggestion is rounded up to this many
+// units · ex: a round example of a savings goal
+const CURRENCIES = {
+  ARS: { dec: 0, step: 100, ex: 1000000 }, BOB: { dec: 2, step: 1, ex: 5000 }, BRL: { dec: 2, step: 1, ex: 5000 },
+  CLP: { dec: 0, step: 1000, ex: 600000 }, COP: { dec: 0, step: 1000, ex: 3000000 }, CRC: { dec: 0, step: 100, ex: 400000 },
+  CUP: { dec: 2, step: 1, ex: 20000 }, DOP: { dec: 2, step: 1, ex: 40000 }, EUR: { dec: 2, step: 1, ex: 1500 },
+  GTQ: { dec: 2, step: 1, ex: 6000 }, HNL: { dec: 2, step: 1, ex: 20000 }, MXN: { dec: 2, step: 1, ex: 15000 },
+  NIO: { dec: 2, step: 1, ex: 25000 }, PAB: { dec: 2, step: 1, ex: 800 }, PEN: { dec: 2, step: 1, ex: 3000 },
+  PYG: { dec: 0, step: 1000, ex: 5000000 }, USD: { dec: 2, step: 1, ex: 1000 }, UYU: { dec: 0, step: 10, ex: 30000 },
+  VES: { dec: 2, step: 1, ex: 30000 }, XXX: { dec: 2, step: 1, ex: 1000 },
+};
+const SEPARATORS = [".,", ",.", " ,"];  // thousands, then decimals: 1.234,50 · 1,234.50 · 1 234,50
+let pending = null;  // { country, decimals, symbol, separators } chosen in the welcome, before there is data
+const prefs = () => D || pending || {};
+const country = () => prefs().country === "other" || isCountry(prefs().country) ? prefs().country : "CL";
+const place = () => COUNTRIES[country()] || OTHER;
+const currency = () => place()[0];
+const decimals = () => [0, 2].includes(prefs().decimals) ? prefs().decimals : CURRENCIES[currency()].dec;
 const unit = () => 10 ** decimals();  // smallest units in one whole unit (1 or 100)
 const fmtCache = {};
-// value in whole units (12.5), shown with `shown` decimals, in currency c
-function fmtIn(c, value, shown) {
-  if (c === "CLP" && !shown) { const n = Math.round(value); return (n < 0 ? "-$" : "$") + Math.abs(n).toLocaleString(LOCALE); }
-  const k = c + shown;
-  fmtCache[k] ||= new Intl.NumberFormat(CURRENCIES[c].loc, { style: "currency", currency: c, currencyDisplay: "narrowSymbol",
-    minimumFractionDigits: shown, maximumFractionDigits: shown });
-  return fmtCache[k].format(value);
+// "other" borrows the dollar's layout (£1,234.50): with XXX the browser would leave a space after the symbol
+const formatter = shown => fmtCache[country() + shown] ||= new Intl.NumberFormat(place()[1], { style: "currency", currency: country() === "other" ? "USD" : currency(),
+  currencyDisplay: "narrowSymbol", minimumFractionDigits: shown, maximumFractionDigits: shown });
+const partOf = type => formatter(2).formatToParts(1234567.5).find(p => p.type === type).value;
+const symbol = () => prefs().symbol || (country() === "other" ? "$" : partOf("currency"));
+const separators = () => prefs().separators || (partOf("group") + partOf("decimal")).replace(/\s/g, " ");
+// A symbol someone typed (or that came in a backup). It ends up on screen, in Excel and next to numbers that are read back,
+// so: no digits, commas, signs or anything with a meaning in HTML, and at most 5 characters.
+const cleanSymbol = s => { const t = [...toStr(s).replace(/[^\p{L}\p{Sc}./ ]/gu, "").trim()].slice(0, 5).join("").trim(); return /[^./ ]/.test(t) ? t : null; };
+// the pieces of an amount in order, with the person's own symbol and separators in place of the country's
+function amountParts(value, shown) {
+  const parts = formatter(shown).formatToParts(value), own = prefs(), [group, decimal] = separators();
+  const at = parts.findIndex(p => p.type === "currency"), glued = own.symbol && /[\p{L}.]$/u.test(own.symbol) && parts[at + 1]?.type === "integer";
+  return parts.map(p => ({ type: p.type, value: p.type === "currency" ? symbol() + (glued ? "\u00a0" : "")
+    : own.separators && p.type === "group" ? group.replace(" ", "\u00a0") : own.separators && p.type === "decimal" ? decimal : p.value }));
+}
+// value in whole units (12.5), shown with `shown` decimals; the minus always goes first (-$1.250)
+function fmt(value, shown) {
+  const own = prefs(), v = Math.abs(value);
+  return (value < 0 ? "-" : "") + (own.symbol || own.separators || country() === "other" ? amountParts(v, shown).map(p => p.value).join("") : formatter(shown).format(v));
 }
 // an amount kept in the smallest unit, as text; whole: without decimals (round figures like "of every 100")
-const money = (n, whole = false) => fmtIn(currency(), Math.round(n || 0) / unit(), whole ? 0 : decimals());
-const symbolOf = c => new Intl.NumberFormat(CURRENCIES[c].loc, { style: "currency", currency: c, currencyDisplay: "narrowSymbol" })
-  .formatToParts(1).find(p => p.type === "currency").value;
-// "Peso mexicano ($)": the name in the app's language, from the browser
-const currencyName = c => { try { const n = new Intl.DisplayNames([LANG], { type: "currency" }).of(c); return n[0].toUpperCase() + n.slice(1); } catch { return c; } };
-const currencyLabel = c => `${currencyName(c)} (${symbolOf(c)})`;
+const money = (n, whole = false) => fmt(Math.round(n || 0) / unit(), whole ? 0 : decimals());
+const countryName = c => { if (c === "other") return T`Otro país`; try { return new Intl.DisplayNames([LANG], { type: "region" }).of(c); } catch { return c; } };
 // the keyboard to show: digits only, or digits and a decimal mark
 const amtMode = () => decimals() ? "decimal" : "numeric";
-// an amount in a CSV cell: plain digits; with decimals, the decimal mark of the currency's country ("12,50" or "12.50")
-const decMark = () => new Intl.NumberFormat(CURRENCIES[currency()].loc).formatToParts(1.5).find(p => p.type === "decimal").value;
+// an amount in a CSV cell: plain digits; with decimals, the decimal mark in use ("12,50" or "12.50")
+const decMark = () => separators()[1];
 const csvAmt = v => v === "" || v == null ? "" : decimals() ? (v / 100).toFixed(2).replace(".", decMark()) : v;
 // What was typed, in the smallest unit: "45.000" → 45000; "12,5", "12.50" or "12,50 €" → 1250 cents. A comma or point
 // followed by one or two digits at the end is the decimal mark; any other one groups thousands ("45.000", "1,234").
 // Without decimals, a decimal part is rounded ("63.47" → 63), never read as more digits (6347).
 const parseAmt = s => {
-  const t = String(s ?? "").replace(/[^\d.,]/g, "");
+  const t = String(s ?? "").replace(/[\p{L}/][.,]+/gu, "").replace(/[^\d.,]/g, "");  // first the symbols with a point: "B/. 12"
   if (!/\d/.test(t)) return null;
   const m = t.match(/^(.*?)[.,](\d{1,2})$/);
   const whole = parseInt((m ? m[1] : t).replace(/\D/g, "") || "0", 10), cents = m ? parseInt(m[2].padEnd(2, "0"), 10) : 0;
@@ -100,11 +137,13 @@ function readToday() {
   todayISO = `${thisYm}-${pad2(now.getDate())}`;
 }
 readToday();
-const dateCL = f => f.split("-").reverse().join("-");
+// a day (YYYY-MM-DD) as the country writes it: 30-12-2026 in Chile, 12/30/2026 in the United States.
+// Panama: day first, as the app always wrote it there (the browser's data says month first).
+const dateIn = f => new Intl.DateTimeFormat(country() === "PA" ? "es" : place()[1], { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" }).format(Date.parse(f));
 const pct = (a, b) => b ? (a - b) / b * 100 : null;
-// a month name inside a sentence: lowercase in Spanish ("en marzo"), capitalized in English ("in March")
-const monIn = i => LANG === "es" ? MONTHS[i].toLowerCase() : MONTHS[i];
-const ymIn = ym => LANG === "es" ? ymLabel(ym).toLowerCase() : ymLabel(ym);
+// a month name inside a sentence: lowercase in Spanish and Portuguese ("en marzo"), capitalized in English ("in March")
+const monIn = i => LANG === "en" ? MONTHS[i] : MONTHS[i].toLowerCase();
+const ymIn = ym => LANG === "en" ? ymLabel(ym) : ymLabel(ym).toLowerCase();
 
 // An open <dialog> sits in the browser's top layer, above any z-index: the message goes inside it to stay visible.
 function toast(msg) { const t = $("#toast"); ($("dialog.sheet[open]") || document.body).append(t); t.textContent = msg; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), Math.max(2600, msg.length * 55)); }  // longer messages stay longer
@@ -215,10 +254,11 @@ const emptyData = () => ({
     .map(([name, bucket], i) => ({ id: i + 1, name, sort: i + 1, bucket })),
   accounts: [], payments: [], income: [], purchases: [], repayments: [], banks: [], transfers: [], withdrawals: [],
   budget: { on: false, need: 50, want: 30, save: 20 },
-  due_next: 0, halves: 0, review_done: null, lang: LANG, currency: currency(), decimals: decimals(),
+  due_next: 0, halves: 0, review_done: null, lang: LANG, country: country(), currency: currency(), decimals: decimals(),
+  symbol: prefs().symbol || null, separators: prefs().separators || null,
 });
 const nextId = arr => arr.reduce((m, x) => Math.max(m, x.id), 0) + 1;
-// a category by name; the default ones match in either language ("Ahorro" finds "Savings"), so switching language
+// a category by name; the default ones match in any language ("Ahorro" finds "Savings"), so switching language
 // doesn't duplicate them. A new one takes the name in the current language.
 function catId(name) {
   const names = catNames(name);
@@ -272,10 +312,10 @@ function incomeFor(ym) {
   const prev = D.income.filter(i => i.ym < ym).sort((a, b) => b.ym.localeCompare(a.ym))[0];
   return { amount: prev ? prev.amount : 0, set: false, first: prev?.first ?? null };
 }
-// Changing the currency or the decimals doesn't convert: each amount keeps its figure (45.000 stays 45.000) with the new
-// sign, so it moves to the new smallest unit (× 100 when decimals are added, ÷ 100 and rounded when they're removed).
-function setCurrency(c, dec) {
-  const f = 10 ** (dec - decimals()), k = v => v == null ? v : Math.round(v * f);
+// Changing the country or the format doesn't convert: each amount keeps its figure (45.000 stays 45.000) and is written the
+// new way, so it moves to the new smallest unit (× 100 when decimals are added, ÷ 100 and rounded when they're removed).
+function setFormat(change) {
+  const f = 10 ** ((change.decimals ?? decimals()) - decimals()), k = v => v == null ? v : Math.round(v * f);
   if (f !== 1) {
     for (const p of D.payments) { p.amount = k(p.amount); p.extra = k(p.extra); }
     for (const a of D.accounts) { a.default_amount = k(a.default_amount); a.goal_total = k(a.goal_total); a.goal_base = k(a.goal_base); }
@@ -284,23 +324,61 @@ function setCurrency(c, dec) {
     for (const x of [...D.repayments, ...D.transfers, ...D.withdrawals]) x.amount = k(x.amount);
     for (const b of D.banks) b.fee = k(b.fee);
   }
-  D.currency = c; D.decimals = dec;
+  Object.assign(D, change);
+  D.currency = currency();
 }
-// A first guess for the welcome, from the device's language and country (es-MX → Mexican pesos); Chilean pesos otherwise
-const REGION_CURRENCY = { AR: "ARS", BO: "BOB", CL: "CLP", CO: "COP", CR: "CRC", CU: "CUP", DO: "DOP", GT: "GTQ", HN: "HNL", MX: "MXN",
-  NI: "NIO", PA: "PAB", PE: "PEN", PY: "PYG", UY: "UYU", VE: "VES" };
-const EURO_REGIONS = /^(ES|PT|FR|DE|IT|NL|BE|AT|IE|FI|GR|LU|SK|SI|EE|LV|LT|MT|CY|HR|AD)$/;
-function guessCurrency() {
-  const l = navigator.language || "", r = (l.match(/-([a-z]{2})\b/i)?.[1] || "").toUpperCase();
-  return REGION_CURRENCY[r] || (EURO_REGIONS.test(r) || /^(ca|eu|gl)\b/i.test(l) ? "EUR" : "CLP");
+// the format a country brings. "other" starts with the one in use, to change from there
+const formatOf = c => c === "other" ? { country: c, symbol: symbol(), separators: SEPARATORS.includes(separators()) ? separators() : ",.", decimals: decimals() }
+  : { country: c, symbol: null, separators: null, decimals: CURRENCIES[COUNTRIES[c][0]].dec };
+// A first guess for the welcome: the device's country. If it says none, from its language: Chile in Spanish, Brazil in
+// Portuguese, the United States in any other.
+function guessCountry() {
+  const l = navigator.language || "";
+  if (/^(ca|eu|gl)\b/i.test(l) && !isCountry(REGION)) return "ES";
+  return isCountry(REGION) ? REGION : REGION ? "other" : /^es\b/i.test(l) ? "CL" : /^pt\b/i.test(l) ? "BR" : "US";
 }
-// the currency picker and the decimals choice, with an example of each so it's chosen by sight; label: off where the
-// card's title already says "Moneda"
-const currencyFields = (c, dec, label = true) => `<div class="field">${label ? `<label for="cur">${T`Moneda`}</label>` : ""}<select id="cur" aria-label="${T`Moneda`}">${Object.keys(CURRENCIES)
-    .map(k => [k, currencyLabel(k)]).sort((a, b) => a[1].localeCompare(b[1], LANG))
-    .map(([k, l]) => `<option value="${k}" ${k === c ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></div>
-  <div class="field"><span id="dec-l">${T`¿Tus montos llevan decimales?`}</span><div class="seg" id="dec" role="group" aria-labelledby="dec-l">
-    <button data-v="0" class="${dec ? "" : "on"}" aria-pressed="${!dec}">${T`No: ${fmtIn(c, 1250, 0)}`}</button><button data-v="2" class="${dec ? "on" : ""}" aria-pressed="${!!dec}">${T`Sí: ${fmtIn(c, 1250.5, 2)}`}</button></div></div>`;
+// The format part of data that may come from outside. Data from before there were countries only has a currency: it gets the
+// country that writes amounts exactly as the app did until then, so nobody finds their numbers changed after an update.
+// Two currencies don't tell the whole story: the euro was always written as in Spain, and Chilean pesos without decimals
+// followed the app's language ($45,000 in English).
+function readFormat(d) {
+  const known = d.country === "other" || isCountry(d.country);
+  const c = known ? d.country : ["ES", "US", ...Object.keys(COUNTRIES)].find(k => COUNTRIES[k][0] === d.currency) || "CL";
+  const [cur] = COUNTRIES[c] || OTHER, dec = [0, 2].includes(d.decimals) ? d.decimals : CURRENCIES[cur].dec;
+  const seps = SEPARATORS.includes(d.separators) ? d.separators : c === "other" || !known && c === "CL" && !dec && LANG === "en" ? ",." : null;
+  return { country: c, currency: cur, decimals: dec, symbol: cleanSymbol(d.symbol) || (c === "other" ? "$" : null), separators: seps };
+}
+const formatExample = () => T`Así se verán tus montos y fechas: <b>${fmt(1234.5, decimals())}</b> · ${dateIn(todayISO)}`;
+// The country picker, how amounts and dates will look, and the format in detail for who needs something else. label: off
+// where the card's title already says "País".
+function formatFields(label = true) {
+  const c = country(), dec = decimals(), seg = (id, name, now, options) => `<div class="field"><span id="${id}-l">${name}</span><div class="seg" id="${id}" role="group" aria-labelledby="${id}-l">${
+    options.map(([v, text]) => `<button data-v="${v}" class="${v === now ? "on" : ""}" aria-pressed="${v === now}">${text}</button>`).join("")}</div></div>`;
+  return `<div class="field">${label ? `<label for="country">${T`País`}</label>` : ""}<select id="country" autocomplete="country" aria-label="${T`País`}" aria-describedby="country-ex">${Object.keys(COUNTRIES)
+    .map(k => [k, countryName(k)]).sort((a, b) => a[1].localeCompare(b[1], LANG)).concat([["other", countryName("other")]])
+    .map(([k, n]) => `<option value="${k}" ${k === c ? "selected" : ""}>${esc(n)}</option>`).join("")}</select>
+    <small id="country-ex">${formatExample()}</small></div>
+  <details id="fmt" class="field" ${state.fmtOpen ?? c === "other" ? "open" : ""}><summary style="cursor:pointer;font-weight:700">${T`Ajustar formato`}</summary>
+    <div class="field" style="margin-top:14px"><label for="sym">${T`Símbolo`}</label><input id="sym" type="text" maxlength="5" autocomplete="off" value="${esc(symbol())}"></div>
+    ${seg("dec", T`¿Tus montos llevan decimales?`, dec, [[0, T`No`], [2, T`Sí`]])}
+    ${seg("sep", T`Separadores`, separators(), SEPARATORS.map(x => [x, `1${x[0]}234${dec ? x[1] + "50" : ""}`]))}
+  </details>`;
+}
+// change(patch, typed): what to do with a new choice (keep it for later in the welcome, or apply it to the data in More).
+// typed: it comes from the symbol's box, when the person leaves it. Usually that's by tapping something else, so the screen
+// isn't drawn again: the button being tapped would be gone before the tap ends.
+function wireFormat(change) {
+  $("#fmt").ontoggle = e => { state.fmtOpen = e.target.open; };
+  $("#country").onchange = e => { const c = e.target.value; if (change(formatOf(c)) === false) e.target.value = country(); };
+  $("#sym").onchange = e => {
+    const own = cleanSymbol(e.target.value);
+    if (own || country() !== "other") change({ symbol: own && (country() === "other" || own !== partOf("currency")) ? own : null }, true);
+    e.target.value = symbol();
+    setHtml($("#country-ex"), formatExample());
+  };
+  $$("#dec button").forEach(b => b.onclick = () => { if (+b.dataset.v !== decimals()) change({ decimals: +b.dataset.v }); });
+  $$("#sep button").forEach(b => b.onclick = () => change({ separators: b.dataset.v }));
+}
 function setIncome(ym, amount, first) {
   let e = D.income.find(i => i.ym === ym);
   if (!e) { e = { ym, amount }; D.income.push(e); }
@@ -468,8 +546,8 @@ const ICON_PATHS = {
   share: '<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.5M8.2 13.2l7.6 4.5"/>',
   // not in the picker: the support card
   // bill marks and the withdraw button
-  repeat: '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
-  forward: '<path d="m5 17 5-5-5-5"/><path d="m12 17 5-5-5-5"/>',
+  fixed: '<circle cx="12" cy="12" r="9.5"/><path d="M8 10h8M8 14h8"/>',
+  bell: '<path d="M6 9.5a6 6 0 0 1 12 0c0 5.5 2.5 7 2.5 7h-17s2.5-1.5 2.5-7"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/>',
   withdraw: '<path d="M4 4h16"/><path d="M12 8v12"/><path d="m7 15 5 5 5-5"/>',
   heart: '<path d="M12 20.5s-8.5-5.2-8.5-11A4.6 4.6 0 0 1 12 6.6a4.6 4.6 0 0 1 8.5 2.9c0 5.8-8.5 11-8.5 11z"/>',
   "share-apple": '<path d="M12 15V3M8 7l4-4 4 4"/><path d="M8 10H6a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2"/>',
@@ -589,8 +667,7 @@ function normalizeData(d) {
       date: w.date, amount: toInt(w.amount), note: toStr(w.note) })),
     budget: { on: !!b.on, ...(parts.every(v => v >= 0) && parts[0] + parts[1] + parts[2] === 100
       ? { need: parts[0], want: parts[1], save: parts[2] } : { need: 50, want: 30, save: 20 }) },
-    due_next: flag(d.due_next), halves: flag(d.halves), currency: CURRENCIES[d.currency] ? d.currency : "CLP",
-    decimals: [0, 2].includes(d.decimals) ? d.decimals : CURRENCIES[CURRENCIES[d.currency] ? d.currency : "CLP"].dec, review_done: YM_RE.test(d.review_done) ? d.review_done : null,
+    due_next: flag(d.due_next), halves: flag(d.halves), ...readFormat(d), review_done: YM_RE.test(d.review_done) ? d.review_done : null,
     lang: LANGS[d.lang] ? d.lang : null,
   });
 }
@@ -674,7 +751,7 @@ addEventListener("appinstalled", () => { installEvt = null; });
 // iPhone/iPad keep each browser's data and the installed app's apart: what was entered in the browser moves with a backup
 const iosMove = () => isIOS && !standalone() && !!D?.accounts?.length;
 
-function go(view) { state.view = view; closeSheet(); render(); scrollTo(0, 0); }
+function go(view) { state.view = view; state.settled = null; closeSheet(); render(); scrollTo(0, 0); }
 $$("#tabs button").forEach(b => b.onclick = () => go(b.dataset.v));
 
 function render() {
@@ -691,6 +768,7 @@ function render() {
   if (D) {
     const overdueCount = D.purchases.filter(c => c.person).map(c => loanStatus(c)).filter(c => c.overdue > 0).length;
     setHtml($("#dot"), overdueCount ? ` <span class="dot">${overdueCount}</span>` : "");
+    setHtml($("#newsdot"), newsSeen() < NEWS_ID ? ` <span class="dot new" role="img" aria-label="${T`Novedades`}"></span>` : "");
   }
   ({ welcome: viewWelcome, month: viewMonth, summary: viewSummary, loans: viewLoans, more: viewMore })[onboarding ? "welcome" : state.view]();
 }
@@ -715,27 +793,39 @@ function viewReadError() {
 }
 
 // ================================================================ WHAT'S NEW
-// Shown once, after an update, only to people who were already using the app. It's shown only when NEWS_ID goes up
-// (the owner decides when); closing it, any way, marks it seen. A device that starts with no data (a new install) takes
-// the current NEWS_ID at once, so whoever starts now never sees older news. The demo never shows it.
-const NEWS_ID = 1;
+// Never in the way: a dot on "Más" says there's something new, and it goes away on opening the list (the first row of
+// "Más"), which keeps the last three sets, newest first. A new set, with the next id, only for what people will notice,
+// not for every version. A device that starts with no data (a new install) takes the current id at once: no dot, though
+// the list is there. The demo never shows the dot.
 const NEWS = [
-  ["store", T`<b>Más íconos</b> para tus cuentas: tiendas, seguros, créditos, impuestos, suscripciones y más. Al elegir uno, ves su nombre.`],
-  ["insurance", T`<b>Montos fijos</b>: marca una cuenta o un ahorro como fijo y cada mes viene anotado con el último monto. Si cambia, solo corriges el monto.`],
-  ["groceries", T`<b>Para el mes siguiente</b>: marca lo que compras a fin de mes para el mes que viene, como el supermercado.`],
-  ["bank", T`<b>Quincenas</b>: si tus ingresos llegan dos veces al mes, actívalo en <b>Más</b> y anota cuánto llega en cada pago.`],
-  ["savings", T`<b>Monedas</b>: además del peso chileno, puedes usar la moneda de cualquier país de habla hispana o el euro, con o sin decimales. Cámbiala en <b>Más</b>.`],
+  { id: 2, date: "2026-12-30", items: [
+    ["savings", T`<b>Te quedarían</b>: mientras falte algo por anotar, lo que te queda ya lo descuenta. Por eso puede verse más bajo que antes.`],
+    ["receipt", T`<b>Por pagar</b>: las cuentas que te faltan van primero, y las pagadas, abajo.`],
+    ["taxes", T`<b>Resumen</b> ahora tiene dos vistas, el mes y el año, y cambias de mes o de año con las flechas.`],
+    ["travel", T`<b>País e idioma</b>: elige tu país en <b>Más</b> y tus montos y fechas se escriben como ahí. La app también está en portugués.`],
+    ["groceries", T`<b>Íconos nuevos</b> junto al nombre de una cuenta: monto fijo y para qué mes es. Tócalos y te dicen qué significan.`],
+  ] },
+  { id: 1, date: "2026-12-28", items: [
+    ["store", T`<b>Más íconos</b> para tus cuentas: tiendas, seguros, créditos, impuestos, suscripciones y más. Al elegir uno, ves su nombre.`],
+    ["insurance", T`<b>Montos fijos</b>: marca una cuenta o un ahorro como fijo y cada mes viene anotado con el último monto. Si cambia, solo corriges el monto.`],
+    ["groceries", T`<b>Para el mes siguiente</b>: marca lo que compras a fin de mes para el mes que viene, como el supermercado.`],
+    ["bank", T`<b>Quincenas</b>: si tus ingresos llegan dos veces al mes, actívalo en <b>Más</b> y anota cuánto llega en cada pago.`],
+    ["savings", T`<b>Monedas</b>: además del peso chileno, puedes usar la moneda de cualquier país de habla hispana o el euro, con o sin decimales. Cámbiala en <b>Más</b>.`],
+  ] },
 ];
-const newsSeen = () => { try { return +localStorage.getItem("fx-news") || 0; } catch { return NEWS_ID; } };
+const NEWS_ID = NEWS[0].id;
+const newsSeen = () => { if (DEMO) return NEWS_ID; try { return +localStorage.getItem("fx-news") || 0; } catch { return NEWS_ID; } };
 const markNewsSeen = () => { if (!DEMO) try { localStorage.setItem("fx-news", String(NEWS_ID)); } catch {} };
+const newsDate = n => new Date(`${n.date}T12:00`).toLocaleDateString(LOCALE, { day: "numeric", month: "long", year: "numeric" });
+const newTag = () => `<span class="tag new">${T`Nuevo`}</span>`;
 function showNews() {
-  if (DEMO || !D || !NEWS.length || newsSeen() >= NEWS_ID) return;
-  openSheet(T`Novedades`, `<ul class="news">${NEWS.map(([ic, text]) => `<li>${accIcon(ic)}<p>${text}</p></li>`).join("")}</ul>
-    <button class="btn primary big" id="newsok">${T`Entendido`}</button>`, sh => {
-    sh.addEventListener("close", markNewsSeen);
-    $("#newsok", sh).onclick = closeSheet;
-    $("#newsok", sh).focus();
-  });
+  const seen = newsSeen();
+  openSheet(T`Novedades`, NEWS.slice(0, 3).map((n, i) => `<details class="newsset" ${i ? "" : "open"}><summary>${newsDate(n)} ${n.id > seen ? newTag() : ""}</summary>
+      <ul class="news">${n.items.map(([ic, text]) => `<li>${accIcon(ic)}<p>${text}</p></li>`).join("")}</ul></details>`).join("")
+    + `<button class="btn primary big" id="newsok">${T`Entendido`}</button>`, sh => { $("#newsok", sh).onclick = closeSheet; });
+  markNewsSeen();
+  setHtml($("#newsdot"), "");
+  $("#news .tag")?.remove();
 }
 
 // ================================================================ WELCOME
@@ -773,12 +863,12 @@ async function chooseLang(l) {
 }
 function wireLang() { $$("#lang button, [data-lang]").forEach(b => b.onclick = () => chooseLang(b.dataset.v || b.dataset.lang)); }
 function viewLangPick() {
-  // shown in both languages: nothing is chosen yet
+  // shown in every language: nothing is chosen yet
   setHtml($("#app"), `<div class="welcome"><div class="card"><div class="hero"><img src="icon.svg" alt="" width="84" height="84"></div>
     <h1 style="text-align:center">Idioma · Language</h1>
     <div class="row-btns" style="flex-direction:column;gap:14px;margin-top:10px">
-      <button class="btn primary big" data-lang="es" lang="es">Español</button><button class="btn primary big" data-lang="en" lang="en">English</button></div>
-    <p class="muted" style="text-align:center;margin:16px 0 0"><span lang="es">Puedes cambiarlo después en Más.</span><br><span lang="en">You can change it later in More.</span></p></div></div>`);
+      ${Object.entries(LANGS).map(([k, n]) => `<button class="btn primary big" data-lang="${k}" lang="${k}">${n}</button>`).join("")}</div>
+    <p class="muted" style="text-align:center;margin:16px 0 0"><span lang="es">Puedes cambiarlo después en Más.</span><br><span lang="en">You can change it later in More.</span><br><span lang="pt">Você pode mudar depois em Mais.</span></p></div></div>`);
   wireLang();
 }
 function viewWelcome() {
@@ -801,9 +891,9 @@ function viewWelcome() {
       ${[...state.picked].filter(n => !TEMPLATES.some(t => t[0] === n)).map(n => `<span class="tag" style="margin:0 6px 6px 0;display:inline-block;font-size:14px">${esc(n)}</span>`).join("")}
       <div class="row-btns" style="margin-top:12px"><button class="btn" id="back">${T`Atrás`}</button><button class="btn primary" style="flex:1" id="next">${T`Siguiente (${state.picked.size})`}</button></div></div>`;
   } else {
-    if (!pending) { const c = guessCurrency(); pending = { currency: c, decimals: CURRENCIES[c].dec }; }
+    if (!pending) pending = formatOf(guessCountry());
     h += `<div class="card"><h1>${T`¿Cuál es tu ingreso mensual?`}</h1><p class="sub">${T`Tu sueldo u otros ingresos. Sirve para saber cuánto te queda. Puedes dejarlo en blanco.`}</p>
-      ${currencyFields(currency(), decimals())}
+      ${formatFields()}
       <div class="field"><input id="income" class="money" aria-label="${T`¿Cuál es tu ingreso mensual?`}" inputmode="${amtMode()}" placeholder="${money(0)}" value="${state.income_amt ? money(state.income_amt) : ""}"></div>
       <div class="row-btns"><button class="btn" id="back">${T`Atrás`}</button><button class="btn primary" style="flex:1" id="next">${T`Empezar`}</button></div></div>`;
   }
@@ -822,9 +912,14 @@ function viewWelcome() {
     $("#next").onclick = () => { if (!state.picked.size) return toast(T`Elige al menos una cuenta`); state.step = 3; render(); };
   }
   if (p === 3) {
-    // what was typed was in the old unit: it's typed again rather than shown 100 times bigger or smaller
-    $("#cur").onchange = e => { pending = { currency: e.target.value, decimals: CURRENCIES[e.target.value].dec }; state.income_amt = null; render(); };
-    $$("#dec button").forEach(b => b.onclick = () => { pending.decimals = +b.dataset.v; state.income_amt = null; render(); });
+    wireFormat((patch, typed) => {
+      const box = $("#income"), amount = parseAmt(box.value), before = unit();
+      if (patch.country) state.fmtOpen = undefined;
+      pending = { ...pending, ...patch };
+      state.income_amt = amount == null ? null : Math.round(amount * unit() / before);  // the same figure, in the new unit
+      if (!typed) return render();
+      box.placeholder = money(0); box.value = amount == null ? "" : money(amount);
+    });
   }
   if (p === 3) $("#next").onclick = async () => {
     D = emptyData(); D.owner_name = state.owner_name || "";
@@ -925,13 +1020,14 @@ function reviewCard(ym) {
   const m = monIn(+prev.slice(5) - 1), now_ = monIn(+ym.slice(5) - 1);
   const vs = dp ? ` (${dp > 0 ? "▲" : "▼"} ${T`${Math.abs(dp)}% vs ${monIn(+ymAdd(prev, -1).slice(5) - 1)}`})` : "";
   const savedTxt = !saved ? T`no ahorraste` : sp != null ? T`guardaste <b>${money(saved)}</b>, el ${sp}% de tu ingreso` : T`guardaste <b>${money(saved)}</b>`;
-  return `<div class="card review" id="review"><h2>${T`Cómo te fue en ${m}`}</h2>
+  // closed until it's asked for: open, it would push the bills off the first screen of a phone
+  return `<details class="card review" id="review" ${state.reviewOpen ? "open" : ""}><summary><h2>${T`Cómo te fue en ${m}`}</h2></summary>
     <p>${T`Gastaste <b>${money(spent)}</b>${vs} y ${savedTxt}.`}</p>
     ${savs.map(a => ({ a, g: goalStatus(a, ym) })).filter(x => x.g).map(x => `<p><b>${esc(x.a.name)}:</b> ${goalText(x.g)}${goalBar(x.g, false)}</p>`).join("")}
     <p><b>${savs.length ? T`¿Subes tu ahorro desde ${now_}?` : T`¿Empiezas a ahorrar desde ${now_}?`}</b> ${T`Subir poco a poco casi no se nota en el mes, y en un año suma.`}</p>
     <div class="ask"><input id="rvamt" class="money" inputmode="${amtMode()}" value="${money(step)}" aria-label="${T`Cuánto más al mes`}">
       <span>${savs.length ? T`más al mes en ${savs.length > 1 ? `<select id="rvacc" aria-label="${T`¿En qué ahorro?`}">${savs.map(a => `<option value="${a.id}">${esc(a.name)}</option>`).join("")}</select>` : `<b>${esc(savs[0].name)}</b>`}` : T`al mes`}</span>
-      <button class="btn primary" id="rvyes">${savs.length ? T`Sí, subir` : T`Sí, empezar`}</button><button class="btn" id="rvno">${T`Ahora no`}</button></div></div>`;
+      <button class="btn primary" id="rvyes">${savs.length ? T`Sí, subir` : T`Sí, empezar`}</button><button class="btn" id="rvno">${T`Ahora no`}</button></div></details>`;
 }
 // Fixed bills (insurance, a plan, the bank fee) come already written in the current month: their suggestion (what was
 // really paid last time) becomes the amount, unpaid. It stays editable; 0 means "doesn't apply" and emptying it brings
@@ -978,7 +1074,12 @@ function viewMonth() {
 
   h += `<div class="section-title"><h2>${T`Cuentas del mes`}</h2><span class="spacer"></span><button class="btn small add" id="addacc">${T`+ Cuenta`}</button></div>`;
   const byDue = bills.map((a, i) => ({ a, i, d: dueInfo(a, ym) })).sort((x, y) => (x.d && x.d.cls !== "auto" ? x.d.diff : 99) - (y.d && y.d.cls !== "auto" ? y.d.diff : 99) || x.i - y.i).map(x => x.a);
-  h += bills.length ? `<div class="bills">${byDue.map(a => billCard(a, ym)).join("")}</div>`
+  // what's still to pay goes first. Who is in each group is decided on arriving at the month, not on each tap: a bill just
+  // marked paid stays where it is until the next visit, so nothing moves under the finger
+  if (state.settled?.data !== D || state.settled.key !== ym + todayISO)
+    state.settled = { data: D, key: ym + todayISO, ids: new Set(bills.filter(a => pay(a.id, ym)?.paid || skipped(a, ym)).map(a => a.id)) };
+  const groups = [[T`Por pagar`, byDue.filter(a => !state.settled.ids.has(a.id))], [T`Pagadas`, byDue.filter(a => state.settled.ids.has(a.id))]].filter(([, list]) => list.length);
+  h += bills.length ? groups.map(([name, list]) => `${groups.length > 1 ? `<h3 class="group">${name}</h3>` : ""}<div class="bills">${list.map(a => billCard(a, ym)).join("")}</div>`).join("")
     : `<div class="card empty"><div class="e">${svg("receipt")}</div><p>${T`No hay cuentas este mes.`}</p><button class="btn primary" id="addacc2">${T`Agregar una cuenta`}</button></div>`;
 
   if (savings.length) h += `<div class="section-title"><h2>${svg("savings")} ${T`Ahorro`}</h2></div><div class="bills">${savings.map(a => billCard(a, ym)).join("")}</div>`;
@@ -1001,6 +1102,7 @@ function viewMonth() {
   if ($("#today")) $("#today").onclick = () => goYm(thisYm);
   if ($("#goprevm")) $("#goprevm").onclick = () => goYm(ymAdd(ym, -1));
   if ($("#review")) {
+    $("#review").ontoggle = e => { state.reviewOpen = e.target.open; };
     $("#rvno").onclick = () => { D.review_done = ym; save(); render(); toast(T`Hasta el próximo mes`); };
     $("#rvyes").onclick = () => {
       const v = parseAmt($("#rvamt").value);
@@ -1025,6 +1127,7 @@ function viewMonth() {
   $$("[data-wd]").forEach(b => b.onclick = () => withdrawalForm(acc(+b.dataset.wd)));
   $$("[data-remind]").forEach(b => b.onclick = () => shareText(reminderText(loanStatus(D.purchases.find(c => c.id === +b.dataset.remind)))));
 
+  $$("[data-tip]").forEach(b => b.onclick = () => toast(b.dataset.tip));
   for (const card of $$(".bill")) {
     const a = acc(+card.dataset.a), inp = $("input", card);
     inp.onchange = () => {
@@ -1059,7 +1162,7 @@ function withdrawalForm(a) {
     <div class="field"><label for="d">${T`¿Cuándo?`}</label><input id="d" type="date" value="${todayISO}" max="${todayISO}"></div>
     <div class="field"><label for="n">${T`¿Para qué? (opcional)`}</label><input id="n" type="text" maxlength="80" placeholder="${T`Ej.: Dentista, arreglo del auto`}"></div>
     <button class="btn primary big" id="ok">${T`Guardar retiro`}</button>
-    ${list.length ? `<h3 style="margin:22px 0 8px">${T`Retiros anteriores`}</h3><div class="list">${list.map(w => `<div class="item"><span class="nm">${money(w.amount)} · ${dateCL(w.date)}${w.note ? `<small>${esc(w.note)}</small>` : ""}</span>
+    ${list.length ? `<h3 style="margin:22px 0 8px">${T`Retiros anteriores`}</h3><div class="list">${list.map(w => `<div class="item"><span class="nm">${money(w.amount)} · ${dateIn(w.date)}${w.note ? `<small>${esc(w.note)}</small>` : ""}</span>
       <button class="btn small" data-delwd="${w.id}" aria-label="${T`Borrar retiro`}">${T`Borrar`}</button></div>`).join("")}</div>` : ""}`, sh => {
     $("#v", sh).focus();
     $("#ok", sh).onclick = () => {
@@ -1079,7 +1182,7 @@ function hintFor(a, ym) {
   const prev = prevAmount(a, ym), p = pay(a.id, ym);
   if (a.is_savings) {
     const g = goalStatus(a, ym), w = withdrawalsOf(a).find(x => x.date.slice(0, 7) <= ym);
-    const last = w ? `<span class="wdline">${T`Retiraste ${money(w.amount)} el ${dateCL(w.date)}`}${w.note ? ` (${esc(w.note)})` : ""}</span>` : "";
+    const last = w ? `<span class="wdline">${T`Retiraste ${money(w.amount)} el ${dateIn(w.date)}`}${w.note ? ` (${esc(w.note)})` : ""}</span>` : "";
     return (g ? "" : a.default_amount ? T`Meta: ${money(a.default_amount)} al mes` : "") + last;  // no goal: the box and "Ahorrar" say it
   }
   const yearly = a.frequency === "yearly", last = () => yearly ? T`El año pasado: ${money(prev)}` : T`El mes pasado: ${money(prev)}`;
@@ -1110,12 +1213,17 @@ function paintSummary() {
   const paid_sum = sum(expenses.filter(a => pay(a.id, ym)?.paid).map(amt));
   const left = expenses.filter(a => !a.one_off && !pay(a.id, ym)?.paid).length;
   const inc = incomeFor(ym), collected = collectedIn(ym);
-  const leftOver = inc.amount + collected - total - saved;
+  // while something is still to be entered, what's left counts it with its suggested amount (the same estimate as the
+  // 50/30/20 rule): otherwise it would show as free money what the missing bills are about to take
+  const missing = accs.filter(a => !a.one_off && !pay(a.id, ym)), toCome = inc.amount ? sum(missing.map(a => suggested(a, ym) || 0)) : 0;
+  const leftOver = inc.amount + collected - total - saved - toCome;
+  const leftNote = toCome ? (leftOver < 0 ? T`gastarías más que tu ingreso, contando lo que falta por anotar` : T`contando lo que falta por anotar`)
+    : leftOver < 0 ? T`gastaste más que tu ingreso` : inc.amount && missing.length ? T`sin contar lo que falta por anotar` : "";
   const prevTot = spentIn(ymAdd(ym, -1)), d = pct(total, prevTot), unrecordedN = unrecorded(ym);
   setHtml($("#summary"), `<div class="summary">
       <button class="sbox" id="inc"><div class="k">${T`Ingreso`} ${svg("pencil")}</div><div class="v">${money(inc.amount)}</div><div class="d">${inc.set ? "" : inc.amount ? T`igual que el mes pasado` : T`toca para anotarlo`}${D.halves && inc.amount ? `${inc.set ? "" : "<br>"}${T`1º ${money(inc.first ?? inc.amount)}`}<br>${T`2º ${money(inc.amount - (inc.first ?? inc.amount))}`}` : ""}${collected ? `<br>${T`+ ${money(collected)} que te pagaron`}` : ""}</div></button>
-      <div class="sbox"><div class="k">${T`Gastaste`}</div><div class="v">${money(total)}</div><div class="d">${unrecordedN ? T`faltan ${unrecordedN} por anotar` : d != null && total && prevTot ? T`${`<span class="${d > 0 ? "up" : "down"}">${d > 0 ? "▲" : "▼"} ${Math.abs(d).toFixed(0)}%</span>`} vs mes pasado` : T`este mes`}${saved ? `<br>${svg("savings")} ${T`guardaste ${money(saved)}`}` : ""}</div></div>
-      <div class="sbox"><div class="k">${T`Te queda`}</div><div class="v ${leftOver < 0 ? "neg" : ""}">${money(leftOver)}</div><div class="d">${leftOver < 0 ? T`gastaste más que tu ingreso` : ""}</div></div>
+      <div class="sbox"><div class="k">${T`Gastaste`}</div><div class="v">${money(total)}</div><div class="d">${unrecordedN ? T`faltan ${unrecordedN} por anotar` : d != null && total && prevTot ? Math.abs(d) < 1 ? T`casi igual que el mes pasado` : T`${`<span class="${d > 0 ? "up" : "down"}">${d > 0 ? "▲" : "▼"} ${Math.abs(d).toFixed(0)}%</span>`} vs mes pasado` : T`este mes`}${saved ? `<br>${svg("savings")} ${T`guardaste ${money(saved)}`}` : ""}</div></div>
+      <div class="sbox"><div class="k">${toCome ? T`Te quedarían` : T`Te queda`}</div><div class="v ${leftOver < 0 ? "neg" : ""}">${toCome ? "~" : ""}${money(leftOver)}</div><div class="d">${leftNote}</div></div>
       ${expected ? `<div class="paidbar"><div class="progress"><i style="width:${expected ? Math.min(100, paid_sum / expected * 100) : 0}%"></i></div>
       <div class="progress-label"><span>${T`Pagado ${money(paid_sum)} de ~${money(expected)}`}</span><span>${left ? (left > 1 ? T`faltan ${left} cuentas` : T`falta 1 cuenta`) : T`todo pagado ✓`}</span></div></div>` : ""}
     </div>`);
@@ -1153,64 +1261,83 @@ function oneOffForm(ym) {
 
 // ================================================================ SUMMARY
 function viewSummary() {
-  const ym = state.ym, Y = ym.slice(0, 4), prev = ymAdd(ym, -1);
-  const months = Array.from({ length: 12 }, (_, i) => `${Y}-${pad2(i + 1)}`);
-  const tot = months.map(spentIn);
-  // a month in progress with unrecorded accounts is left out of the average (it would lower it)
-  const inProgress = months.map(m => m >= thisYm && unrecorded(m) > 0);
-  const withData = months.filter((m, i) => tot[i] > 0 && !inProgress[i]);
-  let h = `<h1 style="margin-bottom:6px">${T`Resumen`}</h1><p class="sub">${T`Basado en ${ymIn(ym)}. Cambia el mes en la pestaña <b>Mes</b>.`}</p>`;
-  if (!D.payments.some(p => p.amount)) {
+  const ym = state.ym, Y = ym.slice(0, 4);
+  // Two views, the month and the year, each with its own arrows: they are read apart, and on one page the month's arrows
+  // seemed to move the year too. Moving to another year lands on its last month (December, or the current one).
+  const thisY = thisYm.slice(0, 4), first = firstMonth(), year = state.sumView === "year", has = D.payments.some(p => p.amount);
+  const later = m => D.payments.some(p => p.ym > m && p.amount), goYm = m => { state.ym = m; render(); };
+  const goYear = y => goYm(y === thisY ? thisYm : `${y}-12` < first ? first : `${y}-12`);
+  const nav = year ? { label: Y, prev: T`Año anterior`, next: T`Año siguiente`, first: Y <= first.slice(0, 4), last: Y >= thisY && !later(`${Y}-12`), back: Y !== thisY && thisY,
+    go: n => goYear(String(+Y + n)) }
+    : { label: ymLabel(ym), prev: T`Mes anterior`, next: T`Mes siguiente`, first: ym <= first, last: ym >= thisYm && !later(ym), back: ym !== thisYm && MONTHS[now.getMonth()], go: n => goYm(ymAdd(ym, n)) };
+  const wireNav = () => {
+    $("#prev").onclick = () => nav.go(-1); $("#next").onclick = () => nav.go(1);
+    if ($("#today")) $("#today").onclick = () => goYm(thisYm);
+    $$("#sumview button").forEach(b => b.onclick = () => { state.sumView = b.dataset.v; render(); });
+  };
+  let h = `<h1 style="margin-bottom:12px">${T`Resumen`}</h1>
+    ${has ? `<div class="seg" id="sumview" role="group" aria-label="${T`Resumen`}" style="margin-bottom:16px">${[["month", T`El mes`], ["year", T`El año`]].map(([v, t]) => `<button data-v="${v}" class="${year === (v === "year") ? "on" : ""}" aria-pressed="${year === (v === "year")}">${t}</button>`).join("")}</div>` : ""}
+    <div class="monthnav"><button class="btn" id="prev" aria-label="${nav.prev}" ${nav.first ? "disabled" : ""}>‹</button><h2>${nav.label}</h2><button class="btn" id="next" aria-label="${nav.next}" ${nav.last ? "disabled" : ""}>›</button></div>`;
+  if (nav.back) h += `<p style="text-align:center;margin:-6px 0 16px"><button class="btn small" id="today">${T`Volver a ${nav.back}`}</button></p>`;
+  if (!has) {
     setHtml($("#app"), h + `<div class="card empty"><div class="e">${svg("chart")}</div><p>${T`Cuando anotes tus primeros pagos, aquí verás cuánto gastas, cómo cambia mes a mes y en qué se te va más.`}</p></div>`);
-    return;
+    return wireNav();
   }
-  // 1) this month vs the previous one
+  setHtml($("#app"), h + (year ? summaryYear(ym) : `${summaryMonth(ym)}<div id="budget"></div>`));
+  wireNav();
+  paintBudget(year);
+  // black, the current month: the one still moving
+  if (year) bars($("#bars"), ...yearTotals(Y).slice(0, 2), Y === thisY ? +thisYm.slice(5) - 1 : -1);
+}
+// how the month compares with the previous one
+function summaryMonth(ym) {
+  const prev = ymAdd(ym, -1);
   const tM = spentIn(ym), tP = spentIn(prev), d = pct(tM, tP), left = unrecorded(ym);
   const byAcc = m => { const o = {}; D.payments.filter(p => p.ym === m && p.amount && !acc(p.account_id)?.is_savings && !acc(p.account_id)?.one_off).forEach(p => o[p.account_id] = p.amount); return o; };
   const a1 = byAcc(ym), a0 = byAcc(prev);
   const changes = [...new Set([...Object.keys(a1), ...Object.keys(a0)])].map(id => ({ a: acc(+id), c: a1[id] || 0, p: a0[id] || 0 }))
-    .filter(x => x.c && x.p && x.c !== x.p).sort((x, y) => Math.abs(y.c - y.p) - Math.abs(x.c - x.p)).slice(0, 4);
+    .filter(x => x.c && x.p && Math.abs(pct(x.c, x.p)) >= 1)  // under 1% says nothing
+    .sort((x, y) => Math.abs(y.c - y.p) - Math.abs(x.c - x.p)).slice(0, 4);
   const oneOffTotal = sum(D.payments.filter(p => p.ym === ym && acc(p.account_id)?.one_off).map(p => p.amount));
   const mNow = monIn(+ym.slice(5) - 1), mPrev = monIn(+prev.slice(5) - 1);
-  h += `<div class="card"><h2>${T`Este mes vs el anterior`}</h2>
+  return `<div class="card"><h2>${T`Este mes vs el anterior`}</h2>
     <div class="big-number">${money(tM)}</div>
     <p style="margin:2px 0 0;font-size:18px">${left ? (left > 1 ? T`Aún faltan <b>${left} cuentas</b> por anotar en ${mNow}. Cuando las anotes verás si gastaste más o menos que ${mPrev} (${money(tP)}).` : T`Aún falta <b>1 cuenta</b> por anotar en ${mNow}. Cuando la anotes verás si gastaste más o menos que ${mPrev} (${money(tP)}).`)
       : tP ? (d > 0 ? T`<span class="up">▲ ${money(tM - tP)} más</span> que ${mPrev} (${money(tP)})` : d < 0 ? T`<span class="down">▼ ${money(tP - tM)} menos</span> que ${mPrev} (${money(tP)})` : T`Igual que ${mPrev} (${money(tP)})`)
       : T`Sin datos de ${mPrev} para comparar.`}${oneOffTotal ? `<br>${T`Incluye ${money(oneOffTotal)} en otros gastos puntuales.`}` : ""}</p>
     ${changes.length ? `<div class="cmp">${changes.map(x => `<div><span class="wi">${accIcon(x.a.icon, "sm")} ${esc(x.a.name)}</span><span>${money(x.p)} → <b>${money(x.c)}</b> <span class="${x.c > x.p ? "up" : "down"}">${x.c > x.p ? "▲" : "▼"}${Math.abs(pct(x.c, x.p)).toFixed(0)}%</span></span></div>`).join("")}</div>` : ""}</div>`;
-  // the 50/30/20 rule is analysis, not a task: it lives here, not in Month
-  h += `<div id="budget"></div>`;
-  // 2) your year
-  const avg = withData.length ? sum(tot.filter((v, i) => !inProgress[i])) / withData.length : 0;
+}
+// what was spent each month of the year and its average
+function yearTotals(Y) {
+  const months = Array.from({ length: 12 }, (_, i) => `${Y}-${pad2(i + 1)}`), tot = months.map(spentIn);
+  // a month in progress with unrecorded accounts is left out of the average (it would lower it)
+  const inProgress = months.map(m => m >= thisYm && unrecorded(m) > 0), withData = months.filter((m, i) => tot[i] > 0 && !inProgress[i]);
+  return [tot, withData.length ? sum(tot.filter((v, i) => !inProgress[i])) / withData.length : 0, inProgress];
+}
+function summaryYear(ym) {
+  const Y = ym.slice(0, 4), [tot, avg, inProgress] = yearTotals(Y);
+  // 1) month by month
   const closedTot = tot.map((v, i) => inProgress[i] ? 0 : v), maxI = closedTot.indexOf(Math.max(...closedTot));
-  h += `<div class="card"><h2>${T`Tu ${Y}`}</h2><p class="sub">${T`Lo que gastaste cada mes. La línea punteada es tu promedio. Toca una barra para ver el monto.`}</p>
+  let h = `<div class="card"><h2>${!avg ? T`Tu ${Y}` : Y === thisYm.slice(0, 4) ? T`Gastas ${money(avg)} al mes en promedio` : T`En ${Y} gastaste ${money(avg)} al mes en promedio`}</h2><p class="sub">${inProgress.some(Boolean) ? T`Lo que gastaste cada mes de ${Y}. La línea punteada es tu promedio, sin el mes en curso. Toca una barra para ver el monto.` : T`Lo que gastaste cada mes de ${Y}. La línea punteada es tu promedio. Toca una barra para ver el monto.`}</p>
     <div class="chart" id="bars"></div><p id="barinfo" aria-hidden="true" style="font-weight:800;min-height:1.4em;margin:8px 0 0"></p>
-    <div class="cmp"><div><span>${T`Promedio al mes`}${inProgress.some(Boolean) ? ` <small class=muted>${T`(sin el mes en curso)`}</small>` : ""}</span><b>${money(avg)}</b></div><div><span>${T`Mes más caro`}</span><b>${closedTot[maxI] ? `${MONTHS[maxI]} (${money(closedTot[maxI])})` : "—"}</b></div>
+    <div class="cmp"><div><span>${T`Mes más caro`}</span><b>${closedTot[maxI] ? `${MONTHS[maxI]} (${money(closedTot[maxI])})` : "—"}</b></div>
     <div><span>${T`Total del año`}</span><b>${money(sum(tot))}</b></div></div></div>`;
-  // 3) where the money goes
+  // 2) where the money goes
   const rk = {};
   D.payments.filter(p => p.ym.startsWith(Y + "-") && p.amount && !acc(p.account_id)?.is_savings).forEach(p => {
     const a = acc(p.account_id), k = a.one_off ? "__oneoff" : a.id; rk[k] = (rk[k] || 0) + p.amount; });
   const rank = Object.entries(rk).map(([k, v]) => ({ name: k === "__oneoff" ? T`Otros gastos` : acc(+k).name, ic: k === "__oneoff" ? "receipt" : acc(+k).icon, v }))
     .sort((a, b) => b.v - a.v).slice(0, 10);
   const yTot = sum(Object.values(rk));
-  h += `<div class="card"><h2>${T`¿En qué se va más?`}</h2><p class="sub">${T`Lo que más pesó en ${Y}.`}</p><div class="rank">` +
+  h += `<div class="card"><h2>${rank.length ? T`En qué se va más: ${esc(rank[0].name)} (${Math.round(rank[0].v / yTot * 100)}%)` : T`¿En qué se va más?`}</h2><p class="sub">${T`Lo que más pesó en ${Y}.`}</p><div class="rank">` +
     rank.map(r => `<div class="wi">${accIcon(r.ic, "sm")} ${esc(r.name)}</div><div><div class="b" style="width:${r.v / rank[0].v * 100}%"></div></div><div class="v">${money(r.v)} <span class="muted">${Math.round(r.v / yTot * 100)}%</span></div>`).join("") + `</div></div>`;
-  // budget rule over the year: months with income, without the month in progress
-  if (D.budget?.on) {
-    const ms = months.filter(m => m < thisYm && incomeFor(m).amount && spentIn(m) > 0);
-    if (ms.length) {
-      const tot = { need: 0, want: 0, save: 0, none: 0 }; let inc = 0;
-      for (const m of ms) { inc += incomeFor(m).amount; const b = bucketTotals(m, false); for (const k in tot) tot[k] += b[k]; }
-      h += `<div class="card"><h2>${T`Tu ${Y} con la regla ${D.budget.need}/${D.budget.want}/${D.budget.save}`}</h2><p class="sub">${ms.length > 1 ? T`De todo tu ingreso en ${ms.length} meses.` : T`De tu ingreso de 1 mes.`}</p>${BUCKETS.map(k => budgetRow(k, tot[k], inc)).join("")}</div>`;
-    }
-  }
+  h += `<div id="budget"></div>`;
   // savings and yearly payments
   const savingsAccs = D.accounts.filter(a => a.is_savings);
   if (savingsAccs.length) {
     const saved = sum(D.payments.filter(p => p.ym.startsWith(Y + "-") && acc(p.account_id)?.is_savings).map(p => p.amount));
     const monthlyGoal = sum(savingsAccs.filter(a => !a.end_ym).map(a => a.default_amount || 0));
-    const monthsSoFar = Math.max(1, +ym.slice(5));
+    const monthsSoFar = Y === thisYm.slice(0, 4) ? +thisYm.slice(5) : Y < thisYm ? 12 : +ym.slice(5);
     // what went in is the big number (it's what the monthly goal measures); withdrawals of the year are said apart
     const out = sum((D.withdrawals || []).filter(w => w.date.startsWith(Y + "-") && acc(w.account_id)?.is_savings).map(w => w.amount));
     h += `<div class="card"><h2>${svg("savings")} ${T`Tu ahorro ${Y}`}</h2><div class="big-number">${money(saved)}</div>
@@ -1224,12 +1351,12 @@ function viewSummary() {
     h += `<div class="card"><h2>${svg("calendar")} ${T`Pagos de una vez al año`}</h2><div class="cmp">${yearlyAccs.sort((a, b) => a.yearly_month - b.yearly_month).map(a => `<div><span class="wi">${accIcon(a.icon, "sm")} ${esc(a.name)} · ${MONTHS[a.yearly_month - 1]}</span><b>${est(a) ? money(est(a)) : "—"}</b></div>`).join("")}</div>
       ${yearlyTotal ? `<div class="banner" style="margin:14px 0 0;background:var(--paper)"><span class="ic c-white">${svg("light")}</span><span class="t">${T`Si apartas <b>${money(yearlyTotal / 12)}</b> cada mes, cuando lleguen no te van a desordenar.`}</span></div>` : ""}</div>`;
   }
-  setHtml($("#app"), h);
-  paintBudget();
-  bars($("#bars"), tot, avg, +ym.slice(5) - 1);
+  return h;
 }
 function bars(el, vals, avg, curI) {
-  const W = 720, H = 260, m = { t: 14, r: 10, b: 28, l: 10 }, iw = W - m.l - m.r, ih = H - m.t - m.b;
+  bars.last = [vals, avg, curI];
+  // drawn at the size it's shown, so the month names are never shrunk; with no room for three letters, just the first
+  const W = +el.clientWidth || 720, H = Math.round(Math.min(320, Math.max(200, W * .36))), m = { t: 14, r: 10, b: 28, l: 10 }, iw = W - m.l - m.r, ih = H - m.t - m.b;
   const max = Math.max(...vals, avg, 1), bw = iw / 12, y = v => m.t + ih - v / max * ih;
   let s = `<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="${T`Gasto por mes`}">`;
   const info = i => vals[i] ? `${MONTHS[i]}: ${money(vals[i])}${avg ? ` (${vals[i] > avg ? T`sobre el promedio` : T`bajo el promedio`})` : ""}` : T`${MONTHS[i]}: sin datos`;
@@ -1237,13 +1364,15 @@ function bars(el, vals, avg, curI) {
   vals.forEach((v, i) => {
     const x = m.l + bw * i + bw * .18, w = bw * .64;
     if (v) s += `<rect x="${x}" y="${y(v)}" width="${w}" height="${y(0) - y(v)}" fill="${i === curI ? "#000" : "var(--c-out)"}" stroke="#000" stroke-width="2.5"/>`;
-    s += `<text x="${m.l + bw * i + bw / 2}" y="${H - 7}" text-anchor="middle" aria-hidden="true">${MONTHS3[i]}</text>`;
+    s += `<text x="${m.l + bw * i + bw / 2}" y="${H - 7}" text-anchor="middle" aria-hidden="true">${bw < 25 ? MONTHS[i][0] : MONTHS3[i]}</text>`;
     s += `<rect class="hit" data-i="${i}" tabindex="0" role="img" aria-label="${info(i)}" x="${m.l + bw * i}" y="0" width="${bw}" height="${H}" fill="transparent"/>`;
   });
   if (avg) s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(avg)}" y2="${y(avg)}" stroke="#000" stroke-width="2.5" stroke-dasharray="8 6"/>`;
   setHtml(el, s + "</svg>");
   $$(".hit", el).forEach(r => r.onclick = r.onfocus = () => { $("#barinfo").textContent = info(+r.dataset.i); });
 }
+
+addEventListener("resize", () => { const el = $("#bars"); if (el && bars.last && state.view === "summary") bars(el, ...bars.last); });
 
 // ================================================================ LOANS
 function viewLoans() {
@@ -1279,7 +1408,7 @@ function loanHtml(c) {
     <div class="progress in"><i style="width:${Math.min(100, c.paid_sum / c.total * 100)}%"></i></div>
     <div class="lm" style="margin-top:6px">${T`Pagó <b>${money(c.paid_sum)}</b> de ${money(c.total)}`}${c.balance > 0 ? ` · ${T`faltan <b>${money(c.balance)}</b>`}` : ""}<br>${line}</div>
     <div class="row-btns">${c.balance > 0 ? `<button class="btn small in" data-repay="${c.id}">${T`Registrar pago`}</button><button class="btn small" data-remind="${c.id}">${svg(SHARE_ICON)} ${T`Compartir`}</button>` : ""}<button class="btn small" data-edit="${c.id}">${T`Editar`}</button></div>
-    ${c.repayments.length ? `<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">${T`Pagos anotados (${c.repayments.length})`}</summary><div class="repayments">${c.repayments.map(a => `<div><span>${dateCL(a.date)}${a.note ? " · " + esc(a.note) : ""}</span><b>${money(a.amount)}</b><button class="btn small" data-delrep="${a.id}">${T`Borrar`}</button></div>`).join("")}</div></details>` : ""}
+    ${c.repayments.length ? `<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">${T`Pagos anotados (${c.repayments.length})`}</summary><div class="repayments">${c.repayments.map(a => `<div><span>${dateIn(a.date)}${a.note ? " · " + esc(a.note) : ""}</span><b>${money(a.amount)}</b><button class="btn small" data-delrep="${a.id}">${T`Borrar`}</button></div>`).join("")}</div></details>` : ""}
   </div>`;
 }
 function loanForm(c) {
@@ -1338,9 +1467,10 @@ const BUCKET_ONE = { need: T`Necesidad`, want: T`Gusto`, save: T`Ahorro` };
 const BUDGET_PRESETS = [[50, 30, 20], [60, 20, 20], [70, 20, 10]];
 // first guess when the rule is turned on; the user can change any
 const BUCKET_GUESS = { need: ["casa", "hogar", "transporte", "salud", "colegio", "educación", "banco", "bancos", "servicios", "dividendo", "arriendo",
-    "home", "housing", "transport", "health", "school", "education", "bank", "banks", "utilities", "mortgage", "rent"],
-  want: ["personal", "tarjetas", "otros gastos", "gustos", "entretención", "cards", "other expenses", "wants", "entertainment"],
-  save: ["ahorro", "ahorros", "inversión", "savings", "investment", "investments"] };
+    "home", "housing", "transport", "health", "school", "education", "bank", "banks", "utilities", "mortgage", "rent",
+    "moradia", "saúde", "escola", "educação", "serviços", "aluguel", "condomínio", "prestação da casa"],
+  want: ["personal", "tarjetas", "otros gastos", "gustos", "entretención", "cards", "other expenses", "wants", "entertainment", "pessoal", "cartões", "outros gastos", "desejos", "lazer"],
+  save: ["ahorro", "ahorros", "inversión", "savings", "investment", "investments", "poupança", "investimento", "investimentos"] };
 const bucketOf = a => a.is_savings ? "save" : D.categories.find(c => c.id === a.category_id)?.bucket || "none";
 function bucketTotals(ym, estimate) {
   const tot = { need: 0, want: 0, save: 0, none: 0 };
@@ -1349,17 +1479,30 @@ function bucketTotals(ym, estimate) {
   if (estimate) for (const a of activeAccounts(ym)) if (!pay(a.id, ym)) tot[bucketOf(a)] += suggested(a, ym) || 0;
   return tot;
 }
+// the rule over the year: months with income, without the month in progress
+function yearBudget(Y) {
+  const ms = Array.from({ length: 12 }, (_, i) => `${Y}-${pad2(i + 1)}`).filter(m => m < thisYm && incomeFor(m).amount && spentIn(m) > 0);
+  const tot = { need: 0, want: 0, save: 0, none: 0 }; let inc = 0;
+  for (const m of ms) { inc += incomeFor(m).amount; const b = bucketTotals(m, false); for (const k in tot) tot[k] += b[k]; }
+  return { ms, tot, inc };
+}
+// red only when it's clearly over (more than 5 points): the rule is a guide, and 51% of 50% is no alarm
 function budgetRow(k, amount, base) {
-  const target = D.budget[k], p = base ? amount / base * 100 : 0, over = k === "save" ? p >= target : p > target;
-  const cls = k === "save" ? (over ? "down" : "") : (over ? "up" : "down");
-  return `<div class="bk"><div class="bk-head"><span>${BUCKET_NAME[k]}</span><span><span class="${cls}">${Math.round(p)}%</span> <small>${T`meta ${target}% · ${money(amount)}`}</small></span></div>
+  const target = D.budget[k], p = base ? Math.round(amount / base * 100) : 0;  // rounded, so the color goes with the number shown
+  const cls = k === "save" ? (p >= target ? "down" : "") : p > target + 5 ? "up" : p > target ? "" : "down";
+  return `<div class="bk"><div class="bk-head"><span>${BUCKET_NAME[k]}</span><span><span class="${cls}">${p}%</span> <small>${T`meta ${target}% · ${money(amount)}`}</small></span></div>
     <div class="bk-bar"><span class="bk-${k}" style="width:${Math.min(100, p)}%"></span><i style="left:${target}%"></i></div></div>`;
 }
-function paintBudget() {
+// the 50/30/20 rule is analysis, not a task: it lives in the summary, the month's in one view and the year's in the other
+function paintBudget(year) {
   const el = $("#budget");
   if (!el) return;
   if (!D.budget?.on) { setHtml(el, ""); return; }
   const ym = state.ym, inc = incomeFor(ym).amount, b = D.budget;
+  if (year) {
+    const Y = ym.slice(0, 4), y = yearBudget(Y);
+    return setHtml(el, !y.ms.length ? "" : `<div class="card"><h2>${T`Regla ${b.need}/${b.want}/${b.save}`}</h2><p class="sub">${y.ms.length > 1 ? T`${Y}: de todo tu ingreso en ${y.ms.length} meses.` : T`${Y}: de tu ingreso de 1 mes.`}</p>${BUCKETS.map(k => budgetRow(k, y.tot[k], y.inc)).join("")}</div>`);
+  }
   const tot = bucketTotals(ym, true), est = unrecorded(ym) > 0;
   setHtml(el, `<div class="card" style="padding:16px 18px"><h2 style="margin:0 0 4px">${T`Regla ${b.need}/${b.want}/${b.save}`}</h2>
     ${inc ? `<p class="sub" style="margin:0">${est ? T`Estimado con lo que falta por anotar.` : T`Cómo se repartió tu ingreso.`} ${T`De cada ${money(100 * unit(), true)}: <b>${money(Math.round(tot.need / inc * 100) * unit(), true)}</b> en necesidades, <b>${money(Math.round(tot.want / inc * 100) * unit(), true)}</b> en gustos y <b>${money(Math.round(tot.save / inc * 100) * unit(), true)}</b> ahorrados.`}</p>
@@ -1404,13 +1547,14 @@ const openBanks = () => (D.banks || []).filter(b => !b.closed).sort((a, b) => (b
 const mainBank = () => openBanks().find(b => b.is_main) || null;
 const bankOf = a => a.bank_id ? D.banks.find(b => b.id === a.bank_id) : mainBank();
 const feeBankOf = a => D.banks.find(b => b.fee_account_id === a.id) || null;
-// What a bill is. Fixed amount (↻) and for next month (») are icons only, right after the name like a badge, to keep the
-// card short; the account form shows the same icon on that choice, so it's learned where it's set, and screen readers get
-// its name. Yearly and the bank need their words, and go to the right with "Retirar", the only button there.
-const badge = (icon, label) => `<span class="badge" role="img" aria-label="${label}" title="${label}">${svg(icon)}</span>`;
+// What a bill is. Fixed amount (a coin with "=": the same money) and for next month (a calendar page with that month's
+// name) are icons only, right after the name like a badge, to keep the card short. Tapping one says what it means; the
+// account form shows the same icon on that choice, so it's learned where it's set, and screen readers get its name. Yearly and the bank need their words, and go to the right with "Retirar", the only button there.
+const badge = (icon, label, tip) => `<button type="button" class="badge" aria-label="${label}" title="${label}" data-tip="${tip}">${icon}</button>`;
+const monthPage = ym => `<svg class="si page" viewBox="0 0 34 22" aria-hidden="true"><rect x="1.5" y="3.5" width="31" height="17" rx="2"/><path d="M9.5 1v4M24.5 1v4"/><text x="17" y="16.6" text-anchor="middle">${MONTHS3[+ym.slice(5) - 1].toUpperCase()}</text></svg>`;
 function billBadges(a, ym) {
-  return (a.kind === "fixed" ? badge("repeat", T`monto fijo`) : "")
-    + (a.for_next_month && !a.is_savings ? badge("forward", T`para ${monIn(+ymAdd(ym, 1).slice(5) - 1)}`) : "");
+  return (a.kind === "fixed" ? badge(svg("fixed"), T`monto fijo`, T`Monto fijo: viene anotado cada mes`) : "")
+    + (a.for_next_month && !a.is_savings ? badge(monthPage(ymAdd(ym, 1)), T`para ${monIn(+ymAdd(ym, 1).slice(5) - 1)}`, T`Se paga este mes, es para ${monIn(+ymAdd(ym, 1).slice(5) - 1)}`) : "");
 }
 // the badges are glued to the name's last word, so when the name wraps they go down with it, never alone on a line
 function titleWithBadges(a, ym) {
@@ -1474,7 +1618,7 @@ function paintTransfers() {
     ${t.a.every(x => x.tr) ? "" : `<p class="sub">${T`Desde ${esc(t.source.name)}, lo que necesita cada banco para pagar sus cuentas de ${monIn(+ym.slice(5) - 1)}.`}</p>`}
     <div class="list">${t.a.map(x => x.tr
       // done: one line (the amount changed since? say so, it's the only thing left to act on)
-      ? `<div class="item transfer done" data-tb="${x.b.id}"><span class="nm">✓ ${T`A ${esc(x.b.name)}`} · ${money(x.tr.amount)} · ${dateCL(x.tr.done_on)}${x.tr.amount !== x.due ? ` · <b class="neg">${T`ahora suma ${money(x.due)}`}</b>` : ""}</span>
+      ? `<div class="item transfer done" data-tb="${x.b.id}"><span class="nm">✓ ${T`A ${esc(x.b.name)}`} · ${money(x.tr.amount)} · ${dateIn(x.tr.done_on)}${x.tr.amount !== x.due ? ` · <b class="neg">${T`ahora suma ${money(x.due)}`}</b>` : ""}</span>
         <button class="btn small" data-tundo>${T`Deshacer`}</button></div>`
       : `<div class="item transfer" data-tb="${x.b.id}">
       <span class="ic c-black">${svg("bank")}</span>
@@ -1562,6 +1706,7 @@ function viewMore() {
   const ended = D.accounts.filter(a => !a.one_off && a.end_ym && a.end_ym < thisYm);
   const lastBackup = D.last_backup ? new Date(D.last_backup).toLocaleDateString(LOCALE, { day: "numeric", month: "long", year: "numeric" }) : null;
   let h = `<h1 style="margin-bottom:14px">${T`Más`}</h1>
+  <div class="list settings" style="margin-bottom:18px"><button type="button" class="item" id="news"><span class="ic c-white">${svg("bell")}</span><span class="nm">${T`Novedades`}<small>${newsDate(NEWS[0])}</small></span>${newsSeen() < NEWS_ID ? newTag() : ""}<span aria-hidden="true">›</span></button></div>
   <div class="card"><h2>${svg("save")} ${T`Copia de seguridad`}</h2>
     <p class="sub">${T`Tus datos están solo en este dispositivo. Si lo cambias o lo pierdes, una copia te los devuelve.`}</p>
     <p class="tip">${T`<b>Consejo:</b> guárdala en Drive, iCloud u OneDrive.`}</p>
@@ -1588,7 +1733,7 @@ function viewMore() {
   ${standalone() ? "" : `<div class="card"><h2>${svg("install")} ${T`Instalar en la pantalla de inicio`}</h2><p class="sub">${T`Así se abre como una app, tus datos quedan más seguros y, después de abrirla una vez, funciona sin internet.`}</p>
     <button class="btn primary" id="install">${installEvt ? T`Instalar ahora` : T`Ver cómo instalar`}</button></div>`}
   <div class="card"><h2>${T`Idioma`}</h2>${langSwitch()}</div>
-  <div class="card"><h2>${T`Moneda`}</h2>${currencyFields(currency(), decimals(), false)}<small class="sub" style="display:block">${T`Cambiarla no convierte tus montos: cada uno mantiene su número y cambia el signo.`}</small></div>
+  <div class="card"><h2>${T`País`}</h2>${formatFields(false)}<small class="sub" style="display:block">${T`Cambiarlo no convierte tus montos: cada uno mantiene su número y solo cambia cómo se escribe.`}</small></div>
   <div class="card"><h2>${T`Ayuda`}</h2><p class="sub">${T`Un recorrido corto por lo principal.`}</p><button class="btn" id="tour">${T`Ver cómo se usa`}</button></div>
   <div class="card"><h2>${svg("lock")} ${T`Privacidad`}</h2><p style="margin:0">${T`Finanxe no tiene cuentas de usuario ni servidor: lo que anotas queda <b>solo en este dispositivo</b> y nunca se envía a internet. Por eso es importante guardar copias.`}</p></div>
   ${DONATE_URL ? `<div class="card"><h2>${svg("heart")} ${T`Apoyar Finanxe`}</h2><p class="sub">${T`Finanxe es gratis, sin publicidad y no vende tus datos. Si te sirve, puedes apoyarlo con lo que quieras. Es opcional y no cambia nada en la app.`}</p>
@@ -1612,17 +1757,19 @@ function viewMore() {
   wireBudget();
   wireLang();
   const hasAmounts = () => D.payments.length || D.income.length || D.purchases.length;
-  $("#cur").onchange = e => {
-    const c = e.target.value;
-    if (hasAmounts() && !confirm(T`¿Mostrar tus montos en ${currencyName(c).toLowerCase()}? No se convierten: cada monto mantiene su número y cambia el signo.`)) { e.target.value = currency(); return; }
-    setCurrency(c, decimals()); save(); render(); toast(T`Moneda cambiada`);
-  };
-  $$("#dec button").forEach(b => b.onclick = () => {
-    const dec = +b.dataset.v;
-    if (dec === decimals()) return;
-    if (!dec && hasAmounts() && !confirm(T`¿Quitar los decimales? Cada monto se redondea al número entero más cercano.`)) return;
-    setCurrency(currency(), dec); save(); render(); toast(T`Listo`);
+  wireFormat((patch, typed) => {
+    // another country never takes the decimals away from amounts already entered: that would round them
+    if (patch.country && hasAmounts()) {
+      if (!confirm(T`¿Cambiar el país a ${countryName(patch.country)}? Tus montos no se convierten: cada uno mantiene su número y solo cambia cómo se escribe.`)) return false;
+      patch.decimals = Math.max(patch.decimals, decimals());
+    }
+    if (patch.decimals === 0 && decimals() && hasAmounts() && !confirm(T`¿Quitar los decimales? Cada monto se redondea al número entero más cercano.`)) return false;
+    if (patch.country) state.fmtOpen = undefined;
+    setFormat(patch); save();
+    if (!typed) render();
+    toast(patch.country ? T`País cambiado` : T`Listo`);
   });
+  $("#news").onclick = showNews;
   $("#tour").onclick = () => tour();
   $$("#halves button").forEach(x => { press(x, x.dataset.v === String(D.halves)); x.onclick = () => { D.halves = +x.dataset.v; save(); render(); toast(T`Listo`); }; });
   $$("#dnext button").forEach(x => { press(x, x.dataset.v === String(D.due_next)); x.onclick = () => { D.due_next = +x.dataset.v; save(); render(); toast(T`Listo`); }; });
@@ -1655,8 +1802,8 @@ function accountForm(a, startYm = thisYm) {
     ${a ? `<div class="field"><label for="from">${T`¿Desde qué mes la pagas?`}</label><select id="from" aria-describedby="from-h">${monthOptions(f.start_ym, -36, 12)}</select><small id="from-h">${T`Aparece en ese mes y en los siguientes. Para anotar meses más atrás, usa "‹" en el mes.`}</small></div>` : ""}
     <div class="field" id="duef"><label for="due">${T`¿Qué día vence? (opcional)`}</label><select id="due" aria-describedby="due-h"><option value="">${T`No sé / no importa`}</option>${Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}" ${f.due_day === i + 1 ? "selected" : ""}>${T`Día ${i + 1}`}</option>`).join("")}</select>
       <div class="seg" id="auto" role="group" aria-label="${T`¿Cómo se paga?`}" style="margin-top:8px"><button data-v="0">${T`Lo pago yo`}</button><button data-v="1">${T`Se paga solo (débito automático)`}</button></div><small id="due-h">${T`Con el día, el mes te avisa "vence en 3 días" o "venció". Si se paga solo, no te avisa.`}</small></div>
-    <div class="field" id="fixf"><span id="fix-l">${T`¿El monto se repite cada mes?`}</span><div class="seg" id="fix" aria-describedby="fix-h" role="group" aria-labelledby="fix-l"><button data-v="0">${T`No, cambia`}</button><button data-v="1">${svg("repeat")} ${T`Sí, es fijo`}</button></div><small id="fix-h">${T`Si es fijo (un seguro, un plan, un ahorro que te descuentan del sueldo), cada mes viene anotado con el último monto. Si cambia, solo corriges el monto.`}</small><small id="fixsav">${T`Si te lo descuentan del sueldo, anota como ingreso tu sueldo antes de ese descuento: así no se resta dos veces.`}</small></div>
-    <div class="field" id="nmf"><span id="nm-l">${T`¿Para cuándo es?`}</span><div class="seg" id="nm" aria-describedby="nm-h" role="group" aria-labelledby="nm-l"><button data-v="0">${T`Para este mes`}</button><button data-v="1">${svg("forward")} ${T`Para el mes siguiente`}</button></div><small id="nm-h">${T`Como el supermercado que compras a fin de mes para el mes que viene: se anota en el mes en que lo pagas, con una marca que dice para qué mes es.`}</small></div>
+    <div class="field" id="fixf"><span id="fix-l">${T`¿El monto se repite cada mes?`}</span><div class="seg" id="fix" aria-describedby="fix-h" role="group" aria-labelledby="fix-l"><button data-v="0">${T`No, cambia`}</button><button data-v="1">${svg("fixed")} ${T`Sí, es fijo`}</button></div><small id="fix-h">${T`Si es fijo (un seguro, un plan, un ahorro que te descuentan del sueldo), cada mes viene anotado con el último monto. Si cambia, solo corriges el monto.`}</small><small id="fixsav">${T`Si te lo descuentan del sueldo, anota como ingreso tu sueldo antes de ese descuento: así no se resta dos veces.`}</small></div>
+    <div class="field" id="nmf"><span id="nm-l">${T`¿Para cuándo es?`}</span><div class="seg" id="nm" aria-describedby="nm-h" role="group" aria-labelledby="nm-l"><button data-v="0">${T`Para este mes`}</button><button data-v="1">${monthPage(ymAdd(state.ym, 1))} ${T`Para el mes siguiente`}</button></div><small id="nm-h">${T`Como el supermercado que compras a fin de mes para el mes que viene: se anota en el mes en que lo pagas, con una marca que dice para qué mes es.`}</small></div>
     <div class="field"><span id="sav-l">${T`¿Es un ahorro?`}</span><div class="seg" id="sav" aria-describedby="sav-h" role="group" aria-labelledby="sav-l"><button data-v="0">${T`No, es un gasto`}</button><button data-v="1">${T`Sí, es ahorro`}</button></div><small id="sav-h">${T`El ahorro no se suma a tus gastos.`}</small></div>
     <div class="field" id="gtotf"><label for="gtot">${T`¿Para qué ahorras? Meta total (opcional)`}</label><input id="gtot" aria-describedby="gtot-h" class="money" inputmode="${amtMode()}" placeholder="${T`Ej.: ${money(CURRENCIES[currency()].ex * unit(), true)} para vacaciones`}" value="${f.goal_total ? money(f.goal_total) : ""}">
       <div style="display:flex;gap:10px;margin-top:8px"><select id="gym" aria-label="${T`Para cuándo`}"><option value="">${T`Sin fecha`}</option>${monthOptions(f.goal_ym, 0, 60)}</select>
@@ -1761,8 +1908,8 @@ async function howToInstall() {
 // ================================================================ spreadsheet (CSV): template to fill and import
 // One row per account, one column per month ("Cuenta;Categoría;Julio 2026;…"), ";" separated with a BOM so Excel
 // in Spanish opens it in columns. The file that comes back is untrusted: every cell is parsed and validated.
-const INCOME_ROW = T`Ingreso del mes`, INCOME_CAT = T`(ingreso)`, INCOME_CATS = ["(ingreso)", "(income)"];
-const MON_KEYS = { ene: 1, jan: 1, feb: 2, mar: 3, abr: 4, apr: 4, may: 5, jun: 6, jul: 7, ago: 8, aug: 8, sep: 9, set: 9, oct: 10, nov: 11, dic: 12, dec: 12 };
+const INCOME_ROW = T`Ingreso del mes`, INCOME_CAT = T`(ingreso)`, INCOME_CATS = ["(ingreso)", "(income)", "(receita)"];
+const MON_KEYS = { ene: 1, jan: 1, feb: 2, fev: 2, mar: 3, abr: 4, apr: 4, may: 5, mai: 5, jun: 6, jul: 7, ago: 8, aug: 8, sep: 9, set: 9, oct: 10, out: 10, nov: 11, dic: 12, dec: 12, dez: 12 };
 const csvCell = v => { let x = String(v ?? ""); if (/^[=+\-@\t\r]/.test(x)) x = "'" + x; return /[;",\n\r]/.test(x) ? `"${x.replace(/"/g, '""')}"` : x; };
 function parseCsv(text) {
   text = text.replace(/^\uFEFF/, "").replace(/^sep=.\r?\n/i, "");
@@ -1812,23 +1959,19 @@ async function shareOrDownload(blob, name, title, savedMsg) {
 // Movements holds the data in blue; everything else is a formula over it, so edits in Excel recalculate. Every formula
 // also carries the value the app computed, for viewers that don't recalculate. The numbers are the Month view's:
 // income, what came back from loans, spending and savings of the bills active that month.
-// money formats: Chilean pesos as before ("$"#,##0); any other currency with its symbol where its country puts it
+// money formats: the symbol in use, where the country puts it
 // ("S/" #,##0.00 or #,##0.00 "€"). Excel shows the separators of the computer opening it.
 const xlMoney = (dash = false) => {
-  const c = currency(), num = decimals() ? "#,##0.00" : "#,##0";
-  let pos = '"$"' + num;
-  if (c !== "CLP") {
-    const parts = new Intl.NumberFormat(CURRENCIES[c].loc, { style: "currency", currency: c, currencyDisplay: "narrowSymbol" }).formatToParts(1);
-    const at = parts.findIndex(p => p.type === "currency"), sym = `"${parts[at].value}"`, sp = parts.some(p => p.type === "literal" && /\s/.test(p.value)) ? " " : "";
-    pos = at < parts.findIndex(p => p.type === "integer") ? sym + sp + num : num + sp + sym;
-  }
+  const num = decimals() ? "#,##0.00" : "#,##0", parts = amountParts(1, 0), at = parts.findIndex(p => p.type === "currency");
+  const sym = `"${symbol()}"`, sp = parts.some(p => /\s$/.test(p.value)) ? " " : "";
+  const pos = at < parts.findIndex(p => p.type === "integer") ? sym + sp + num : num + sp + sym;
   return `${pos};[Red]-${pos}` + (dash ? ';"–"' : "");
 };
 const XL_BLUE = "1F4FD8";
 const XL_PAGE = "FFF4D6", XL_CREAM2 = "F3ECDC", XL_BLACK = "Arial Black";
 function xlStyles() {
   const XL_MONEY_ = xlMoney(), XL_MONEY0_ = xlMoney(true);
-  const loc = LANG === "es" ? "[$-340A]" : "[$-409]", cell = { fill: "FFFFFF", border: "t1 b1 l1 r1" };
+  const loc = XL_LOCALE, cell = { fill: "FFFFFF", border: "t1 b1 l1 r1" };
   const st = {
     page: { fill: XL_PAGE }, shadow: { fill: "000000" },
     bar: { fill: "FFD23F", border: "b3" },
@@ -1945,7 +2088,7 @@ function buildExcel() {
   S.set(1, 5, T`TUS CUENTAS`, "barText");
   S.heights[1] = 40;
   const range = `${ymIn(months[0])} – ${ymIn(months[months.length - 1])}`;
-  S.set(2, 2, T`${range}. Descargado el ${dateCL(todayISO)} desde Finanxe. Lo azul son tus datos (hoja ${M.name}); lo negro se calcula.`, "note");
+  S.set(2, 2, T`${range}. Descargado el ${dateIn(todayISO)} desde Finanxe. Lo azul son tus datos (hoja ${M.name}); lo negro se calcula.`, "note");
   const all = Object.values(hv), totPay = sum(all.map(v => v.pay));
   const tiles = [[T`Ingreso total`, { f: `SUM(${HINC})`, v: sum(all.map(v => v.inc)) }, "in"],
     [T`Pagado en total`, { f: `SUM(${HPAY})`, v: totPay }, "out"],
@@ -1961,7 +2104,7 @@ function buildExcel() {
   });
   S.set(4, 5, T`EVOLUCIÓN`, "section");
   for (let c = 6; c <= 11; c++) S.set(4, c, "", "section");
-  const q = `'${H.name}'!`, loc = LANG === "es" ? "[$-340A]" : "[$-409]";
+  const q = `'${H.name}'!`, loc = XL_LOCALE;
   S.lineChart([5, 5], [23, 12], T`Ingreso, pagos y lo que te queda`, `${q}$A$2:$A$${hlast}`,
     [[T`Ingreso`, `${q}$C$2:$C$${hlast}`, "00B894"], [T`Pagos`, `${q}$E$2:$E$${hlast}`, "3D7DFF"], [T`Te queda`, `${q}$G$2:$G$${hlast}`, "FF6B35"]], loc + "mmm yy", xlMoney().split(";")[0].replace(".00", ""));
   for (let rr = 6; rr <= 23; rr++) S.set(rr, 12, "", "shadow");
@@ -2122,7 +2265,7 @@ function sheetTemplate() {
     <div class="field"><span id="inc-l">${T`¿Incluir el ingreso de cada mes?`}</span><div class="seg" id="inc" role="group" aria-labelledby="inc-l"><button data-v="1">${T`Sí`}</button><button data-v="0">${T`No`}</button></div></div>
     <button class="btn primary big" id="dl">${T`Descargar hoja de cálculo`}</button>
     <div class="card" style="margin-top:18px"><h2>${T`Cómo llenarla`}</h2><ul class="sub" style="margin:0;padding-left:20px;line-height:1.5">
-      ${T`<li>Escribe el monto pagado en cada mes (con o sin ${symbolOf(currency())} y puntos). Lo que ya tenías anotado viene lleno.</li>
+      ${T`<li>Escribe el monto pagado en cada mes (con o sin ${symbol()} y puntos). Lo que ya tenías anotado viene lleno.</li>
       <li>Vacío = no se toca. <b>0</b> = "no aplica este mes".</li>
       <li>Los meses pasados quedan como <b>pagados</b>; el mes en curso y los siguientes, solo anotados.</li>
       <li>Puedes agregar filas con cuentas nuevas (nombre y categoría) o columnas de otros meses.</li>
@@ -2171,7 +2314,7 @@ function planImport(rows) {
     const name = toStr(r[0]).trim().slice(0, 60), cat = catCol >= 0 ? toStr(r[catCol]).trim().slice(0, 40) : "";
     if (!name) continue;
     const cells = cols.map(([i, ym]) => [ym, r[i] ?? ""]).filter(([, v]) => v !== "").map(([ym, v]) => [ym, parseAmt(v)]).filter(([, v]) => v != null);
-    if (INCOME_CATS.includes(cat.toLowerCase()) || /^(ingreso|income)/i.test(name)) {
+    if (INCOME_CATS.includes(cat.toLowerCase()) || /^(ingreso|income)|^receita( do m[eê]s)?$/i.test(name)) {  // not "Receita Federal", a tax bill
       for (const [ym, v] of cells) { plan.income.push({ ym, amount: Math.min(v, 1e12) }); plan.months.add(ym); }
       continue;
     }
@@ -2179,7 +2322,7 @@ function planImport(rows) {
     if (!a) {
       if (!cells.length) continue;
       const tpl = TEMPLATES.find(t => sameName(t[0], name));
-      a = { name, icon: tpl?.[1] || "other", cat: cat || tpl?.[2] || T`Personal`, yearly_month: tpl?.[3] || 0, is_savings: !!tpl?.[4] || /^(ahorro|saving)/i.test(cat), isNew: true };
+      a = { name, icon: tpl?.[1] || "other", cat: cat || tpl?.[2] || T`Personal`, yearly_month: tpl?.[3] || 0, is_savings: !!tpl?.[4] || /^(ahorro|saving|poupan)/i.test(cat), isNew: true };
       plan.newAccounts.push(a);
     }
     for (const [ym, v] of cells) {
@@ -2363,7 +2506,7 @@ $("#filein").onchange = async e => {
   const records = recordCount(data);
   data = normalizeData(data);
   const lost = records - recordCount(data);
-  const when = data.exported_at ? new Date(data.exported_at).toLocaleDateString(LOCALE) : T`sin fecha`;
+  const when = data.exported_at ? new Date(data.exported_at).toLocaleDateString(LOCALE, { day: "numeric", month: "long", year: "numeric" }) : T`sin fecha`;
   if (D && !confirm(T`¿Reemplazar los datos de este dispositivo por la copia del ${when}? Lo que no esté en la copia se pierde.`)) return;
   delete data.exported_at;
   D = data;
@@ -2388,6 +2531,5 @@ $("#filein").onchange = async e => {
     state.view = "month";
   }
   render();
-  showNews();
   if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register(TT.createScriptURL("sw.js")).catch(() => {});
 })();
