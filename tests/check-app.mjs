@@ -129,6 +129,7 @@ await check("bills to pay go first, and one just paid doesn't move until the nex
   is(order(), "Por pagar,2,4,Pagadas,1,3", "on arriving");
   run(`setPay(2, thisYm, { amount: 20000, paid: 1 }); render()`);
   is(order(), "Por pagar,2,4,Pagadas,1,3", "just paid");
+  is(run(`[1, 2, 3].map(n => new RegExp('class="bill [^"]*row[^"]*" data-a="' + n + '"').test(html.month))`), [true, false, false], "in one row: only what was paid on arriving");
   run(`go("month")`);
   is(order(), "Por pagar,4,Pagadas,1,2,3", "next visit");
   run("setHtml = kept$");
@@ -143,6 +144,13 @@ await check("summary: no changes under 1%, red only when clearly over the rule",
   is(run(`[50, 51, 55, 56].map(p => budgetRow("need", p, 100).match(/span class="(\\w*)">/)[1])`), ["down", "", "", "up"], "colours");
   is(run(`[19, 20].map(p => budgetRow("save", p, 100).match(/span class="(\\w*)">/)[1])`), ["", "down"], "savings");
   run("setHtml = kept$");
+});
+await check("categories: general when none is chosen, never twice, and nobody's rule changes by itself", () => {
+  run(`D = { ...emptyData(), ...formatOf("CL") }; const old_ = catId("Personal"); D.categories[0].bucket = "want"; D.budget = { on: 1, need: 50, want: 30, save: 20 };
+    newAccount({ name: "Remedios", cat: "Personal" }); newAccount({ name: "Algo" }); newAccount({ name: "Isapre", cat: "Salud" }); newAccount({ name: "Jardín", cat: "Piano" });`);
+  is(run(`D.accounts.map(a => catOfAccount(a).name + ":" + bucketOf(a))`), ["Personal:want", "General:none", "Salud:need", "Piano:none"], "category and part");
+  is(run("catChoices()"), ["General", "Casa", "Educación", "Personal", "Piano", "Salud", "Seguros", "Tarjetas", "Transporte"], "offered");
+  is(run(`TEMPLATES.filter(t => catNames(t[2]).length === 1).map(t => t[2])`), [], "every template's category is a known one");
 });
 // The app opened on another device: its language and, on phones that don't say the country, its time zone.
 function device(language, zone = "Etc/UTC", lang = null) {

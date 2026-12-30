@@ -17,7 +17,7 @@
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; overflow-anchor: none; }  /* keepStill (app.js) does it in every browser; both would add up */
 body { margin: 0; background: var(--page); color: #000; font: 18px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
 body.no-nav { padding-bottom: 20px; }
@@ -149,6 +149,7 @@ h3.group { margin: 0 0 8px; font-size: 17px; } .bills + h3.group { margin-top: 2
 .bill .hint:empty { display: none; }
 .bill input.money { grid-area: in; width: 100%; min-width: 0; }
 .bill .paybtn { grid-area: btn; }
+.bill.row .word { margin-left: 6px; }
 /* what a bill is (fixed, for next month, yearly, bank): icon + word, no box, to the right of the name. Only real
    buttons have a border and a shadow. */
 .bill .marks { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 4px 14px; }
@@ -296,6 +297,17 @@ dialog.sheet::backdrop { background: #0008; }
   .progress-label { font-size: 14px; gap: 10px; }
   .bill { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "ic who who" "in in btn"; }
   .bill.has-goal { grid-template-areas: "ic who who" "goal goal goal" "in in btn"; }
+  /* already paid: one row, about half the height. "Pagado" is still read by screen readers */
+  .bill.row { grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-areas: "ic who in btn"; align-items: center; gap: 8px; padding: 7px 10px; }
+  .bill.row > .ic { align-self: center; width: 34px; height: 34px; font-size: 20px; }
+  /* two lines at most: a long name next to a long amount would make the row taller than the full card */
+  .bill.row .title { min-height: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .bill.row .who { display: block; } .bill.row .nm { font-size: 15px; }
+  .bill.row .hint, .bill.row .marks, .bill.row .due { display: none; }
+  .bill.row input.money { width: calc(var(--chars) * 1ch + 16px); min-height: 44px; padding: 4px 5px; font-size: 16px; }
+  .bill.row .paybtn { min-width: 46px; min-height: 44px; padding: 0; font-size: 20px; }
+  .bill.row .paybtn .tick { margin: 0; }
+  .bill.row .word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .monthnav h1, .monthnav h2 { min-width: 0; font-size: 22px; }
   nav.tabs button { font-size: 13px; }
 }

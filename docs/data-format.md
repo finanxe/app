@@ -87,7 +87,7 @@ The decrypted document is then validated like any other backup. Only `exported_a
 | Field | Type | Meaning |
 |---|---|---|
 | `id` | integer | |
-| `name` | string | As typed. The default ones are created in the screen language (`Casa`/`Home`, `Transporte`/`Transport`, `Personal`, `Tarjetas`/`Cards`, `Ahorro`/`Savings`, `Otros gastos`/`Other expenses`, `Bancos`/`Banks`) and are recognized in either language. |
+| `name` | string | As typed. The default ones are created in the screen language (`Casa`/`Home`, `Transporte`/`Transport`, `Personal`, `Tarjetas`/`Cards`, `Ahorro`/`Savings`, `Otros gastos`/`Other expenses`, `Bancos`/`Banks`, `General`, `Salud`/`Health`, `Educación`/`Education`, `Seguros`/`Insurance`; also in Portuguese) and are recognized in any language. A bill with no category chosen goes in `General`. |
 | `sort` | integer | Display order. |
 | `bucket` | `"need"` / `"want"` / `"save"` / `null` | Part of the 50/30/20 rule. |
 

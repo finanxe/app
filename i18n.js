@@ -42,7 +42,8 @@ const langSwitch = () => `<div class="seg" id="lang" role="group" aria-label="Id
 // The default categories exist in every language: "Ahorro", "Savings" and "Poupança" are the same one, so changing
 // language never duplicates them. catNames gives every spelling; catLocal the one to create now.
 const CAT_NAMES = [["Casa", "Home", "Casa"], ["Transporte", "Transport", "Transporte"], ["Personal", "Personal", "Pessoal"], ["Tarjetas", "Cards", "Cartões"],
-  ["Ahorro", "Savings", "Poupança"], ["Otros gastos", "Other expenses", "Outros gastos"], ["Bancos", "Banks", "Bancos"]];  // es, en, pt
+  ["Ahorro", "Savings", "Poupança"], ["Otros gastos", "Other expenses", "Outros gastos"], ["Bancos", "Banks", "Bancos"],
+  ["General", "General", "Geral"], ["Salud", "Health", "Saúde"], ["Educación", "Education", "Educação"], ["Seguros", "Insurance", "Seguros"]];  // es, en, pt
 // a category created through catLocal("Bancos") never goes through T, so it isn't in EN or PT
 const catRow = name => CAT_NAMES.find(p => p.includes(name));
 const catNames = name => catRow(name) || [name];
@@ -318,8 +319,8 @@ const EN = {
   "¿Desde qué mes la pagas?": "Since which month do you pay it?",
   "Aparece en ese mes y en los siguientes. Para anotar meses más atrás, usa \"‹\" en el mes.": "It shows in that month and the following ones. To go further back, use \"‹\" in the month.",
   "¿Qué día vence? (opcional)": "Due day (optional)", "No sé / no importa": "Don't know / doesn't matter", "Día {0}": "Day {0}",
-  "Lo pago yo": "I pay it", "Se paga solo (débito automático)": "Autopay",
-  "Con el día, el mes te avisa \"vence en 3 días\" o \"venció\". Si se paga solo, no te avisa.": "With the day, the month tells you \"due in 3 days\" or \"overdue\". On autopay, it doesn't remind you.",
+  "Lo pago yo": "I pay it", "Pago automático": "Autopay",
+  "Con el día, el mes te avisa \"vence en 3 días\" o \"venció\". Con pago automático, no te avisa.": "With the day, the month tells you \"due in 3 days\" or \"overdue\". On autopay, it doesn't remind you.",
   "¿Es un ahorro?": "Is it savings?", "No, es un gasto": "No, it's an expense", "Sí, es ahorro": "Yes, it's savings",
   "El ahorro no se suma a tus gastos.": "Savings don't add to your spending.",
   "¿Para qué ahorras? Meta total (opcional)": "What are you saving for? Total goal (optional)",
@@ -428,7 +429,7 @@ const EN = {
   "Sí, es fijo": "Yes, it's fixed",
   "Si es fijo (un seguro, un plan, un ahorro que te descuentan del sueldo), cada mes viene anotado con el último monto. Si cambia, solo corriges el monto.": "If it's fixed (insurance, a plan, a saving taken from your pay), each month it comes filled in with the last amount. If it changes, just correct it.",
   // for next month
-  "para {0}": "for {0}", "¿Para cuándo es?": "What month is it for?", "Para este mes": "This month", "Para el mes siguiente": "Next month",
+  "para {0}": "for {0}", "¿Para cuándo es?": "What month is it for?", "Mes actual": "Current month",
   "Como el supermercado que compras a fin de mes para el mes que viene: se anota en el mes en que lo pagas, con una marca que dice para qué mes es.": "Like groceries bought at the end of the month for the next one: it's written in the month you pay it, with a mark saying which month it's for.",
   // income in two halves (quincenas)
   // country and format
@@ -447,6 +448,13 @@ const EN = {
   "Como tus ingresos llegan dos veces al mes, anotas cada uno por separado (se cambia en <b>Más → Cuándo pagas</b>).": "Since your income comes twice a month, you enter each one separately (change it in <b>More → When you pay</b>).",
   "Si te lo descuentan del sueldo, anota como ingreso tu sueldo antes de ese descuento: así no se resta dos veces.": "If it's taken from your pay, enter your pay before that deduction as income: that way it isn't subtracted twice.",  "<b>Quincenas</b>: si tus ingresos llegan dos veces al mes, actívalo en <b>Más</b> y anota cuánto llega en cada pago.": "<b>Pay twice a month</b>: if your income comes twice a month, turn it on in <b>More</b> and write down how much comes with each payment.",
   // what's new
+  "Educación": "Education",
+  "Categoría (opcional)": "Category (optional)",
+  "+ Nueva categoría": "+ New category",
+  "Nombre de la categoría": "Category name",
+  "Escribe el nombre de la categoría": "Enter the category's name",
+  "Si es un ahorro, elige \"Sí, es ahorro\"": "If it's savings, choose \"Yes, it's savings\"",
+  "<b>Categorías</b>: ahora ves y eliges la de cada cuenta en <b>Más</b>. La regla 50/30/20 las usa.": "<b>Categories</b>: now you see and choose each bill's in <b>More</b>. The 50/30/20 rule uses them.",
   "El mes": "Month",
   "El año": "Year",
   "Año anterior": "Previous year",
@@ -746,8 +754,8 @@ const PT = {
   "¿Desde qué mes la pagas?": "Desde que mês você paga?",
   "Aparece en ese mes y en los siguientes. Para anotar meses más atrás, usa \"‹\" en el mes.": "Aparece nesse mês e nos seguintes. Para anotar meses mais antigos, use \"‹\" no mês.",
   "¿Qué día vence? (opcional)": "Que dia vence? (opcional)", "No sé / no importa": "Não sei / não importa", "Día {0}": "Dia {0}",
-  "Lo pago yo": "Eu pago", "Se paga solo (débito automático)": "Débito automático",
-  "Con el día, el mes te avisa \"vence en 3 días\" o \"venció\". Si se paga solo, no te avisa.": "Com o dia, o mês avisa \"vence em 3 dias\" ou \"venceu\". Se for débito automático, não avisa.",
+  "Lo pago yo": "Eu pago", "Pago automático": "Pagamento automático",
+  "Con el día, el mes te avisa \"vence en 3 días\" o \"venció\". Con pago automático, no te avisa.": "Com o dia, o mês avisa \"vence em 3 dias\" ou \"venceu\". Com pagamento automático, não avisa.",
   "¿Es un ahorro?": "É uma poupança?", "No, es un gasto": "Não, é um gasto", "Sí, es ahorro": "Sim, é poupança",
   "El ahorro no se suma a tus gastos.": "A poupança não entra nos seus gastos.",
   "¿Para qué ahorras? Meta total (opcional)": "Para que você está poupando? Meta total (opcional)",
@@ -856,7 +864,7 @@ const PT = {
   "Sí, es fijo": "Sim, é fixo",
   "Si es fijo (un seguro, un plan, un ahorro que te descuentan del sueldo), cada mes viene anotado con el último monto. Si cambia, solo corriges el monto.": "Se for fixo (um seguro, um plano, uma poupança descontada do salário), todo mês já vem anotado com o último valor. Se mudar, é só corrigir.",
   // for next month
-  "para {0}": "para {0}", "¿Para cuándo es?": "Para quando é?", "Para este mes": "Para este mês", "Para el mes siguiente": "Para o próximo mês",
+  "para {0}": "para {0}", "¿Para cuándo es?": "Para quando é?", "Mes actual": "Mês atual",
   "Como el supermercado que compras a fin de mes para el mes que viene: se anota en el mes en que lo pagas, con una marca que dice para qué mes es.": "Como o supermercado que você compra no fim do mês para o mês que vem: é anotado no mês em que você paga, com uma marca que diz para qual mês é.",
   // country and format
   "País": "País",
@@ -875,6 +883,13 @@ const PT = {
   "Como tus ingresos llegan dos veces al mes, anotas cada uno por separado (se cambia en <b>Más → Cuándo pagas</b>).": "Como suas receitas chegam duas vezes por mês, você anota cada uma em separado (mude em <b>Mais → Quando você paga</b>).",
   "Si te lo descuentan del sueldo, anota como ingreso tu sueldo antes de ese descuento: así no se resta dos veces.": "Se for descontado do salário, anote como receita o salário antes desse desconto: assim não é subtraído duas vezes.",
   // what's new
+  "Educación": "Educação",
+  "Categoría (opcional)": "Categoria (opcional)",
+  "+ Nueva categoría": "+ Nova categoria",
+  "Nombre de la categoría": "Nome da categoria",
+  "Escribe el nombre de la categoría": "Escreva o nome da categoria",
+  "Si es un ahorro, elige \"Sí, es ahorro\"": "Se for uma poupança, escolha \"Sim, é poupança\"",
+  "<b>Categorías</b>: ahora ves y eliges la de cada cuenta en <b>Más</b>. La regla 50/30/20 las usa.": "<b>Categorias</b>: agora você vê e escolhe a de cada conta em <b>Mais</b>. A regra 50/30/20 usa as categorias.",
   "El mes": "O mês",
   "El año": "O ano",
   "Año anterior": "Ano anterior",
