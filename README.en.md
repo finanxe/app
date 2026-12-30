@@ -71,7 +71,7 @@ Those are deliberate choices to keep it small and private.
   month's income is the two added together.
 - **Due dates:** "due in 3 days" and "overdue" reminders, autopay bills, and an option for people who pay in
   arrears (December's bill, in January).
-- **Savings:** savings accounts with a monthly target or a goal with a date ("set aside $74,000 a month until June").
+- **Savings:** apart from the bills, with a monthly target or a goal with a date ("set aside $74,000 a month until June").
 - **Month review:** how last month went, with a one-tap offer to save a little more.
 - **Summary:** two views. The month: against the previous one and with the 50/30/20 rule. The year: month by month in
   bars, where most of the money goes, your savings, and how much to set aside for once-a-year payments.

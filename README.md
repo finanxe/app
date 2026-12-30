@@ -73,7 +73,7 @@ consejos financieros. Son decisiones a propósito, para que siga siendo pequeña
   mes es la suma de los dos.
 - **Vencimientos:** avisos de "vence en 3 días" y "venció", cuentas que se pagan solas (débito automático) y una opción para quienes
   pagan a mes vencido (la cuenta de diciembre, en enero).
-- **Ahorro:** cuentas de ahorro con monto mensual o una meta con fecha ("aparta $74.000 al mes hasta junio").
+- **Ahorro:** aparte de las cuentas, con monto mensual o una meta con fecha ("aparta $74.000 al mes hasta junio").
 - **Cierre de mes:** cómo te fue el mes pasado, con la opción de ahorrar un poco más con un toque.
 - **Resumen:** dos vistas. El mes: contra el anterior y con la regla 50/30/20. El año: mes a mes en barras, en qué se va
   más, tu ahorro y cuánto apartar para los pagos de una vez al año.

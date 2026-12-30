@@ -124,7 +124,19 @@ h3.group { margin: 0 0 8px; font-size: 17px; } .bills + h3.group { margin-top: 2
 .bk-need { background: var(--c-out); } .bk-want { background: repeating-linear-gradient(-45deg, var(--c-out) 0 5px, var(--paper) 5px 8px); } .bk-save { background: var(--c-save); }
 .bucketpick .item { flex-wrap: wrap; }
 .bucketpick .seg { flex: 1 1 100%; }
+#bpre button { min-width: 0; padding: 0 2px; font-size: 15px; } /* three on a narrow phone */
 .bucketpick .seg button { min-height: 46px; font-size: 15px; }
+/* one bill apart from its category */
+.bucketpick details { flex: 1 1 100%; }
+.bucketpick summary, .iconmore summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; list-style: none; }
+.bucketpick summary::-webkit-details-marker, .iconmore summary::-webkit-details-marker { display: none; }
+.bucketpick summary::after, .iconmore summary::after { content: ""; width: 9px; height: 9px; margin: 0 6px 0 auto; border: solid #000; border-width: 0 3px 3px 0; transform: rotate(45deg); flex: none; }
+.bucketpick [open] > summary::after, .iconmore[open] > summary::after { transform: rotate(-135deg); }
+.bucketpick .one { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 0; border-top: 2px solid #000; font-weight: 700; font-size: 16px; }
+.bucketpick .one > span { flex: 1 1 88px; min-width: 0; overflow-wrap: anywhere; } .bucketpick .one .seg { flex: 0 0 auto; }
+.bucketpick .one .seg button { min-height: 44px; padding: 0 7px; font-size: 14px; }
+.pair { display: flex; gap: 10px; margin-top: 10px; } .pair > div { flex: 1 1 0; min-width: 0; } .pair label { font-weight: 800; }
+.iconmore { margin-bottom: 14px; } .iconmore summary { font-size: 17px; font-weight: 800; }
 .progress-label { display: flex; justify-content: space-between; font-weight: 700; font-size: 16px; margin-top: 6px; }
 /* A bill is one row: icon | name, tags and hint | amount | button. On phones the amount and the button drop to a second
    line. minmax(0, …) and min-width: 0 let the amount box shrink, so the button never spills out of the row. */

@@ -33,6 +33,7 @@ vm.runInContext(`D = normalizeData(${JSON.stringify(sample)})`, ctx);
 const ym = want.ym, run = x => vm.runInContext(x, ctx);
 const got = {
   active_accounts: run(`activeAccounts("${ym}").map(a => a.id).sort((a, b) => a - b)`),
+  parts: run(`Object.fromEntries(activeAccounts("${ym}").map(a => [a.id, bucketOf(a)]))`),
   suggested: run(`Object.fromEntries(activeAccounts("${ym}").map(a => [a.id, suggested(a, "${ym}") || 0]))`),
   income: run(`incomeFor("${ym}").amount`),
   goals: run(`Object.fromEntries(D.accounts.filter(a => a.goal_total).map(a => { const g = goalStatus(a, "${ym}");

@@ -26,7 +26,7 @@
       "frequency": "monthly", "yearly_month": null, "is_savings": 0, "icon": "water", "one_off": 0, "bank_id": null, "due_day": 15, "autopay": 0,
       "goal_total": null, "goal_ym": null, "goal_base": 0 },
     { "id": 4, "name": "Internet", "category_id": 1, "kind": "fixed", "default_amount": 25000, "start_ym": "2026-01", "end_ym": null, "sort": 4, "note": "",
-      "frequency": "monthly", "yearly_month": null, "is_savings": 0, "icon": "internet", "one_off": 0, "bank_id": 3, "due_day": null, "autopay": 0,
+      "frequency": "monthly", "yearly_month": null, "is_savings": 0, "bucket": "want", "icon": "internet", "one_off": 0, "bank_id": 3, "due_day": null, "autopay": 0,
       "goal_total": null, "goal_ym": null, "goal_base": 0 },
     { "id": 5, "name": "Permiso de circulación", "category_id": 2, "kind": "variable", "default_amount": 0, "start_ym": "2026-01", "end_ym": null, "sort": 5, "note": "",
       "frequency": "yearly", "yearly_month": 3, "is_savings": 0, "icon": "car", "one_off": 0, "bank_id": null, "due_day": null, "autopay": 0,

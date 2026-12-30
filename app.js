@@ -4,7 +4,7 @@ window.FX_STARTED = true;  // check.js: this file was understood by the browser
 // Donations: a Mercado Pago payment link where the donor picks the amount. Empty = the card is not shown. Only a link:
 // the app sends nothing to Mercado Pago.
 const DONATE_URL = "https://link.mercadopago.cl/finanxe";
-const VERSION = "2026.12.30.2";  // written by .githooks/pre-commit: YEAR.MONTH.DAY.N (same as sw.js)
+const VERSION = "2026.12.30.3";  // written by .githooks/pre-commit: YEAR.MONTH.DAY.N (same as sw.js)
 const MONTHS = MONTH_NAMES[LANG];  // i18n.js
 const MONTHS3 = MONTHS.map(m => m.slice(0, 3));
 const $ = (s, el = document) => el.querySelector(s);
@@ -279,7 +279,7 @@ const catOfAccount = a => D.categories.find(c => c.id === a.category_id);
 // what the account form offers: "General" (none chosen) first, then the usual ones and the ones in use, by name. Savings
 // and the ones the app fills in itself (bank fees, one-off expenses) only if an account already has them
 function catChoices() {
-  const usual = ["Casa", "Transporte", "Salud", "Educación", "Seguros", "Tarjetas", "Personal"].map(catLocal), general = catLocal("General");
+  const usual = ["Casa", "Servicios", "Comida", "Transporte", "Salud", "Educación", "Seguros", "Suscripciones", "Mascotas", "Tarjetas", "Personal"].map(catLocal), general = catLocal("General");
   const used = D.accounts.filter(a => !a.is_savings && !a.one_off).map(a => catOfAccount(a)?.name).filter(n => n && !catNames("Ahorro").includes(n));
   const seen = new Set(catNames(general)), out = [];
   for (const n of used.concat(usual)) if (!catNames(n).some(x => seen.has(x))) { out.push(n); catNames(n).forEach(x => seen.add(x)); }
@@ -666,7 +666,7 @@ function normalizeData(d) {
       start_ym: YM_RE.test(a.start_ym) ? a.start_ym : thisYm, end_ym: YM_RE.test(a.end_ym) ? a.end_ym : null,
       sort: toInt(a.sort), note: toStr(a.note), frequency: a.frequency === "yearly" ? "yearly" : "monthly",
       yearly_month: a.yearly_month == null ? null : Math.min(12, Math.max(1, toInt(a.yearly_month, 1))),
-      is_savings: flag(a.is_savings), icon: iconKey(a.icon), one_off: flag(a.one_off), bank_id: idOrNull(a.bank_id),
+      is_savings: flag(a.is_savings), bucket: ["need", "want"].includes(a.bucket) ? a.bucket : null, icon: iconKey(a.icon), one_off: flag(a.one_off), bank_id: idOrNull(a.bank_id),
       due_day: (n => n >= 1 && n <= 31 ? n : null)(toInt(a.due_day, null)), autopay: flag(a.autopay), for_next_month: flag(a.for_next_month),
       goal_total: Math.max(0, toInt(a.goal_total)) || null, goal_ym: YM_RE.test(a.goal_ym) ? a.goal_ym : null, goal_base: Math.max(0, toInt(a.goal_base)) })),
     payments: arr(d.payments).filter(p => YM_RE.test(p.ym)).map(p => ({ account_id: toInt(p.account_id), ym: p.ym, amount: toInt(p.amount),
@@ -699,10 +699,10 @@ function migrateIcons(data) {
 // [name, icon, category, yearly month, is savings], in the current language
 const TEMPLATES = [
   [T`Arriendo`, "house", T`Casa`], [T`Dividendo`, "bank", T`Casa`], [T`Gastos comunes`, "building", T`Casa`], [T`Luz`, "light", T`Casa`], [T`Agua`, "water", T`Casa`],
-  [T`Gas`, "gas", T`Casa`], [T`Internet`, "internet", T`Casa`], [T`TV / streaming`, "tv", T`Casa`], [T`Celular`, "phone", T`Personal`], [T`Supermercado`, "groceries", T`Casa`],
+  [T`Gas`, "gas", T`Casa`], [T`Internet`, "internet", T`Casa`], [T`TV / streaming`, "tv", T`Suscripciones`], [T`Celular`, "phone", T`Personal`], [T`Supermercado`, "groceries", T`Casa`],
   [T`Bencina`, "fuel", T`Transporte`], [T`TAG / autopista`, "highway", T`Transporte`], [T`Transporte público`, "bus", T`Transporte`],
   [T`Tarjeta de crédito`, "card", T`Tarjetas`], [T`Colegio / jardín`, "school", T`Educación`], [T`Salud / Isapre`, "health", T`Salud`],
-  [T`Seguro`, "insurance", T`Seguros`], [T`Gimnasio`, "gym", T`Personal`], [T`Mascota`, "pet", T`Personal`],
+  [T`Seguro`, "insurance", T`Seguros`], [T`Gimnasio`, "gym", T`Personal`], [T`Mascota`, "pet", T`Mascotas`],
   [T`Permiso de circulación`, "car", T`Transporte`, 3], [T`Ahorro`, "savings", T`Ahorro`, 0, true],
 ];
 function newAccount({ name, icon = "other", cat = "General", yearly_month = 0, is_savings = false, goal = 0, from_ym = thisYm, kind = "variable" }) {
@@ -820,10 +820,10 @@ const NEWS = [
   { id: 2, date: "2026-12-30", items: [
     ["savings", T`<b>Te quedarían</b>: mientras falte algo por anotar, lo que te queda ya lo descuenta. Por eso puede verse más bajo que antes.`],
     ["receipt", T`<b>Por pagar</b>: las cuentas que te faltan van primero, y las pagadas, abajo.`],
-    ["house", T`<b>Categorías</b>: ahora ves y eliges la de cada cuenta en <b>Más</b>. La regla 50/30/20 las usa.`],
+    ["house", T`<b>Categorías</b>: elige la de cada cuenta o crea la tuya. En la regla 50/30/20, cada cuenta puede ser necesidad o gusto.`],
+    ["savings", T`<b>Ahorro</b> aparte: se agrega con <b>+ Ahorro</b>, no como una cuenta más.`],
     ["taxes", T`<b>Resumen</b> ahora tiene dos vistas, el mes y el año, y cambias de mes o de año con las flechas.`],
     ["travel", T`<b>País e idioma</b>: elige tu país en <b>Más</b> y tus montos y fechas se escriben como ahí. La app también está en portugués.`],
-    ["groceries", T`<b>Íconos nuevos</b> junto al nombre de una cuenta: monto fijo y para qué mes es. Tócalos y te dicen qué significan.`],
   ] },
   { id: 1, date: "2026-12-28", items: [
     ["store", T`<b>Más íconos</b> para tus cuentas: tiendas, seguros, créditos, impuestos, suscripciones y más. Al elegir uno, ves su nombre.`],
@@ -914,10 +914,12 @@ function viewWelcome() {
       <p style="text-align:center;margin:18px 0 0"><button class="btn small" id="open">${T`Ya tengo una copia guardada`}</button></p>
       ${isIOS && standalone() ? `<p class="sub" style="text-align:center;margin:8px 0 0">${T`¿Ya usabas Finanxe en el navegador? Abre aquí la copia que guardaste.`}</p>` : ""}</div>`;
   } else if (p === 2) {
+    const chip = ([n, ic]) => `<button class="chip ${state.picked.has(n) ? "on" : ""}" aria-pressed="${state.picked.has(n)}" data-n="${esc(n)}">${accIcon(ic)}${esc(n)}</button>`;
     h += `<div class="card"><h1>${T`¿Qué cuentas pagas?`}</h1><p class="sub">${T`Toca las que pagas. Después puedes agregar o quitar las que quieras.`}</p>
-      <div class="chips">${TEMPLATES.map(([n, ic]) => `<button class="chip ${state.picked.has(n) ? "on" : ""}" aria-pressed="${state.picked.has(n)}" data-n="${esc(n)}">${accIcon(ic)}${esc(n)}</button>`).join("")}</div>
+      <div class="chips">${TEMPLATES.filter(t => !t[4]).map(chip).join("")}</div>
       <div class="field" style="margin-top:16px"><label for="other">${T`¿Otra? Escríbela y toca Agregar`}</label><div style="display:flex;gap:10px"><input id="other" type="text" placeholder="${T`Ej.: Clases de piano`}"><button class="btn add" id="addother">${T`Agregar`}</button></div></div>
       ${[...state.picked].filter(n => !TEMPLATES.some(t => t[0] === n)).map(n => `<span class="tag" style="margin:0 6px 6px 0;display:inline-block;font-size:14px">${esc(n)}</span>`).join("")}
+      <div class="field" style="margin-top:16px"><span>${T`¿Y ahorras algo cada mes?`}</span><div class="chips">${TEMPLATES.filter(t => t[4]).map(chip).join("")}</div></div>
       <div class="row-btns" style="margin-top:12px"><button class="btn" id="back">${T`Atrás`}</button><button class="btn primary" style="flex:1" id="next">${T`Siguiente (${state.picked.size})`}</button></div></div>`;
   } else {
     if (!pending) pending = formatOf(guessCountry());
@@ -1117,7 +1119,9 @@ function viewMonth() {
   h += bills.length ? groups.map(([name, list]) => `${groups.length > 1 ? `<h3 class="group">${name}</h3>` : ""}<div class="bills" style="--chars:${chars}">${list.map(a => billCard(a, ym, state.settled.rows.has(a.id))).join("")}</div>`).join("")
     : `<div class="card empty"><div class="e">${svg("receipt")}</div><p>${T`No hay cuentas este mes.`}</p><button class="btn primary" id="addacc2">${T`Agregar una cuenta`}</button></div>`;
 
-  if (savings.length) h += `<div class="section-title"><h2>${svg("savings")} ${T`Ahorro`}</h2></div><div class="bills">${savings.map(a => billCard(a, ym)).join("")}</div>`;
+  // saving isn't a bill: it's added from its own section, with its own form
+  h += `<div class="section-title"><h2>${svg("savings")} ${T`Ahorro`}</h2><span class="spacer"></span><button class="btn small add" id="addsav">${T`+ Ahorro`}</button></div>
+    ${savings.length ? `<div class="bills">${savings.map(a => billCard(a, ym)).join("")}</div>` : `<p class="sub">${T`Guarda algo cada mes, para una meta o para emergencias.`}</p>`}`;
   h += `<div class="section-title"><h2>${svg("receipt")} ${T`Otros gastos de este mes`}</h2><span class="spacer"></span><button class="btn small add" id="oneoff">${T`+ Agregar gasto`}</button></div>
     ${oneOffs.length ? "" : `<p class="sub">${T`Algo que no se repite: un regalo, un arreglo, un viaje. Se muestra aparte para que no confunda tus meses normales.`}</p>`}
     <div class="list">${oneOffs.map(a => { const p = pay(a.id, ym); return `<div class="item">${accIcon(a.icon || "receipt")}<span class="nm">${esc(a.name)}</span><span class="v">${money(p?.amount)}</span><button class="btn small" data-deloneoff="${a.id}" aria-label="${T`Borrar ${esc(a.name)}`}">${T`Borrar`}</button></div>`; }).join("")}</div>`;
@@ -1152,6 +1156,7 @@ function viewMonth() {
   if ($("#install")) $("#install").onclick = howToInstall;
   if ($("#noinstall")) $("#noinstall").onclick = () => { localStorage.setItem("fx-no-install", "1"); render(); };
   for (const id of ["#addacc", "#addacc2"]) if ($(id)) $(id).onclick = () => accountForm(null, ym);
+  $("#addsav").onclick = () => accountForm(null, ym, true);
   $("#oneoff").onclick = () => oneOffForm(ym);
   $$("[data-deloneoff]").forEach(b => b.onclick = () => {
     const a = acc(+b.dataset.deloneoff);
@@ -1501,13 +1506,14 @@ const BUCKET_NAME = { need: T`Necesidades`, want: T`Gustos`, save: T`Ahorro` };
 const BUCKET_ONE = { need: T`Necesidad`, want: T`Gusto`, save: T`Ahorro` };
 const BUDGET_PRESETS = [[50, 30, 20], [60, 20, 20], [70, 20, 10]];
 // first guess when the rule is turned on; the user can change any
-const BUCKET_GUESS = { need: ["casa", "hogar", "transporte", "salud", "colegio", "educación", "seguros", "banco", "bancos", "servicios", "dividendo", "arriendo",
-    "home", "housing", "transport", "health", "school", "education", "insurance", "bank", "banks", "utilities", "mortgage", "rent",
+const BUCKET_GUESS = { need: ["casa", "hogar", "transporte", "salud", "colegio", "educación", "seguros", "comida", "banco", "bancos", "servicios", "dividendo", "arriendo",
+    "home", "housing", "transport", "health", "school", "education", "insurance", "food", "bank", "banks", "utilities", "mortgage", "rent",
     "moradia", "saúde", "escola", "educação", "serviços", "aluguel", "condomínio", "prestação da casa"],
-  want: ["personal", "tarjetas", "otros gastos", "gustos", "entretención", "cards", "other expenses", "wants", "entertainment", "pessoal", "cartões", "outros gastos", "desejos", "lazer"],
+  want: ["personal", "suscripciones", "mascotas", "subscriptions", "pets", "assinaturas", "animais de estimação", "tarjetas", "otros gastos", "gustos", "entretención", "cards", "other expenses", "wants", "entertainment", "pessoal", "cartões", "outros gastos", "desejos", "lazer"],
   save: ["ahorro", "ahorros", "inversión", "savings", "investment", "investments", "poupança", "investimento", "investimentos"] };
 const guessBucket = name => { const n = name.trim().toLowerCase(); return Object.keys(BUCKET_GUESS).find(k => BUCKET_GUESS[k].includes(n)) || null; };
-const bucketOf = a => a.is_savings ? "save" : D.categories.find(c => c.id === a.category_id)?.bucket || "none";
+// a bill goes with its category unless it has its own part: a category orders bills, and the same one may hold both kinds
+const bucketOf = a => a.is_savings ? "save" : a.bucket || catOfAccount(a)?.bucket || "none";
 function bucketTotals(ym, estimate) {
   const tot = { need: 0, want: 0, save: 0, none: 0 };
   // what was recorded (any account, even one that ended), plus the suggestion for empty ones while estimating
@@ -1549,14 +1555,18 @@ function paintBudget(year) {
 function budgetCard() {
   const b = D.budget, used = new Set(D.accounts.filter(a => !a.is_savings && (!a.end_ym || a.end_ym >= thisYm)).map(a => a.category_id));
   const cats = D.categories.filter(c => used.has(c.id)).sort((x, y) => x.sort - y.sort);
+  const pick = (label, now) => `<div class="seg" role="group" aria-labelledby="${label}">${["need", "want"].map(k => `<button data-v="${k}" class="${now === k ? "on" : ""}" aria-pressed="${now === k}">${BUCKET_ONE[k]}</button>`).join("")}</div>`;
   return `<div class="card"><h2>${T`Regla ${b.need}/${b.want}/${b.save}`}</h2>
     <p class="sub">${T`Una guía para repartir tu ingreso del mes: una parte para lo <b>necesario</b> (casa, cuentas, transporte, salud), otra para los <b>gustos</b> y otra para <b>ahorrar</b>. Opcional.`}</p>
     <div class="field"><span id="bon-l">${T`¿Usar la regla?`}</span><div class="seg" id="bon" role="group" aria-labelledby="bon-l"><button data-v="0">${T`No`}</button><button data-v="1">${T`Sí`}</button></div></div>
     ${b.on ? `<div class="field"><span id="bpre-l">${T`Porcentajes (necesario / gustos / ahorro)`}</span><div class="seg" id="bpre" aria-describedby="bpre-h" role="group" aria-labelledby="bpre-l">${BUDGET_PRESETS.map(p => `<button data-v="${p}">${p.join("/")}</button>`).join("")}</div>
       <small id="bpre-h">${T`50/30/20 es la más usada. Si la casa pesa mucho, 60/20/20 o 70/20/10.`}</small></div>
-    <div class="field"><span>${T`¿A qué grupo va cada categoría?`}</span><div class="list bucketpick">${cats.map(c => `<div class="item" data-cb="${c.id}"><span class="nm" id="cb${c.id}-l">${esc(c.name)}<small>${D.accounts.filter(a => a.category_id === c.id && !a.is_savings && !a.end_ym).map(a => esc(a.name)).slice(0, 4).join(", ")}</small></span>
-      <div class="seg" role="group" aria-labelledby="cb${c.id}-l">${["need", "want"].map(k => `<button data-v="${k}" class="${c.bucket === k ? "on" : ""}" aria-pressed="${c.bucket === k}">${BUCKET_ONE[k]}</button>`).join("")}</div></div>`).join("")}</div>
-      <small>${T`Las cuentas de ahorro cuentan siempre como ahorro.`}</small></div>` : ""}
+    <div class="field"><span>${T`¿A qué grupo va cada categoría?`}</span><small style="margin:0 0 8px">${T`Abre una categoría para cambiar una sola cuenta.`}</small><div class="list bucketpick">${cats.map(c => {
+      const list = D.accounts.filter(a => a.category_id === c.id && !a.is_savings && !a.one_off && (!a.end_ym || a.end_ym >= thisYm)), names = list.map(a => esc(a.name)).join(", ");
+      const open = list.length > 1 || list.some(a => a.bucket);  // alone in its category, but with its own part: it must be seen and changed too
+      return `<div class="item" data-cb="${c.id}"><span class="nm" id="cb${c.id}-l">${esc(c.name)}${open ? "" : `<small>${names}</small>`}</span>
+      ${pick(`cb${c.id}-l`, c.bucket)}${open ? `<details><summary>${names}</summary>${list.map(a => `<div class="one" data-ab="${a.id}"><span id="ab${a.id}-l">${esc(a.name)}</span>${pick(`ab${a.id}-l`, bucketOf(a))}</div>`).join("")}</details>` : ""}</div>`; }).join("")}</div>
+      <small>${T`Lo que ahorras va siempre en la parte de ahorro.`}</small></div>` : ""}
   </div>`;
 }
 function wireBudget() {
@@ -1568,10 +1578,17 @@ function wireBudget() {
   }; });
   $$("#bpre button").forEach(x => { press(x, x.dataset.v === `${b.need},${b.want},${b.save}`); x.onclick = () => {
     [b.need, b.want, b.save] = x.dataset.v.split(",").map(Number); save(); render(); }; });
-  $$("[data-cb]").forEach(it => $$(".seg button", it).forEach(x => x.onclick = () => {
-    const c = D.categories.find(y => y.id === +it.dataset.cb); c.bucket = x.dataset.v; save();
-    $$(".seg button", it).forEach(y => press(y, y === x));
-  }));
+  $$("[data-cb]").forEach(it => {
+    const c = D.categories.find(y => y.id === +it.dataset.cb), ones = $$("[data-ab]", it).map(el => [el, acc(+el.dataset.ab)]);
+    const show = (el, v) => $$(".seg button", el).forEach(y => press(y, y.dataset.v === v));
+    const sync = () => { show(it, c.bucket); ones.forEach(([el, a]) => show(el, bucketOf(a))); };  // the bills after: they're inside the category
+    $$(".seg button", it).forEach(x => x.onclick = () => {
+      const a = ones.find(([el]) => el.contains(x))?.[1], v = x.dataset.v;
+      if (a) a.bucket = v === c.bucket ? null : v;  // the same as its category: it goes with it again
+      else c.bucket = v;
+      save(); sync();
+    });
+  });
 }
 
 // ================================================================ banks (same rules as desktop, TECHNICAL.md 4.4)
@@ -1739,6 +1756,8 @@ function viewMore() {
   const activeList = D.accounts.filter(a => !a.one_off && (!a.end_ym || a.end_ym >= thisYm)).sort((a, b) => (a.is_savings - b.is_savings) || (catOfAccount(a)?.sort || 0) - (catOfAccount(b)?.sort || 0) || a.sort - b.sort);  // by category
   const ended = D.accounts.filter(a => !a.one_off && a.end_ym && a.end_ym < thisYm);
   const lastBackup = D.last_backup ? new Date(D.last_backup).toLocaleDateString(LOCALE, { day: "numeric", month: "long", year: "numeric" }) : null;
+  const bills = activeList.filter(a => !a.is_savings), savings = activeList.filter(a => a.is_savings);
+  const row = a => `<button type="button" class="item" data-a="${a.id}">${accIcon(a.icon)}<span class="nm">${esc(a.name)}<small>${a.is_savings ? a.goal_total ? T`meta ${money(a.goal_total)}` : a.default_amount ? T`${money(a.default_amount)} al mes` : T`sin meta` : `${catOfAccount(a) ? `${esc(catOfAccount(a).name)} · ` : ""}${a.frequency === "yearly" ? T`una vez al año, en ${monIn(a.yearly_month - 1)}` : T`todos los meses`}`}${openBanks().length > 1 && (feeBankOf(a) || a.bank_id) ? ` · ${feeBankOf(a) ? T`comisión de ${esc(feeBankOf(a).name)}` : T`desde ${esc(bankOf(a)?.name)}`}` : ""}</small></span><span aria-hidden="true">›</span></button>`;
   let h = `<h1 style="margin-bottom:14px">${T`Más`}</h1>
   <div class="list settings" style="margin-bottom:18px"><button type="button" class="item" id="news"><span class="ic c-white">${svg("bell")}</span><span class="nm">${T`Novedades`}<small>${newsDate(NEWS[0])}</small></span>${newsSeen() < NEWS_ID ? newTag() : ""}<span aria-hidden="true">›</span></button></div>
   <div class="card"><h2>${svg("save")} ${T`Copia de seguridad`}</h2>
@@ -1753,8 +1772,10 @@ function viewMore() {
     <div class="row-btns"><button class="btn add" id="xlsx">${T`Descargar en Excel`}</button><button class="btn" id="csv">${T`Descargar CSV`}</button><button class="btn" id="tpl">${T`Hoja de cálculo para importar`}</button></div></div>
   <div class="section-title"><h2>${T`Mis cuentas`}</h2><span class="spacer"></span><button class="btn small add" id="add">${T`+ Cuenta`}</button></div>
   <p class="sub">${T`Toca una cuenta para cambiarla o dejar de pagarla.`}</p>
-  <div class="list settings">${activeList.map(a => `<button type="button" class="item" data-a="${a.id}">${accIcon(a.icon)}<span class="nm">${esc(a.name)}<small>${a.is_savings ? `${T`ahorro`}${a.default_amount ? ` · ${T`meta ${money(a.default_amount)}`}` : ""}` : `${catOfAccount(a) ? `${esc(catOfAccount(a).name)} · ` : ""}${a.frequency === "yearly" ? T`una vez al año, en ${monIn(a.yearly_month - 1)}` : T`todos los meses`}`}${openBanks().length > 1 && (feeBankOf(a) || a.bank_id) ? ` · ${feeBankOf(a) ? T`comisión de ${esc(feeBankOf(a).name)}` : T`desde ${esc(bankOf(a)?.name)}`}` : ""}</small></span><span aria-hidden="true">›</span></button>`).join("")}</div>
-  ${ended.length ? `<details class="card" style="margin-top:18px"><summary style="font-weight:800;cursor:pointer">${T`Cuentas que ya no pagas (${ended.length})`}</summary><div class="list settings" style="margin-top:12px">${ended.map(a => `<button type="button" class="item" data-a="${a.id}">${accIcon(a.icon)}<span class="nm">${esc(a.name)}<small>${T`hasta ${ymIn(a.end_ym)}`}</small></span><span aria-hidden="true">›</span></button>`).join("")}</div></details>` : ""}
+  <div class="list settings">${bills.map(row).join("")}</div>
+  <div class="section-title"><h2>${T`Mis ahorros`}</h2><span class="spacer"></span><button class="btn small add" id="addsav">${T`+ Ahorro`}</button></div>
+  ${savings.length ? `<div class="list settings">${savings.map(row).join("")}</div>` : `<p class="sub">${T`Guarda algo cada mes, para una meta o para emergencias.`}</p>`}
+  ${ended.length ? `<details class="card" style="margin-top:18px"><summary style="font-weight:800;cursor:pointer">${T`Cuentas y ahorros terminados (${ended.length})`}</summary><div class="list settings" style="margin-top:12px">${ended.map(a => `<button type="button" class="item" data-a="${a.id}">${accIcon(a.icon)}<span class="nm">${esc(a.name)}<small>${T`hasta ${ymIn(a.end_ym)}`}</small></span><span aria-hidden="true">›</span></button>`).join("")}</div></details>` : ""}
   <div style="height:22px"></div>
   <div class="card"><h2>${T`Cuándo pagas`}</h2>
     <div class="field"><span id="dnext-l">${T`Cuentas`}</span><div class="seg" id="dnext" aria-describedby="dnext-h" role="group" aria-labelledby="dnext-l"><button data-v="0">${T`Mismo mes`}</button><button data-v="1">${T`Mes vencido`}</button></div>
@@ -1787,6 +1808,7 @@ function viewMore() {
   $("#csv").onclick = exportCsv;
   $("#open").onclick = () => DEMO ? demoUndo(demoNoBackups()) : $("#filein").click();
   $("#add").onclick = () => accountForm();
+  $("#addsav").onclick = () => accountForm(null, thisYm, true);
   $("#addbank").onclick = () => bankForm();
   wireBudget();
   wireLang();
@@ -1822,69 +1844,75 @@ function viewMore() {
     state.step = 1; render();
   };
 }
-function accountForm(a, startYm = thisYm) {
-  const f = a || { name: "", icon: "other", frequency: "monthly", yearly_month: now.getMonth() + 1, is_savings: 0, default_amount: 0, start_ym: startYm };
+// one form for bills and another for savings (saving = true), told apart from the start: what's asked is different.
+// A bill opened with saving = true was a saving all along: it's turned into one on Save, with its past months; closing leaves it as it was
+function accountForm(a, startYm = thisYm, saving = false) {
+  const f = a || { name: "", icon: saving ? "savings" : "other", frequency: "monthly", yearly_month: now.getMonth() + 1, is_savings: saving ? 1 : 0, default_amount: 0, start_ym: startYm };
   // it can't start after its first recorded payment (those months would hide)
   const firstPaid = a && D.payments.filter(p => p.account_id === a.id && p.amount).map(p => p.ym).sort()[0];
-  let icon = iconKey(f.icon), freq = f.frequency, is_savings = !!f.is_savings, autopay = !!f.autopay, fixed = f.kind === "fixed", nextm = !!f.for_next_month;
-  const hasPayments = a && D.payments.some(p => p.account_id === a.id && p.amount);
+  let icon = iconKey(f.icon), freq = saving ? "monthly" : f.frequency, autopay = !!f.autopay, fixed = f.kind === "fixed", nextm = !!f.for_next_month;
+  const turning = !!a && saving && !a.is_savings, is_savings = !!f.is_savings || turning, hasPayments = a && D.payments.some(p => p.account_id === a.id && p.amount);
   const cats = catChoices(), cat = a && !a.is_savings && cats.find(n => n === catOfAccount(a)?.name) || cats[0];
-  openSheet(a ? T`Cambiar cuenta` : T`Nueva cuenta`, `
-    <div class="field"><label for="n">${T`Nombre`}</label><input id="n" type="text" placeholder="${T`Ej.: Estacionamiento`}" value="${esc(f.name)}"></div>
-    <div class="field"><span id="ic-l">${T`Ícono`}: <b id="icname">${ICON_LABEL[icon]}</b></span><div class="iconpick" role="group" aria-labelledby="ic-l">${ICONS.map(i => `<button type="button" data-i="${i}" class="${i === icon ? "on" : ""}" aria-pressed="${i === icon}" aria-label="${ICON_LABEL[i]}" title="${ICON_LABEL[i]}">${accIcon(i)}</button>`).join("")}</div></div>
+  const nameField = (label, eg) => `<div class="field"><label for="n">${label}</label><input id="n" type="text" placeholder="${eg}" value="${esc(f.name)}"></div>`;
+  const iconField = `<div class="field"><span id="ic-l">${T`Ícono`}: <b id="icname">${ICON_LABEL[icon]}</b></span><div class="iconpick" role="group" aria-labelledby="ic-l">${ICONS.map(i => `<button type="button" data-i="${i}" class="${i === icon ? "on" : ""}" aria-pressed="${i === icon}" aria-label="${ICON_LABEL[i]}" title="${ICON_LABEL[i]}">${accIcon(i)}</button>`).join("")}</div></div>`;
+  const fromField = a ? `<div class="field"><label for="from">${is_savings ? T`¿Desde qué mes ahorras?` : T`¿Desde qué mes la pagas?`}</label><select id="from" aria-describedby="from-h">${monthOptions(f.start_ym, -36, 12)}</select><small id="from-h">${T`Aparece en ese mes y en los siguientes. Para anotar meses más atrás, usa "‹" en el mes.`}</small></div>` : "";
+  const bankField = openBanks().length > 1 ? `<div class="field"><label for="bank">${is_savings ? T`¿Desde qué banco sale?` : T`¿Desde qué banco la pagas?`}</label><select id="bank">${openBanks().map(b => `<option value="${b.is_main ? "" : b.id}" ${(f.bank_id || null) === (b.is_main ? null : b.id) ? "selected" : ""}>${esc(b.name)}${b.is_main ? ` ${T`(principal)`}` : ""}</option>`).join("")}</select></div>` : "";
+  const fields = is_savings ? `${nameField(T`¿Para qué ahorras?`, T`Ej.: Vacaciones`)}
+    <div class="field" id="gtotf"><label for="gtot">${T`Meta total (opcional)`}</label><input id="gtot" aria-describedby="gtot-h" class="money" inputmode="${amtMode()}" placeholder="${T`Ej.: ${money(CURRENCIES[currency()].ex * unit(), true)}`}" value="${f.goal_total ? money(f.goal_total) : ""}">
+      <div class="pair"><div><label for="gym">${T`Para cuándo`}</label><select id="gym"><option value="">${T`Sin fecha`}</option>${monthOptions(f.goal_ym, 0, 60)}</select></div>
+      <div><label for="gbase">${T`Ya tengo`}</label><input id="gbase" class="money" inputmode="${amtMode()}" placeholder="${money(0)}" value="${f.goal_base ? money(f.goal_base) : ""}"></div></div>
+      <small id="gtot-h">${T`Con meta y fecha, Finanxe te dice cuánto apartar al mes. "Ya tengo" es lo que tenías ahorrado antes.`}</small></div>
+    <div class="field" id="goalf"><label for="goal">${T`Meta de ahorro al mes (opcional)`}</label><input id="goal" class="money" inputmode="${amtMode()}" placeholder="${money(0)}" value="${f.default_amount ? money(f.default_amount) : ""}"></div>
+    <div class="field" id="fixf"><span id="fix-l">${T`¿El monto se repite cada mes?`}</span><div class="seg" id="fix" aria-describedby="fix-h" role="group" aria-labelledby="fix-l"><button data-v="0">${T`No, cambia`}</button><button data-v="1">${svg("fixed")} ${T`Sí, es fijo`}</button></div><small id="fix-h">${T`Si es fijo, cada mes viene anotado con el último monto.`} ${T`Si te lo descuentan del sueldo, anota como ingreso tu sueldo antes de ese descuento: así no se resta dos veces.`}</small></div>
+    ${fromField}${bankField}
+    <details class="iconmore"><summary>${T`Cambiar ícono`}</summary>${iconField}</details>` : `${nameField(T`Nombre`, T`Ej.: Estacionamiento`)}
+    ${iconField}
     <div class="field" id="catf"><label for="cat">${T`Categoría (opcional)`}</label><select id="cat">${cats.map(n => `<option ${n === cat ? "selected" : ""}>${esc(n)}</option>`).join("")}<option value="+">${T`+ Nueva categoría`}</option></select>
       <input id="catnew" type="text" maxlength="40" aria-label="${T`Nombre de la categoría`}" placeholder="${T`Nombre de la categoría`}" style="margin-top:8px" hidden></div>
     <div class="field"><span id="freq-l">${T`¿Cada cuánto se paga?`}</span><div class="seg" id="freq" role="group" aria-labelledby="freq-l"><button data-v="monthly">${T`Todos los meses`}</button><button data-v="yearly">${T`Una vez al año`}</button></div></div>
     <div class="field" id="monthf"><label for="month">${T`¿En qué mes?`}</label><select id="month">${MONTHS.map((m, i) => `<option value="${i + 1}" ${f.yearly_month === i + 1 ? "selected" : ""}>${m}</option>`).join("")}</select></div>
-    ${a ? `<div class="field"><label for="from">${T`¿Desde qué mes la pagas?`}</label><select id="from" aria-describedby="from-h">${monthOptions(f.start_ym, -36, 12)}</select><small id="from-h">${T`Aparece en ese mes y en los siguientes. Para anotar meses más atrás, usa "‹" en el mes.`}</small></div>` : ""}
+    ${fromField}
     <div class="field" id="duef"><label for="due">${T`¿Qué día vence? (opcional)`}</label><select id="due" aria-describedby="due-h"><option value="">${T`No sé / no importa`}</option>${Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}" ${f.due_day === i + 1 ? "selected" : ""}>${T`Día ${i + 1}`}</option>`).join("")}</select>
       <div class="seg" id="auto" role="group" aria-label="${T`¿Cómo se paga?`}" style="margin-top:8px"><button data-v="0">${T`Lo pago yo`}</button><button data-v="1">${T`Pago automático`}</button></div><small id="due-h">${T`Con el día, el mes te avisa "vence en 3 días" o "venció". Con pago automático, no te avisa.`}</small></div>
-    <div class="field" id="fixf"><span id="fix-l">${T`¿El monto se repite cada mes?`}</span><div class="seg" id="fix" aria-describedby="fix-h" role="group" aria-labelledby="fix-l"><button data-v="0">${T`No, cambia`}</button><button data-v="1">${svg("fixed")} ${T`Sí, es fijo`}</button></div><small id="fix-h">${T`Si es fijo (un seguro, un plan, un ahorro que te descuentan del sueldo), cada mes viene anotado con el último monto. Si cambia, solo corriges el monto.`}</small><small id="fixsav">${T`Si te lo descuentan del sueldo, anota como ingreso tu sueldo antes de ese descuento: así no se resta dos veces.`}</small></div>
+    <div class="field" id="fixf"><span id="fix-l">${T`¿El monto se repite cada mes?`}</span><div class="seg" id="fix" aria-describedby="fix-h" role="group" aria-labelledby="fix-l"><button data-v="0">${T`No, cambia`}</button><button data-v="1">${svg("fixed")} ${T`Sí, es fijo`}</button></div><small id="fix-h">${T`Si es fijo (un seguro, un plan), cada mes viene anotado con el último monto. Si cambia, solo corriges el monto.`}</small></div>
     <div class="field" id="nmf"><span id="nm-l">${T`¿Para cuándo es?`}</span><div class="seg" id="nm" aria-describedby="nm-h" role="group" aria-labelledby="nm-l"><button data-v="0">${T`Mes actual`}</button><button data-v="1">${monthPage(ymAdd(state.ym, 1))} ${T`Mes siguiente`}</button></div><small id="nm-h">${T`Como el supermercado que compras a fin de mes para el mes que viene: se anota en el mes en que lo pagas, con una marca que dice para qué mes es.`}</small></div>
-    <div class="field"><span id="sav-l">${T`¿Es un ahorro?`}</span><div class="seg" id="sav" aria-describedby="sav-h" role="group" aria-labelledby="sav-l"><button data-v="0">${T`No, es un gasto`}</button><button data-v="1">${T`Sí, es ahorro`}</button></div><small id="sav-h">${T`El ahorro no se suma a tus gastos.`}</small></div>
-    <div class="field" id="gtotf"><label for="gtot">${T`¿Para qué ahorras? Meta total (opcional)`}</label><input id="gtot" aria-describedby="gtot-h" class="money" inputmode="${amtMode()}" placeholder="${T`Ej.: ${money(CURRENCIES[currency()].ex * unit(), true)} para vacaciones`}" value="${f.goal_total ? money(f.goal_total) : ""}">
-      <div style="display:flex;gap:10px;margin-top:8px"><select id="gym" aria-label="${T`Para cuándo`}"><option value="">${T`Sin fecha`}</option>${monthOptions(f.goal_ym, 0, 60)}</select>
-      <input id="gbase" class="money" inputmode="${amtMode()}" placeholder="${T`Ya tengo ${money(0, true)}`}" aria-label="${T`Ya tengo ahorrado`}" value="${f.goal_base ? money(f.goal_base) : ""}"></div>
-      <small id="gtot-h">${T`Con meta y fecha, Finanxe te dice cuánto apartar al mes para llegar. "Ya tengo" es lo que tenías ahorrado antes.`}</small></div>
-    <div class="field" id="goalf"><label for="goal">${T`Meta de ahorro al mes (opcional)`}</label><input id="goal" class="money" inputmode="${amtMode()}" placeholder="${money(0)}" value="${f.default_amount ? money(f.default_amount) : ""}"></div>
-    ${openBanks().length > 1 ? `<div class="field"><label for="bank">${T`¿Desde qué banco la pagas?`}</label><select id="bank">${openBanks().map(b => `<option value="${b.is_main ? "" : b.id}" ${(f.bank_id || null) === (b.is_main ? null : b.id) ? "selected" : ""}>${esc(b.name)}${b.is_main ? ` ${T`(principal)`}` : ""}</option>`).join("")}</select></div>` : ""}
+    ${bankField}`;
+  openSheet(turning ? T`Convertir en ahorro` : is_savings ? (a ? T`Cambiar ahorro` : T`Nuevo ahorro`) : a ? T`Cambiar cuenta` : T`Nueva cuenta`, `${turning ? `<div class="banner"><span class="t">${T`Lo que ya anotaste pasa de gasto a ahorro, también en los meses anteriores, y cuenta para tu meta. Si antes era un gasto de verdad, mejor usa "Ya no la pago" y crea un ahorro nuevo.`}</span></div>` : ""}${fields}
     <button class="btn primary big" id="ok">${T`Guardar`}</button>
-    ${a ? `<div class="row-btns" style="margin-top:16px">${!a.end_ym || a.end_ym >= thisYm ? `<button class="btn" id="stop">${T`Ya no la pago`}</button>` : `<button class="btn" id="reactivate">${T`La volví a pagar`}</button>`}${hasPayments ? "" : `<button class="btn danger" id="del">${T`Borrar`}</button>`}</div>
-      <p class="sub" style="margin-top:8px">${T`"Ya no la pago" la quita de los próximos meses, pero guarda lo que ya anotaste.`}</p>` : ""}`, sh => {
+    ${a && !turning ? `<div class="row-btns" style="margin-top:16px">${!a.end_ym || a.end_ym >= thisYm ? `<button class="btn" id="stop">${is_savings ? T`Ya no ahorro en esto` : T`Ya no la pago`}</button>` : `<button class="btn" id="reactivate">${is_savings ? T`Volver a ahorrar` : T`La volví a pagar`}</button>`}${hasPayments ? "" : `<button class="btn danger" id="del">${T`Borrar`}</button>`}</div>
+      <p class="sub" style="margin-top:8px">${is_savings ? T`"Ya no ahorro en esto" lo quita de los próximos meses, pero guarda lo que ya anotaste.` : T`"Ya no la pago" la quita de los próximos meses, pero guarda lo que ya anotaste.`}</p>
+      ${is_savings || feeBankOf(a) ? "" : `<button class="btn" id="tosav">${svg("savings")} ${T`Convertir en ahorro`}</button>`}` : ""}`, sh => {
     const sync = () => {
       $$("#freq button", sh).forEach(b => press(b, b.dataset.v === freq));
-      $$("#sav button", sh).forEach(b => press(b, b.dataset.v === (is_savings ? "1" : "0")));
       $$("#auto button", sh).forEach(b => press(b, b.dataset.v === (autopay ? "1" : "0")));
       $$("#fix button", sh).forEach(b => press(b, b.dataset.v === (fixed ? "1" : "0")));
       $$("#nm button", sh).forEach(b => press(b, b.dataset.v === (nextm ? "1" : "0")));
-      $("#catf", sh).hidden = is_savings; $("#nmf", sh).hidden = is_savings; $("#fixsav", sh).hidden = !is_savings;
-      $("#monthf", sh).hidden = freq !== "yearly"; $("#goalf", sh).hidden = !is_savings; $("#gtotf", sh).hidden = !is_savings; $("#duef", sh).hidden = is_savings;
+      if (!is_savings) $("#monthf", sh).hidden = freq !== "yearly";
     };
     sync();
     // a new bill with a known name ("Luz") proposes its category, until the person chooses one
     let chosen = !!a;
-    $("#cat", sh).onchange = e => { chosen = true; const n = $("#catnew", sh); n.hidden = e.target.value !== "+"; if (!n.hidden) n.focus(); };
-    $("#n", sh).oninput = e => { if (!chosen) $("#cat", sh).value = TEMPLATES.find(t => !t[4] && sameName(t[0], e.target.value.trim()))?.[2] || cats[0]; };
+    if (!is_savings) $("#cat", sh).onchange = e => { chosen = true; const n = $("#catnew", sh); n.hidden = e.target.value !== "+"; if (!n.hidden) n.focus(); };
+    if (!is_savings) $("#n", sh).oninput = e => { if (!chosen) $("#cat", sh).value = TEMPLATES.find(t => !t[4] && sameName(t[0], e.target.value.trim()))?.[2] || cats[0]; };
     $$(".iconpick button", sh).forEach(b => b.onclick = () => {
       icon = b.dataset.i; $("#icname", sh).textContent = ICON_LABEL[icon];
       $$(".iconpick button", sh).forEach(x => { press(x, x === b); });
     });
     $$("#freq button", sh).forEach(b => b.onclick = () => { freq = b.dataset.v; sync(); });
-    $$("#sav button", sh).forEach(b => b.onclick = () => { is_savings = b.dataset.v === "1"; sync(); });
     $$("#auto button", sh).forEach(b => b.onclick = () => { autopay = b.dataset.v === "1"; sync(); });
     $$("#fix button", sh).forEach(b => b.onclick = () => { fixed = b.dataset.v === "1"; sync(); });
     $$("#nm button", sh).forEach(b => b.onclick = () => { nextm = b.dataset.v === "1"; sync(); });
     $("#ok", sh).onclick = () => {
       const name = $("#n", sh).value.trim();
-      if (!name) return toast(T`Escribe el nombre de la cuenta`);
-      let cat = $("#cat", sh).value;
-      if (cat === "+" && !is_savings) {
+      if (!name) return toast(is_savings ? T`Escribe para qué ahorras` : T`Escribe el nombre de la cuenta`);
+      let cat = is_savings ? null : $("#cat", sh).value;
+      if (cat === "+") {
         const typed = $("#catnew", sh).value.trim();
         if (!typed) { $("#catnew", sh).focus(); return toast(T`Escribe el nombre de la categoría`); }
-        if (catNames("Ahorro").some(n => sameName(n, typed))) return toast(T`Si es un ahorro, elige "Sí, es ahorro"`);
+        if (catNames("Ahorro").some(n => sameName(n, typed))) return toast(T`Para ahorrar, usa "+ Ahorro"`);
         cat = cats.find(n => sameName(n, typed)) || typed;  // "casa" is the "Casa" there already is
       }
-      const month = freq === "yearly" ? +$("#month", sh).value : null, goal = is_savings ? parseAmt($("#goal", sh).value) || 0 : 0;
+      const month = freq !== "yearly" ? null : is_savings ? f.yearly_month : +$("#month", sh).value, goal = is_savings ? parseAmt($("#goal", sh).value) || 0 : 0;
       const goal_total = is_savings ? parseAmt($("#gtot", sh).value) || null : null;
       const gfields = { goal_total, goal_ym: goal_total ? $("#gym", sh).value || null : null, goal_base: is_savings ? parseAmt($("#gbase", sh).value) || 0 : 0 };
       const bank_id = $("#bank", sh) ? (+$("#bank", sh).value || null) : (a?.bank_id ?? null);
@@ -1898,12 +1926,13 @@ function accountForm(a, startYm = thisYm) {
       if (moved && firstPaid && from_ym > firstPaid) return toast(T`Tiene pagos anotados desde ${ymIn(firstPaid)}: elige ese mes o uno anterior`);
       if (moved && a.end_ym && from_ym > a.end_ym) return toast(T`Dejó de pagarse en ${ymIn(a.end_ym)}: elige un mes anterior`);
       if (a) a.start_ym = from_ym;
-      if (a) Object.assign(a, { name, icon, frequency: freq, yearly_month: month, is_savings: is_savings ? 1 : 0, bank_id, due_day, autopay: autopay_, kind, for_next_month: !is_savings && nextm ? 1 : 0, ...gfields, default_amount: fee ? a.default_amount : goal, category_id: catId(is_savings ? "Ahorro" : cat) });
+      if (a) Object.assign(a, { name, icon, frequency: freq, yearly_month: month, is_savings: is_savings ? 1 : 0, bucket: is_savings ? null : a.bucket ?? null, bank_id, due_day, autopay: autopay_, kind, for_next_month: !is_savings && nextm ? 1 : 0, ...gfields, default_amount: fee ? a.default_amount : goal, category_id: catId(is_savings ? "Ahorro" : cat) });
       else { Object.assign(newAccount({ name, icon, cat, yearly_month: month || 0, is_savings, goal, from_ym, kind }), { bank_id, due_day, autopay: autopay_, for_next_month: !is_savings && nextm ? 1 : 0, ...gfields }); }
-      save(); closeSheet(); render(); toast(a ? T`Cuenta actualizada` : from_ym === thisYm ? T`Cuenta agregada` : T`Cuenta agregada desde ${ymIn(from_ym)}`);
+      save(); closeSheet(); render(); toast(turning ? T`Ahora es un ahorro` : is_savings ? (a ? T`Ahorro actualizado` : T`Ahorro agregado`) : a ? T`Cuenta actualizada` : from_ym === thisYm ? T`Cuenta agregada` : T`Cuenta agregada desde ${ymIn(from_ym)}`);
     };
-    if ($("#stop", sh)) $("#stop", sh).onclick = () => { if (!confirm(T`¿Ya no pagas "${a.name}"? Dejará de aparecer desde el próximo mes.`)) return; a.end_ym = thisYm; save(); closeSheet(); render(); };
-    if ($("#reactivate", sh)) $("#reactivate", sh).onclick = () => { a.end_ym = null; save(); closeSheet(); render(); toast(T`Cuenta activa otra vez`); };
+    if ($("#tosav", sh)) $("#tosav", sh).onclick = () => accountForm(a, startYm, true);
+    if ($("#stop", sh)) $("#stop", sh).onclick = () => { if (!confirm(is_savings ? T`¿Ya no ahorras en "${a.name}"? Dejará de aparecer desde el próximo mes.` : T`¿Ya no pagas "${a.name}"? Dejará de aparecer desde el próximo mes.`)) return; a.end_ym = thisYm; save(); closeSheet(); render(); };
+    if ($("#reactivate", sh)) $("#reactivate", sh).onclick = () => { a.end_ym = null; save(); closeSheet(); render(); toast(is_savings ? T`Ahorro activo otra vez` : T`Cuenta activa otra vez`); };
     if ($("#del", sh)) $("#del", sh).onclick = () => { if (!confirm(T`¿Borrar "${a.name}"?`)) return; D.payments = D.payments.filter(p => p.account_id !== a.id); D.withdrawals = D.withdrawals.filter(w => w.account_id !== a.id); D.accounts = D.accounts.filter(x => x !== a); D.banks.forEach(b => { if (b.fee_account_id === a.id) { b.fee_account_id = null; b.fee = 0; } }); save(); closeSheet(); render(); };
   });
 }

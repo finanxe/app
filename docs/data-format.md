@@ -101,6 +101,7 @@ The decrypted document is then validated like any other backup. Only `exported_a
 | `frequency` | `"monthly"` / `"yearly"` | |
 | `yearly_month` | 1–12 or `null` | The month of a yearly bill. |
 | `is_savings` | 0 / 1 | Savings are not counted as spending. |
+| `bucket` | `"need"` / `"want"` / `null` | Its own part of the 50/30/20 rule. `null` or missing = its category's. Savings ignore it. |
 | `goal_total`, `goal_ym`, `goal_base` | integer or `null`, `YYYY-MM` or `null`, integer | Savings goal: total, target month, amount already saved before. |
 | `due_day` | 1–31 or `null` | Due day of the month. |
 | `autopay` | 0 / 1 | Paid automatically: shows the date, never as overdue. |
@@ -162,7 +163,7 @@ month (`halves = 1`), so the 2nd payment is `amount − first`.
   steps that depend on the currency (5,000 Chilean pesos, 5 euros).
 
 ### 50/30/20 rule
-- Each category belongs to a part (`bucket`); savings accounts always count as `save`. Shares are of the month's income;
+- Each category belongs to a part (`bucket`), and a bill may have its own, which wins; savings accounts always count as `save`. Shares are of the month's income;
   while bills are missing, suggested amounts are used (an estimate).
 
 ### Loans
