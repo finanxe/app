@@ -6,7 +6,7 @@ window.FX_STARTED = true;  // check.js: this file was understood by the browser
 const DONATE_URL = "https://link.mercadopago.cl/finanxe";
 // The comments form, one per language, on its own site: only a link, so the app itself still talks to nobody else.
 const FEEDBACK_URL = { es: "https://tally.so/r/yXxjLp", en: "https://tally.so/r/ArxAoo", pt: "https://tally.so/r/X5E8xe" };
-const VERSION = "2026.12.30.4";  // written by .githooks/pre-commit: YEAR.MONTH.DAY.N (same as sw.js)
+const VERSION = "2026.12.30.5";  // written by .githooks/pre-commit: YEAR.MONTH.DAY.N (same as sw.js)
 const MONTHS = MONTH_NAMES[LANG];  // i18n.js
 const MONTHS3 = MONTHS.map(m => m.slice(0, 3));
 const $ = (s, el = document) => el.querySelector(s);
@@ -822,7 +822,7 @@ function viewReadError() {
 const NEWS = [
   { id: 2, date: "2026-12-30", items: [
     ["savings", T`<b>Te quedarían</b>: mientras falte algo por anotar, lo que te queda ya lo descuenta. Por eso puede verse más bajo que antes.`],
-    ["receipt", T`<b>Por pagar</b>: las cuentas que te faltan van primero, y las pagadas, abajo.`],
+    ["receipt", T`<b>Por pagar</b>: primero lo que vence antes; lo que no tiene fecha, por categoría. Las pagadas, abajo. Ordena tus categorías en <b>Más</b>.`],
     ["house", T`<b>Categorías</b>: elige la de cada cuenta o crea la tuya. En la regla 50/30/20, cada cuenta puede ser necesidad o gusto.`],
     ["savings", T`<b>Ahorro</b> aparte: se agrega con <b>+ Ahorro</b>, no como una cuenta más.`],
     ["taxes", T`<b>Resumen</b> ahora tiene dos vistas, el mes y el año, y cambias de mes o de año con las flechas.`],
@@ -1035,6 +1035,13 @@ function dueInfo(a, ym) {
   if (diff <= 5) return { diff, cls: "soon", label: T`vence en ${diff} días` };
   return { diff, cls: "later", label: other ? T`vence el ${day} de ${mon}` : T`vence el ${day}` };
 }
+// The month's bills in order. Still to pay: the ones paid by hand with a date, the most urgent first; then the automatic ones,
+// by date; then the ones without a date, by category. Already paid: by category, to find the one to correct.
+function billOrder(bills, ym, done) {
+  const cat = a => catOfAccount(a)?.sort ?? Infinity;
+  return bills.map((a, i) => { const d = done.has(a.id) ? null : dueInfo(a, ym); return { a, i, group: !d ? 2 : d.cls === "auto" ? 1 : 0, diff: d ? d.diff : 0, cat: cat(a) }; })
+    .sort((x, y) => x.group - y.group || x.diff - y.diff || (x.cat < y.cat ? -1 : x.cat > y.cat ? 1 : x.i - y.i)).map(x => x.a);
+}
 const dueTag = di => di ? `<span class="due due-${di.cls}">${di.label}</span>` : "";
 // How much more to save each month, as a first offer: 1% of the income in round steps for the currency (5.000 Chilean
 // pesos, 5 euros); without an income, a small part of the currency's example goal (10.000 Chilean pesos, 25 euros).
@@ -1108,11 +1115,11 @@ function viewMonth() {
   h += `<div id="summary"></div>`;
 
   h += `<div class="section-title"><h2>${T`Cuentas del mes`}</h2><span class="spacer"></span><button class="btn small add" id="addacc">${T`+ Cuenta`}</button></div>`;
-  const byDue = bills.map((a, i) => ({ a, i, d: dueInfo(a, ym) })).sort((x, y) => (x.d && x.d.cls !== "auto" ? x.d.diff : 99) - (y.d && y.d.cls !== "auto" ? y.d.diff : 99) || x.i - y.i).map(x => x.a);
+  const done = new Set(bills.filter(a => pay(a.id, ym)?.paid || skipped(a, ym)).map(a => a.id)), byDue = billOrder(bills, ym, done);
   // what's still to pay goes first. The order and who is in each group are decided on arriving at the month, not on each tap: a bill just
   // marked paid stays where it is until the next visit, so nothing moves under the finger
   if (state.settled?.data !== D || state.settled.key !== ym + todayISO)
-    state.settled = { data: D, key: ym + todayISO, ids: new Set(bills.filter(a => pay(a.id, ym)?.paid || skipped(a, ym)).map(a => a.id)),
+    state.settled = { data: D, key: ym + todayISO, ids: done,
       rows: new Set(bills.filter(a => pay(a.id, ym)?.paid).map(a => a.id)), order: byDue.map(a => a.id) };
   const place = a => { const i = state.settled.order.indexOf(a.id); return i < 0 ? Infinity : i; };  // one just added, last
   byDue.sort((x, y) => place(x) < place(y) ? -1 : place(x) > place(y) ? 1 : 0);
@@ -1777,6 +1784,7 @@ function viewMore() {
   <div class="section-title"><h2>${T`Mis cuentas`}</h2><span class="spacer"></span><button class="btn small add" id="add">${T`+ Cuenta`}</button></div>
   <p class="sub">${T`Toca una cuenta para cambiarla o dejar de pagarla.`}</p>
   <div class="list settings">${bills.map(row).join("")}</div>
+  ${billCats().length > 1 ? `<button class="btn small" id="catorder" style="margin-top:12px">${T`Ordenar categorías`}</button>` : ""}
   <div class="section-title"><h2>${T`Mis ahorros`}</h2><span class="spacer"></span><button class="btn small add" id="addsav">${T`+ Ahorro`}</button></div>
   ${savings.length ? `<div class="list settings">${savings.map(row).join("")}</div>` : `<p class="sub">${T`Guarda algo cada mes, para una meta o para emergencias.`}</p>`}
   ${ended.length ? `<details class="card" style="margin-top:18px"><summary style="font-weight:800;cursor:pointer">${T`Cuentas y ahorros terminados (${ended.length})`}</summary><div class="list settings" style="margin-top:12px">${ended.map(a => `<button type="button" class="item" data-a="${a.id}">${accIcon(a.icon)}<span class="nm">${esc(a.name)}<small>${T`hasta ${ymIn(a.end_ym)}`}</small></span><span aria-hidden="true">›</span></button>`).join("")}</div></details>` : ""}
@@ -1815,6 +1823,7 @@ function viewMore() {
   $("#open").onclick = () => DEMO ? demoUndo(demoNoBackups()) : $("#filein").click();
   $("#add").onclick = () => accountForm();
   $("#addsav").onclick = () => accountForm(null, thisYm, true);
+  if ($("#catorder")) $("#catorder").onclick = categoryOrder;
   $("#addbank").onclick = () => bankForm();
   wireBudget();
   wireLang();
@@ -1849,6 +1858,31 @@ function viewMore() {
     try { await erased; } catch (e) { if (D) return toast(T`No se pudieron borrar los datos: ${e?.message || e?.name || ""}`); }
     state.step = 1; render();
   };
+}
+// the categories of today's bills, in the person's order
+const billCats = () => { const used = new Set(D.accounts.filter(a => !a.is_savings && !a.one_off && (!a.end_ym || a.end_ym >= thisYm)).map(a => a.category_id));
+  return D.categories.filter(c => used.has(c.id)).sort((x, y) => x.sort - y.sort); };
+// Arrows, not dragging: on a phone dragging fights with the scroll, and arrows work with a keyboard and a screen reader
+function categoryOrder() {
+  openSheet(T`Ordenar categorías`, `<p class="sub">${T`Así se ordenan tus cuentas cuando no hay una fecha que decida, y cuando ya están pagadas.`}</p>
+    <div class="list catorder"></div><button class="btn primary big" id="ok">${T`Listo`}</button>`, sh => {
+    const paint = () => {
+      const cats = billCats();
+      setHtml($(".catorder", sh), cats.map((c, i) => `<div class="item" data-c="${c.id}"><span class="nm">${esc(c.name)}</span>${[[-1, "↑", T`Subir ${esc(c.name)}`, !i], [1, "↓", T`Bajar ${esc(c.name)}`, i === cats.length - 1]].map(([by, sign, label, off]) =>
+        `<button type="button" class="btn small" data-by="${by}" aria-label="${label}" ${off ? "disabled" : ""}>${sign}</button>`).join("")}</div>`).join(""));
+      $$(".catorder button", sh).forEach(b => b.onclick = () => {
+        const id = +b.closest("[data-c]").dataset.c, by = +b.dataset.by, at = cats.findIndex(c => c.id === id);
+        const all = [...D.categories].sort((x, y) => x.sort - y.sort), from = all.indexOf(cats[at]), to = all.indexOf(cats[at + by]);
+        all.splice(to, 0, all.splice(from, 1)[0]); all.forEach((c, i) => { c.sort = i + 1; });
+        save(); paint();
+        // the focus goes with the category, so it can be tapped again; at the end, to the other arrow
+        const mine = $(`[data-c="${id}"]`, sh); ($(`[data-by="${by}"]:not(:disabled)`, mine) || $("button:not(:disabled)", mine)).focus();
+      });
+    };
+    paint();
+    $("#ok", sh).onclick = closeSheet;
+    sh.addEventListener("close", () => render());  // however it's closed, the list behind follows the new order
+  });
 }
 // one form for bills and another for savings (saving = true), told apart from the start: what's asked is different.
 // A bill opened with saving = true was a saving all along: it's turned into one on Save, with its past months; closing leaves it as it was

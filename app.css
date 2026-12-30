@@ -126,6 +126,7 @@ h3.group { margin: 0 0 8px; font-size: 17px; } .bills + h3.group { margin-top: 2
 .bucketpick .seg { flex: 1 1 100%; }
 #bpre button { min-width: 0; padding: 0 2px; font-size: 15px; } /* three on a narrow phone */
 .bucketpick .seg button { min-height: 46px; font-size: 15px; }
+.catorder { margin-bottom: 20px; } .catorder .item { gap: 8px; } .catorder .btn { min-width: 48px; min-height: 46px; font-size: 20px; padding: 0; } .catorder .btn:disabled { opacity: .3; }
 /* one bill apart from its category */
 .bucketpick details { flex: 1 1 100%; }
 .bucketpick summary, .iconmore summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; list-style: none; }

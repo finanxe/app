@@ -88,7 +88,7 @@ The decrypted document is then validated like any other backup. Only `exported_a
 |---|---|---|
 | `id` | integer | |
 | `name` | string | As typed. The default ones are created in the screen language (`Casa`/`Home`, `Transporte`/`Transport`, `Personal`, `Tarjetas`/`Cards`, `Ahorro`/`Savings`, `Otros gastos`/`Other expenses`, `Bancos`/`Banks`, `General`, `Salud`/`Health`, `Educación`/`Education`, `Seguros`/`Insurance`; also in Portuguese) and are recognized in any language. A bill with no category chosen goes in `General`. |
-| `sort` | integer | Display order. |
+| `sort` | integer | Display order, chosen by the person. In the month, bills without a due date and paid ones follow it. |
 | `bucket` | `"need"` / `"want"` / `"save"` / `null` | Part of the 50/30/20 rule. |
 
 ### `accounts` (bills)

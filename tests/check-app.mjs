@@ -149,6 +149,10 @@ await check("categories: general when none is chosen, never twice, and nobody's 
   run(`D = { ...emptyData(), ...formatOf("CL") }; const old_ = catId("Personal"); D.categories[0].bucket = "want"; D.budget = { on: 1, need: 50, want: 30, save: 20 };
     newAccount({ name: "Remedios", cat: "Personal" }); newAccount({ name: "Algo" }); newAccount({ name: "Isapre", cat: "Salud" }); newAccount({ name: "Jardín", cat: "Piano" });`);
   is(run(`D.accounts.map(a => catOfAccount(a).name + ":" + bucketOf(a))`), ["Personal:want", "General:none", "Salud:need", "Piano:none"], "category and part");
+  // order in the month: by hand with a date, automatic by date, no date by category; paid ones by category
+  is(run(`(() => { const keep = D, mk = (id, category_id, due_day, autopay) => ({ id, name: "b" + id, category_id, due_day, autopay, start_ym: thisYm, sort: id });
+    D = normalizeData({ categories: [{ id: 1, name: "A", sort: 2 }, { id: 2, name: "B", sort: 1 }], accounts: [mk(1, 1), mk(2, 2), mk(3, 1), mk(4, 1, 28), mk(5, 2, 2), mk(6, 1, 20, 1), mk(7, 2, 10, 1), mk(8, 1, 3), mk(9, 2)] });
+    const out = [billOrder(D.accounts, thisYm, new Set()), billOrder(D.accounts, thisYm, new Set(D.accounts.map(a => a.id)))].map(l => l.map(a => a.id).join()); D = keep; return out; })()`), ["5,8,4,7,6,2,9,1,3", "2,5,7,9,1,3,4,6,8"], "bills in order");
   is(run("catChoices()"), ["General", "Casa", "Comida", "Educación", "Mascotas", "Personal", "Piano", "Salud", "Seguros", "Servicios", "Suscripciones", "Tarjetas", "Transporte"], "offered");
   is(run(`D.accounts[0].bucket = "need"; const back_ = normalizeData(JSON.parse(JSON.stringify(D))); [bucketOf(D.accounts[0]), back_.accounts.map(a => a.bucket), normalizeData({ accounts: [{ id: 1, bucket: "<b>" }] }).accounts[0].bucket]`), ["need", ["need", null, null, null], null], "a bill's own part, kept in a copy");
   is(run(`(() => { const a = D.accounts[0], own = a.bucket, c = a.category_id, alone = D.accounts.filter(x => x.category_id === c).length === 1, html = budgetCard(); a.bucket = null; const plain = budgetCard(); a.bucket = own;
@@ -173,7 +177,7 @@ await check("no screen has a text without translation, in English and Portuguese
   for (const l of ["en", "pt"]) {
     const on = device("es-CL", undefined, l);
     on(`D = normalizeData(demoData(LANG, thisYm)); D.halves = 1; for (const v of ["month", "summary", "loans", "more"]) go(v); state.sumView = "year"; go("summary"); state.sumView = "month";
-      accountForm(); accountForm(null, thisYm, true); accountForm(D.accounts[0]); accountForm(D.accounts[0], thisYm, true); accountForm(D.accounts[13]); bankForm(); loanForm(); repaymentForm(1); oneOffForm(thisYm); withdrawalForm(D.accounts[13]); sheetTemplate(); showNews();
+      categoryOrder(); accountForm(); accountForm(null, thisYm, true); accountForm(D.accounts[0]); accountForm(D.accounts[0], thisYm, true); accountForm(D.accounts[13]); bankForm(); loanForm(); repaymentForm(1); oneOffForm(thisYm); withdrawalForm(D.accounts[13]); sheetTemplate(); showNews();
       saveBackup(); askPassword({}); D.purchases.forEach(p => reminderText(loanStatus(p))); buildCsv(); buildExcel(); for (let i = 0; i < 4; i++) tour(i);
       D = null; for (state.step = 1; state.step < 4; state.step++) render();`);
     is(on("[LANG, [...T_MISSING]]"), [l, []], "missing");
