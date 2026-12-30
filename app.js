@@ -4,7 +4,9 @@ window.FX_STARTED = true;  // check.js: this file was understood by the browser
 // Donations: a Mercado Pago payment link where the donor picks the amount. Empty = the card is not shown. Only a link:
 // the app sends nothing to Mercado Pago.
 const DONATE_URL = "https://link.mercadopago.cl/finanxe";
-const VERSION = "2026.12.30.3";  // written by .githooks/pre-commit: YEAR.MONTH.DAY.N (same as sw.js)
+// The comments form, one per language, on its own site: only a link, so the app itself still talks to nobody else.
+const FEEDBACK_URL = { es: "https://tally.so/r/yXxjLp", en: "https://tally.so/r/ArxAoo", pt: "https://tally.so/r/X5E8xe" };
+const VERSION = "2026.12.30.4";  // written by .githooks/pre-commit: YEAR.MONTH.DAY.N (same as sw.js)
 const MONTHS = MONTH_NAMES[LANG];  // i18n.js
 const MONTHS3 = MONTHS.map(m => m.slice(0, 3));
 const $ = (s, el = document) => el.querySelector(s);
@@ -568,6 +570,7 @@ const ICON_PATHS = {
   fixed: '<circle cx="12" cy="12" r="9.5"/><path d="M8 10h8M8 14h8"/>',
   bell: '<path d="M6 9.5a6 6 0 0 1 12 0c0 5.5 2.5 7 2.5 7h-17s2.5-1.5 2.5-7"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/>',
   withdraw: '<path d="M4 4h16"/><path d="M12 8v12"/><path d="m7 15 5 5 5-5"/>',
+  comment: '<path d="M4 5h16v11H11l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/>',
   heart: '<path d="M12 20.5s-8.5-5.2-8.5-11A4.6 4.6 0 0 1 12 6.6a4.6 4.6 0 0 1 8.5 2.9c0 5.8-8.5 11-8.5 11z"/>',
   "share-apple": '<path d="M12 15V3M8 7l4-4 4 4"/><path d="M8 10H6a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2"/>',
   lock: '<rect x="4.5" y="10.5" width="15" height="10.5" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/>',
@@ -824,6 +827,7 @@ const NEWS = [
     ["savings", T`<b>Ahorro</b> aparte: se agrega con <b>+ Ahorro</b>, no como una cuenta más.`],
     ["taxes", T`<b>Resumen</b> ahora tiene dos vistas, el mes y el año, y cambias de mes o de año con las flechas.`],
     ["travel", T`<b>País e idioma</b>: elige tu país en <b>Más</b> y tus montos y fechas se escriben como ahí. La app también está en portugués.`],
+    ["phone", T`<b>Tu opinión</b>: cuéntanos qué mejorarías, desde <b>Más</b>.`],
   ] },
   { id: 1, date: "2026-12-28", items: [
     ["store", T`<b>Más íconos</b> para tus cuentas: tiendas, seguros, créditos, impuestos, suscripciones y más. Al elegir uno, ves su nombre.`],
@@ -1790,6 +1794,8 @@ function viewMore() {
   <div class="card"><h2>${T`Idioma`}</h2>${langSwitch()}</div>
   <div class="card"><h2>${T`País`}</h2>${formatFields(false)}<small class="sub" style="display:block">${T`Cambiarlo no convierte tus montos: cada uno mantiene su número y solo cambia cómo se escribe.`}</small></div>
   <div class="card"><h2>${T`Ayuda`}</h2><p class="sub">${T`Un recorrido corto por lo principal.`}</p><button class="btn" id="tour">${T`Ver cómo se usa`}</button></div>
+  <div class="card"><h2>${svg("comment")} ${T`Tu opinión`}</h2><p class="sub">${T`¿Qué mejorarías? Se abre una página aparte, con tres preguntas cortas. La app no envía nada de lo que anotas.`}</p>
+    <a class="btn" id="feedback" href="${FEEDBACK_URL[LANG]}" target="_blank" rel="noopener noreferrer">${T`Enviar un comentario`}</a></div>
   <div class="card"><h2>${svg("lock")} ${T`Privacidad`}</h2><p style="margin:0">${T`Finanxe no tiene cuentas de usuario ni servidor: lo que anotas queda <b>solo en este dispositivo</b> y nunca se envía a internet. Por eso es importante guardar copias.`}</p></div>
   ${DONATE_URL ? `<div class="card"><h2>${svg("heart")} ${T`Apoyar Finanxe`}</h2><p class="sub">${T`Finanxe es gratis, sin publicidad y no vende tus datos. Si te sirve, puedes apoyarlo con lo que quieras. Es opcional y no cambia nada en la app.`}</p>
     <a class="btn" href="${DONATE_URL}" target="_blank" rel="noopener noreferrer"><span class="heart">${svg("heart")}</span> ${T`Donar con Mercado Pago`}</a></div>` : ""}

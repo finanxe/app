@@ -445,6 +445,10 @@ const EN = {
   "Como tus ingresos llegan dos veces al mes, anotas cada uno por separado (se cambia en <b>Más → Cuándo pagas</b>).": "Since your income comes twice a month, you enter each one separately (change it in <b>More → When you pay</b>).",
   "Si te lo descuentan del sueldo, anota como ingreso tu sueldo antes de ese descuento: así no se resta dos veces.": "If it's taken from your pay, enter your pay before that deduction as income: that way it isn't subtracted twice.",  "<b>Quincenas</b>: si tus ingresos llegan dos veces al mes, actívalo en <b>Más</b> y anota cuánto llega en cada pago.": "<b>Pay twice a month</b>: if your income comes twice a month, turn it on in <b>More</b> and write down how much comes with each payment.",
   // what's new
+  "Tu opinión": "Your opinion",
+  "¿Qué mejorarías? Se abre una página aparte, con tres preguntas cortas. La app no envía nada de lo que anotas.": "What would you improve? A separate page opens, with three short questions. The app sends nothing of what you enter.",
+  "Enviar un comentario": "Send a comment",
+  "<b>Tu opinión</b>: cuéntanos qué mejorarías, desde <b>Más</b>.": "<b>Your opinion</b>: tell us what you'd improve, from <b>More</b>.",
   "Convertir en ahorro": "Turn into savings",
   "Ahora es un ahorro": "It's savings now",
   "Lo que ya anotaste pasa de gasto a ahorro, también en los meses anteriores, y cuenta para tu meta. Si antes era un gasto de verdad, mejor usa \"Ya no la pago\" y crea un ahorro nuevo.": "What you already entered goes from spending to savings, in past months too, and counts towards your goal. If it really was an expense before, use \"I no longer pay it\" instead and create new savings.",
@@ -906,6 +910,10 @@ const PT = {
   "Como tus ingresos llegan dos veces al mes, anotas cada uno por separado (se cambia en <b>Más → Cuándo pagas</b>).": "Como suas receitas chegam duas vezes por mês, você anota cada uma em separado (mude em <b>Mais → Quando você paga</b>).",
   "Si te lo descuentan del sueldo, anota como ingreso tu sueldo antes de ese descuento: así no se resta dos veces.": "Se for descontado do salário, anote como receita o salário antes desse desconto: assim não é subtraído duas vezes.",
   // what's new
+  "Tu opinión": "Sua opinião",
+  "¿Qué mejorarías? Se abre una página aparte, con tres preguntas cortas. La app no envía nada de lo que anotas.": "O que você melhoraria? Abre uma página à parte, com três perguntas curtas. O app não envia nada do que você anota.",
+  "Enviar un comentario": "Enviar um comentário",
+  "<b>Tu opinión</b>: cuéntanos qué mejorarías, desde <b>Más</b>.": "<b>Sua opinião</b>: conte o que você melhoraria, em <b>Mais</b>.",
   "Convertir en ahorro": "Converter em poupança",
   "Ahora es un ahorro": "Agora é uma poupança",
   "Lo que ya anotaste pasa de gasto a ahorro, también en los meses anteriores, y cuenta para tu meta. Si antes era un gasto de verdad, mejor usa \"Ya no la pago\" y crea un ahorro nuevo.": "O que você já anotou passa de gasto a poupança, também nos meses anteriores, e conta para a sua meta. Se antes era mesmo um gasto, use \"Não pago mais\" e crie uma poupança nova.",
